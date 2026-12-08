@@ -3,7 +3,7 @@
 class Manjiemao extends ComicSource {
     name = "漫界猫";
     key = "manjiemao";
-    version = "1.0.0";
+    version = "1.0.1";
     minAppVersion = "1.2.2";
     url = "https://cdn.jsdelivr.net/gh/Walter498/Venera-Max@main/manjiemao.js";
 
