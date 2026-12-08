@@ -9,7 +9,7 @@ class Manjiemao extends ComicSource {
 
     static api = "https://api.manjiemao.com";
     static token = "0hGoWFfXxlwM6G1arw2zSzqTQ+mbgIFx2Sn3t927gaByBnJRRHNYZEq//ax9PN0GbcRSUBNIFUo/WpQDwyWN1w==";
-    static auth = "";
+    static auth = "Sh/9lJ6ZejCfLlYj398+mw==";
 
     static headers() {
         const h = {
