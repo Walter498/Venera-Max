@@ -104,7 +104,7 @@ Try `flutter pub outdated` for more information.
 ✅ /Users/runner/work/Venera-Max/Venera-Max/test/comic_cache_directory_test.dart: creates folders, switches only on restart and preserves old cache
 ✅ /Users/runner/work/Venera-Max/Venera-Max/test/comic_cache_directory_test.dart: rejects invalid paths and populated unrelated folders without saving
 ::group::✅ /Users/runner/work/Venera-Max/Venera-Max/test/comic_cache_directory_test.dart: unavailable saved path falls back and remains device-local
-[31mCustom cache directory unavailable: FileSystemException: Creation failed, path = '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/venera_cache_directory_eRLPgt/blocked' (OS Error: Not a directory, errno = 20)[0m
+[31mCustom cache directory unavailable: FileSystemException: Creation failed, path = '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/venera_cache_directory_aL5nkt/blocked' (OS Error: Not a directory, errno = 20)[0m
 ::endgroup::
 ✅ /Users/runner/work/Venera-Max/Venera-Max/test/customization_settings_test.dart: cache setting shows pending path and links to help
 ✅ /Users/runner/work/Venera-Max/Venera-Max/test/customization_settings_test.dart: cache dialog can reset draft and cancel on a small screen
@@ -318,7 +318,7 @@ GET /app/api/rank/list @ http://ai.qsmm.fun -> HTTP 200
 ✅ /Users/runner/work/Venera-Max/Venera-Max/test/collection_download_test.dart: genuine single-chapter members retain a null chapter argument
 ✅ /Users/runner/work/Venera-Max/Venera-Max/test/collection_download_test.dart: unavailable metadata preserves progress and can recover on retry
 ::group::❌ /Users/runner/work/Venera-Max/Venera-Max/test/collection_download_test.dart: (tearDownAll) (failed)
-PathNotFoundException: Deletion failed, path = '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/venera-collection-test-ALi3HX' (OS Error: No such file or directory, errno = 2)
+PathNotFoundException: Deletion failed, path = '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/venera-collection-test-oUuIld' (OS Error: No such file or directory, errno = 2)
 dart:io                                   FileSystemEntity.delete
 test/collection_download_test.dart 38:21  main.<fn>
 ===== asynchronous gap ===========================
@@ -337,7 +337,7 @@ test/collection_download_test.dart 35:5   main.<fn>
 ✅ /Users/runner/work/Venera-Max/Venera-Max/test/add_to_collection_test.dart: long titles and keyboard fit at width 320.0 with larger text
 ✅ /Users/runner/work/Venera-Max/Venera-Max/test/add_to_collection_test.dart: long titles and keyboard fit at width 900.0 with larger text
 ::group::✅ /Users/runner/work/Venera-Max/Venera-Max/test/add_to_collection_test.dart: custom and borrowed covers retain collection identity and broken covers fall back
-[31mPathNotFoundException: Cannot open file, path = '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/venera-collection-picker-L75b0E/missing.png' (OS Error: No such file or directory, errno = 2)
+[31mPathNotFoundException: Cannot open file, path = '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/venera-collection-picker-iX8dEO/missing.png' (OS Error: No such file or directory, errno = 2)
 #0      CachedImageProvider.load (package:venera/foundation/image_provider/cached_image.dart:101:9)
 <asynchronous suspension>
 #1      BaseImageProvider._loadBufferAsync (package:venera/foundation/image_provider/base_image_provider.dart:71:18)
@@ -345,7 +345,7 @@ test/collection_download_test.dart 35:5   main.<fn>
 #2      MultiFrameImageStreamCompleter._handleCodecReady (package:flutter/src/painting/image_stream.dart:1021:3)
 <asynchronous suspension>
 [0m
-[31mPathNotFoundException: Cannot open file, path = '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/venera-collection-picker-L75b0E/missing.png' (OS Error: No such file or directory, errno = 2)
+[31mPathNotFoundException: Cannot open file, path = '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/venera-collection-picker-iX8dEO/missing.png' (OS Error: No such file or directory, errno = 2)
 #0      CachedImageProvider.load (package:venera/foundation/image_provider/cached_image.dart:101:9)
 <asynchronous suspension>
 #1      BaseImageProvider._loadBufferAsync (package:venera/foundation/image_provider/base_image_provider.dart:71:18)
