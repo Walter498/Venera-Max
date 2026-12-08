@@ -1,10 +1,9 @@
 /** @type {import('./_venera_.js')} */
 
-// 漫界猫（manjiemao）源 —— 接口与请求头来自 APP 明文流量
 class Manjiemao extends ComicSource {
     name = "漫界猫";
     key = "manjiemao";
-    version = "0.4.0";
+    version = "1.0.0";
     minAppVersion = "1.2.2";
     url = "https://cdn.jsdelivr.net/gh/Walter498/Venera-Max@main/manjiemao.js";
 
@@ -25,29 +24,18 @@ class Manjiemao extends ComicSource {
     }
 
     static async call(path, method, body) {
-        let url = Manjiemao.api + path;
         let res;
         if (method === "POST") {
             const h = Manjiemao.headers();
             h["content-type"] = "application/json";
-            res = await Network.post(url, h, body || "");
+            res = await Network.post(Manjiemao.api + path, h, body || "");
         } else {
-            res = await Network.get(url, Manjiemao.headers());
+            res = await Network.get(Manjiemao.api + path, Manjiemao.headers());
         }
         if (res.status !== 200) throw new Error("HTTP " + res.status + " " + path);
-        let j;
-        try { j = JSON.parse(res.body); } catch (e) { throw new Error("非 JSON " + path); }
+        const j = JSON.parse(res.body);
         if (!Manjiemao.auth && j.data && j.data.auth) Manjiemao.auth = j.data.auth;
         return j;
-    }
-
-    async init() {
-        try {
-            await Manjiemao.call("/init", "POST", JSON.stringify({
-                platform: "ios", version: "0.0.5",
-                firebaseId: Manjiemao.token, base: "", baseToken: ""
-            }));
-        } catch (e) {}
     }
 
     static parseComic(m) {
@@ -59,6 +47,18 @@ class Manjiemao extends ComicSource {
             tags: [],
             description: m.description || ""
         });
+    }
+
+    async init() {
+        try {
+            await Manjiemao.call("/init", "POST", JSON.stringify({
+                platform: "ios",
+                version: "0.0.5",
+                firebaseId: Manjiemao.token,
+                base: "",
+                baseToken: ""
+            }));
+        } catch (e) {}
     }
 
     explore = [
@@ -75,23 +75,23 @@ class Manjiemao extends ComicSource {
         }
     ];
 
-    async search(ctx, keyword) {
-        const j = await Manjiemao.call("/searchManga?searchString=" + encodeURIComponent(keyword) + "&page=1", "GET");
-        const arr = Array.isArray(j.data) ? j.data : [];
-        return arr.map(Manjiemao.parseComic);
-    }
+    search = {
+        load: async (keyword, options, page) => {
+            const j = await Manjiemao.call("/searchManga?searchString=" + encodeURIComponent(keyword) + "&page=" + (page || 1), "GET");
+            const arr = Array.isArray(j.data) ? j.data : [];
+            return { comics: arr.map(Manjiemao.parseComic), maxPage: 1 };
+        }
+    };
 
     comic = {
         loadInfo: async (id) => {
             const j = await Manjiemao.call("/ComicDetail?mangaId=" + id, "GET");
             const d = j.data || {};
             const chapters = {};
-            const order = [];
             const list = d.pageList || d.pageInfoList || d.chapters || [];
             for (const p of list) {
                 const key = String(p.pagePath || p.pageId);
                 chapters[key] = p.pageName || ("第" + key + "话");
-                order.push(key);
             }
             const tags = {};
             if (d.author) tags["作者"] = [d.author];
@@ -111,12 +111,12 @@ class Manjiemao extends ComicSource {
             const hit = raw.match(/https?:\/\/[^"\\]+\.app\.webp/g) || [];
             if (hit.length) return { images: hit };
             const d = j.data || {};
-            const token = d.imageToken || d.token || "";
+            const tk = d.imageToken || d.token || "";
             const count = d.imageCount || d.pageCount || 0;
             const out = [];
-            if (d.mangaId && token && count) {
+            if (d.mangaId && tk && count) {
                 for (let i = 1; i <= count; i++) {
-                    out.push("https://api.manjiemao.com/comic/" + d.mangaId + "/" + token + "/" + String(i).padStart(4, "0") + ".app.webp");
+                    out.push("https://api.manjiemao.com/comic/" + d.mangaId + "/" + tk + "/" + String(i).padStart(4, "0") + ".app.webp");
                 }
             }
             return { images: out };
