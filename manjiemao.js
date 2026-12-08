@@ -64,13 +64,14 @@ class Manjiemao extends ComicSource {
     explore = [
         {
             title: "推荐",
+            type: "multiPageComicList",
             load: async (page) => {
                 const j = await Manjiemao.call("/HomePageData", "GET");
                 const d = j.data || {};
                 const list = (d.todayRecommendations || []).concat(d.recentlyUpdated || []);
                 const out = [];
                 for (const m of list) out.push(Manjiemao.parseComic(m));
-                return out;
+                return { comics: out, maxPage: 1 };
             }
         }
     ];
