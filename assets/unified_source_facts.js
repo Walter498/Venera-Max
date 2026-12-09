@@ -1746,6 +1746,20 @@ const originals = new Map();
 const sessions = new Map();
 const infoFlights = new Map();
 const text = value => LiziTencentComments.titleKey(String(value || ''));
+// Normalize explicit Chinese-numbered chapters and trailing 上/中/下 into the
+// same strict identity, never discard part markers or merge duplicate numbers.
+const originalChapterParser = LiziTencentComments.chapter;
+LiziTencentComments.chapter = function(raw) {
+  let title = this.titleKey(String(raw || '')).replace(/話/g,'话');
+  const bare = title.match(/^第?([零一二三四五六七八九十百]+)\s*[：:]\s*(.*)$/);
+  if (bare) {
+    const number = this.number(bare[1]);
+    if (number != null) title = '第'+number+'话 '+bare[2];
+  }
+  const part = title.match(/^(第?\s*[0-9零一二三四五六七八九十百]+\s*(?:话|章|回)?\s*[:：]?\s*)(.+?)(?:\s*[（(]\s*(上|中|下)\s*[）)]|\s+(上|中|下))\s*$/);
+  if (part && part[2].trim()) title = part[1]+'('+ (part[3]||part[4]) +') '+part[2].trim();
+  return originalChapterParser.call(this,title);
+};
 function setting(source, key, fallback) {
   try { const value = source.loadSetting(key); return value == null ? fallback : String(value); }
   catch (_) { return fallback; }
@@ -1913,6 +1927,7 @@ function install(key) {
     return out;
   };
 }
-globalThis.UnifiedSourceFacts = {install, capabilities, flatten};
+globalThis.UnifiedSourceFacts = {install, capabilities, flatten,
+  chapterIdentity: value => LiziTencentComments.chapter(value)};
 
 })();

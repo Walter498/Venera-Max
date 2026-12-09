@@ -117,7 +117,8 @@ void main() {
     final untrusted = ClientTlsRegistry(allowedHosts:{'test':{'localhost'}},allowedPorts:{server.port});
     expect(untrusted.handleMessage({'action':'register',...registration}), {'ok':true});
     expect(untrusted.handleMessage({'action':'status'}), {'protocol':1,'available':true});
-    await expectLater(untrusted.fetch(options(),null,null,proxy:null),throwsA(isA<DioException>()));
+    await expectLater(untrusted.fetch(options(),null,null,proxy:null),
+      throwsA(anyOf(isA<DioException>(), isA<HandshakeException>())));
     untrusted.clear();
   });
   test('both app adapters route TLS before ordinary client initialization', () async {

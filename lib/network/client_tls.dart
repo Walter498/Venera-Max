@@ -75,7 +75,11 @@ class ClientTlsRegistry {
       // Apple's system-root-backed TLS context requires PKCS#12 containing
       // both the client key and chain. PEM-only works on the custom-root test
       // context but is not a valid substitute for the actual iOS route.
-      context.usePrivateKeyBytes(base64Decode(pkcs12), password: password);
+      final container = base64Decode(pkcs12);
+      // BoringSSL contexts require an explicit chain as well as the key;
+      // Apple's native implementation treats the chain call as a no-op.
+      context.useCertificateChainBytes(container, password: password);
+      context.usePrivateKeyBytes(container, password: password);
     } else {
       if (Platform.isIOS || Platform.isMacOS) {
         throw const FormatException('Apple TLS requires a PKCS12 identity');
