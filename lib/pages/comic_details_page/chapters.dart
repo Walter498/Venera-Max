@@ -341,10 +341,10 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
             ),
           ),
           ChapterDateSourceButton(
-            value: ['tencent', 'manjiemao', 'lizi'].contains(appdata.settings['chapterDateSource'])
-                ? appdata.settings['chapterDateSource'] : 'tencent',
+            value: ['tencent', 'manjiemao', 'lizi'].contains(appdata.settings['chapterDateSourceV2'])
+                ? appdata.settings['chapterDateSourceV2'] : 'tencent',
             onChanged: (value) {
-              setState(() { appdata.settings['chapterDateSource'] = value; });
+              setState(() { appdata.settings['chapterDateSourceV2'] = value; });
               appdata.saveData();
             },
           ),
@@ -508,7 +508,7 @@ class _NormalComicChaptersState extends State<_NormalComicChapters>
     final stored = (state._storedChapterDates[key] ?? const ChapterMetadata())
         .merge(details.chapterMetadata[key] ?? const ChapterMetadata());
     final fresh = state._chapterMetadata[key] ?? const ChapterMetadata();
-    final provider = appdata.settings['chapterDateSource'];
+    final provider = appdata.settings['chapterDateSourceV2'];
     final String? date = switch (provider) {
       'manjiemao' => fresh.manjiemaoUpdateTime ?? stored.manjiemaoUpdateTime,
       'lizi' => fresh.liziUpdateTime ?? stored.liziUpdateTime ??
