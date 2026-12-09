@@ -20,6 +20,9 @@ jobs:
           flutter-version-file: pubspec.yaml
           architecture: x64
       - run: sudo xcode-select --switch /Applications/Xcode_16.4.app
+      - uses: ./.github/actions/onnx-prebuilt
+        with:
+          platform: apple
       - run: flutter pub get
       - run: bash tool/prepare_native_tests.sh
       - run: command -v rg || brew install ripgrep
