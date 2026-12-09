@@ -286,4 +286,23 @@ void main() {
       },
     );
   }
+
+  test('manual long-press refresh clears stale bytes and asks the source again', () async {
+    var requests = 0;
+    ComicSourceManager().remove(_sourceKey);
+    ComicSourceManager().add(_source((id) async { requests++; return Res(_details()); }));
+    final comic = Comic.fromJson({'id':_comicId,'title':'Cached comic',
+      'cover':_coverUrl,'description':''},_sourceKey);
+    final diskKey = ImageDownloader.thumbnailCacheKey(_coverUrl,_sourceKey,_comicId);
+    await cache.writeCache(diskKey,[1,2,3]);
+    expect(await cache.findCache(diskKey),isNotNull);
+    await refreshComicCover(comic);
+    expect(requests,1);
+    expect(await cache.findCache(diskKey),isNull);
+    final overrides=appdata.implicitData['manualCoverOverrides'] as Map;
+    expect(overrides['$_sourceKey\u0000$_comicId'],_coverUrl);
+    final provider=findImageProvider(comic) as CachedImageProvider;
+    expect(provider.url,_coverUrl);
+    expect(provider.sourceKey,_sourceKey);
+  });
 }

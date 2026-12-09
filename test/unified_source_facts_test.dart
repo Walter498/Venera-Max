@@ -37,6 +37,12 @@ void main() {
     await appdata.init();await JsEngine().init();
     try {
       expect(JsEngine().runCode('typeof UnifiedSourceFacts.install'),'function');
+      expect(JsEngine().runCode("UnifiedSourceFacts.chapterIdentity('五十六：交锋 下').identity"),
+          JsEngine().runCode("UnifiedSourceFacts.chapterIdentity('第56话 交锋（下）').identity"));
+      expect(JsEngine().runCode("UnifiedSourceFacts.chapterIdentity('六十六话：命筹（中）').identity"),
+          JsEngine().runCode("UnifiedSourceFacts.chapterIdentity('第66话 命筹 中').identity"));
+      expect(JsEngine().runCode("UnifiedSourceFacts.chapterIdentity('第56话 交锋（上）').identity"),
+          isNot(JsEngine().runCode("UnifiedSourceFacts.chapterIdentity('第56话 交锋（下）').identity")));
       JsEngine().runCode('''
         globalThis.__settings={unifiedComments:'manjiemao'};
         ComicSource.sources.unified_fixture={key:'unified_fixture',settings:{},

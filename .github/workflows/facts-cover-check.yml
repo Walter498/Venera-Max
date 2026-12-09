@@ -1,0 +1,29 @@
+name: Source facts and cover regression
+on:
+  push:
+    branches: [verify/facts-3004]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          architecture: x64
+      - run: flutter pub get
+      - run: bash tool/prepare_native_tests.sh
+      - name: Cache refresh and shared provider regressions
+        run: |
+          set -o pipefail
+          flutter test test/unified_source_facts_test.dart test/comic_cover_refresh_test.dart --reporter expanded 2>&1 | tee facts-cover-checks.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: facts-cover-checks
+          path: facts-cover-checks.log
