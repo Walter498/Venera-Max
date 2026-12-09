@@ -67,7 +67,9 @@ class ClientTlsRegistry {
       throw const FormatException('Invalid TLS registration');
     }
     final context = _contextFactory();
-    context.useCertificateChainBytes(utf8.encode(certificate), password: password);
+    // PEM certificates are public and not password-encrypted. Passing the key
+    // password here makes Apple's SecurityContext try PKCS#12 decoding instead.
+    context.useCertificateChainBytes(utf8.encode(certificate));
     context.usePrivateKeyBytes(utf8.encode(privateKey), password: password);
     final next = _ClientIdentity(context, hosts.cast<String>().toSet());
     // Validate the replacement before retiring the last working identity.

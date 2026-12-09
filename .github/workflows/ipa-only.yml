@@ -5,7 +5,23 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ipa-only-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
+  tls-smoke:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          architecture: x64
+      - run: flutter pub get
+      - name: Valid client PEM must load; untrusted servers must be rejected
+        run: flutter test test/client_tls_test.dart --reporter expanded
   ipa:
     runs-on: macos-15
     timeout-minutes: 50
