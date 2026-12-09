@@ -28,6 +28,9 @@ void main() {
         : 'extendedKeyUsage=clientAuth\n');
       await openssl(['x509','-req','-in','$role.csr','-CA','ca.pem','-CAkey','ca.key','-CAcreateserial','-out','$role.pem','-days','2','-extfile','$role.ext']);
     }
+    await openssl(['pkcs12','-export','-inkey','client.key','-in','client.pem',
+      '-out','client.p12','-passout','pass:', '-keypbe','PBE-SHA1-3DES',
+      '-certpbe','PBE-SHA1-3DES','-macalg','sha1']);
     final context = SecurityContext(withTrustedRoots: false)
       ..useCertificateChainBytes(read('server.pem'))
       ..usePrivateKeyBytes(read('server.key'))
@@ -53,7 +56,8 @@ void main() {
         ..setTrustedCertificatesBytes(read('ca.pem')));
     registration = {'sourceKey':'test','hosts':['localhost'],
       'certificateChain':utf8.decode(read('client.pem')),
-      'privateKey':utf8.decode(read('client.key')),'password':''};
+      'privateKey':utf8.decode(read('client.key')),'password':'',
+      'pkcs12':base64Encode(read('client.p12'))};
   });
   tearDownAll(() async {
     registry.clear();
@@ -102,7 +106,7 @@ void main() {
     expect(result,{'ok':false,'error':'invalid_client_identity'});
   });
   test('malformed material is sanitized and does not replace good identity', () async {
-    expect(registry.handleMessage({'action':'register',...registration,'privateKey':'PRIVATE-DO-NOT-LOG'}),
+    expect(registry.handleMessage({'action':'register',...registration,'privateKey':'PRIVATE-DO-NOT-LOG','pkcs12':'INVALID-CONTAINER'}),
       {'ok':false,'error':'invalid_client_identity'});
     final response=await registry.fetch(options(),null,null,proxy:null);
     expect(response.statusCode,200);await response.stream.drain<void>();

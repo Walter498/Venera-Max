@@ -67,10 +67,22 @@ class ClientTlsRegistry {
       throw const FormatException('Invalid TLS registration');
     }
     final context = _contextFactory();
-    // PEM certificates are public and not password-encrypted. Passing the key
-    // password here makes Apple's SecurityContext try PKCS#12 decoding instead.
-    context.useCertificateChainBytes(utf8.encode(certificate));
-    context.usePrivateKeyBytes(utf8.encode(privateKey), password: password);
+    final pkcs12 = message['pkcs12'];
+    if (pkcs12 != null) {
+      if (pkcs12 is! String || pkcs12.isEmpty || pkcs12.length > 262144) {
+        throw const FormatException('Invalid TLS container');
+      }
+      // Apple's system-root-backed TLS context requires PKCS#12 containing
+      // both the client key and chain. PEM-only works on the custom-root test
+      // context but is not a valid substitute for the actual iOS route.
+      context.usePrivateKeyBytes(base64Decode(pkcs12), password: password);
+    } else {
+      if (Platform.isIOS || Platform.isMacOS) {
+        throw const FormatException('Apple TLS requires a PKCS12 identity');
+      }
+      context.useCertificateChainBytes(utf8.encode(certificate));
+      context.usePrivateKeyBytes(utf8.encode(privateKey), password: password);
+    }
     final next = _ClientIdentity(context, hosts.cast<String>().toSet());
     // Validate the replacement before retiring the last working identity.
     _identities.remove(key)?.close();
