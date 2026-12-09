@@ -17,9 +17,12 @@ jobs:
           flutter-version-file: pubspec.yaml
           architecture: x64
       - run: sudo xcode-select --switch /Applications/Xcode_16.4.app
-      - run: flutter pub get
-      - name: Remove the dead ONNX extensions binary target
-        run: python3 tool/fix_onnx_spm.py
+      - name: Use CocoaPods (SwiftPM resolution is broken on this runner)
+        run: |
+          set -euo pipefail
+          flutter config --no-enable-swift-package-manager
+          rm -rf ios/Flutter/ephemeral
+          flutter pub get
       - name: Disable code signing
         run: |
           python3 - <<'PY'
