@@ -21,12 +21,34 @@ jobs:
           architecture: x64
       - run: sudo xcode-select --switch /Applications/Xcode_16.4.app
       - run: flutter pub get
-      - name: Build through CocoaPods instead of the broken SwiftPM CDN
+      - name: Drop the dead ONNX extensions binary target (unused by the plugin)
         run: |
           set -euo pipefail
-          flutter config --no-enable-swift-package-manager
-          rm -rf ios/Flutter/ephemeral
-          flutter pub get
+          git clone --depth 1 --branch 1.23.1 \
+            https://github.com/masicai/onnxruntime-swift-package-manager /tmp/ort
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          path = Path('/tmp/ort/Package.swift')
+          text = path.read_text()
+          start = text.index('if let ext_pod_archive_path')
+          end = text.index('\n}\n', text.index('checksum: "346522d1')) + 3
+          path.write_text(text[:start] + text[end:])
+          print('extensions target removed:', 'onnxruntime_extensions' not in path.read_text())
+          PY
+          grep -rl 'masicai/onnxruntime-swift-package-manager' "$PUB_CACHE/git" 2>/dev/null | while read -r f; do
+            python3 - "$f" <<'PY'
+          import re, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          text = path.read_text()
+          text = re.sub(r'\.package\(url: "https://github\.com/masicai/onnxruntime-swift-package-manager",\s*exact: "[0-9.]+"\)',
+                        '.package(path: "/tmp/ort")', text)
+          path.write_text(text)
+          print('repointed', path)
+          PY
+          done
+          grep -rn '/tmp/ort' "$PUB_CACHE/git" | head -3
       - name: TLS and download safety regression
         run: |
           set -o pipefail
