@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:venera/foundation/app.dart';
 import 'package:venera/foundation/appdata.dart';
 import 'package:venera/foundation/comic_source/comic_source.dart';
@@ -24,7 +25,9 @@ void main() {
   setUpAll(() async {
     root=Directory.systemTemp.createTempSync('source-display-');
     App.dataPath=root.path;App.cachePath='${root.path}/cache';
-    await appdata.init();await AppTranslation.init();await JsEngine().init();
+    PackageInfo.setMockInitialValues(appName: 'venera', packageName: 'io.github.kyosee.venera', version: '3.0.0', buildNumber: '3003', buildSignature: '');
+    await App.initPackageVersion();
+    await AppTranslation.init();await appdata.init();await JsEngine().init();
     await ComicSourceManager().init();
     await add('homeonly',home:true);await add('both',home:true,category:true);
     await add('categoryonly',category:true);await add('neither');

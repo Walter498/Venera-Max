@@ -297,6 +297,31 @@ Future<void> deleteSqliteDatabase(String path) async {
   }
 }
 
+void validateDatabaseSnapshot(String path) {
+  if (File(path).lengthSync() == 0) throw StateError('empty snapshot');
+  final db = openRawDatabase(path, mode: OpenMode.readOnly);
+  try {
+    final result = db.select('PRAGMA integrity_check(1);');
+    if (result.length != 1 || result.single[0] != 'ok') {
+      throw StateError('inconsistent snapshot');
+    }
+  } finally { db.dispose(); }
+}
+
+/// Copies committed pages, including WAL contents, while the gateway holds its
+/// read lock. The target is a fresh private file.
+Future<void> writeDatabaseSnapshot(String sourcePath, String targetPath) async {
+  final source = openRawDatabase(sourcePath, mode: OpenMode.readOnly);
+  try {
+    final target = openRawDatabase(targetPath, mode: OpenMode.readWriteCreate);
+    try {
+      await source.backup(target, nPage: -1).drain<void>();
+      target.execute('PRAGMA journal_mode = DELETE;');
+    } finally { target.dispose(); }
+  } finally { source.dispose(); }
+  validateDatabaseSnapshot(targetPath);
+}
+
 Future<T> withDatabase<T>(
   String path,
   Future<T> Function(Database db) fn,
