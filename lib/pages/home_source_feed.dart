@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:venera/components/components.dart';
 import 'package:venera/foundation/app.dart';
+import 'package:venera/foundation/appdata.dart';
 import 'package:venera/foundation/comic_source/comic_source.dart';
 import 'package:venera/foundation/home_layout.dart';
 import 'package:venera/utils/ext.dart';
@@ -102,7 +103,27 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
   @override
   void initState() {
     super.initState();
+    ComicSourceManager().addListener(_sourcesChanged);
+    appdata.settings.addListener(_sourcesChanged);
     _load();
+  }
+
+  int _loadGeneration = 0;
+  String? _sourceSignature;
+  void _sourcesChanged() {
+    final signature = _sources.map((source) => '${source.key}:${source.version}').join('|');
+    if (!mounted || signature == _sourceSignature) return;
+    _sourceSignature = signature;
+    setState(() { _selected = 0; _parts = const []; });
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _loadGeneration++;
+    ComicSourceManager().removeListener(_sourcesChanged);
+    appdata.settings.removeListener(_sourcesChanged);
+    super.dispose();
   }
 
   /// 優先挑「多分區」探索頁（能一次拿到多個分區標題），
@@ -118,6 +139,8 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
   }
 
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
+    _sourceSignature = _sources.map((source) => '${source.key}:${source.version}').join('|');
     final source = _source;
     HomeSourceScope.currentKey = source?.key;
     if (source == null) {
@@ -170,13 +193,13 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
       if (result.length >= 2) {
         _cache[cacheKey] = (time: DateTime.now(), parts: result);
       }
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _parts = result;
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _error = e.toString();
         _loading = false;

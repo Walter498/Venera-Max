@@ -234,11 +234,29 @@ List<String> homeDisplaySourceKeys() {
 /// 首页实际可显示的源：未设置时返回全部有探索页的源。
 List<String> effectiveHomeDisplaySourceKeys() {
   final configured = homeDisplaySourceKeys();
-  if (configured.isNotEmpty) {
-    return configured.where((k) => ComicSource.find(k) != null).toList();
+  if (configured.isNotEmpty || appdata.settings['homeDisplaySourcesConfigured'] == true) {
+    return configured.where((key) => ComicSource.find(key)?.explorePages.isNotEmpty ?? false).toList();
   }
   return [
     for (final source in ComicSource.all())
       if (source.explorePages.isNotEmpty) source.key,
   ];
+}
+
+/// Categories have their own source selection; homepage selection only used
+/// to order the legacy default. Empty explicit selection means hide all.
+List<String> effectiveCategoryDisplaySourceKeys() {
+  final raw = appdata.settings['categoryDisplaySources'];
+  final keys = raw is List ? raw.whereType<String>().toList() : <String>[];
+  bool supported(String key) {
+    final source = ComicSource.find(key);
+    return source?.categoryData != null && source?.categoryComicsData != null;
+  }
+  if (keys.isNotEmpty || appdata.settings['categoryDisplaySourcesConfigured'] == true) {
+    return keys.where(supported).toSet().toList();
+  }
+  return <String>{
+    ...effectiveHomeDisplaySourceKeys().where(supported),
+    ...ComicSource.all().map((source) => source.key).where(supported),
+  }.toList();
 }

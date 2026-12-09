@@ -228,6 +228,7 @@ class _GalleryModeState extends State<_GalleryMode>
           ? const Center(child: CircularProgressIndicator())
           : NetworkError(
               message: error.toString(),
+              action: _redownloadChapterAction(context),
               withAppbar: false,
               retry: () {
                 setState(() {
@@ -689,6 +690,7 @@ class _GalleryModeState extends State<_GalleryMode>
         errorBuilder: (_, error, s, retry) {
           return NetworkError(
             message: error.toString(),
+            action: _redownloadChapterAction(context),
             retry: () {
               _decodeErrors.remove(provider);
               retry();

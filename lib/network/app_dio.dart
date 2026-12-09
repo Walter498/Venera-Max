@@ -14,9 +14,12 @@ export 'package:dio/dio.dart';
 class MyLogInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
+    final protected = err.requestOptions.extra['clientTlsRequest'] == true;
     Log.error(
       "Network",
-      "${err.requestOptions.method} ${err.requestOptions.path}\n$err\n${err.response?.data.toString()}",
+      protected
+          ? '${err.requestOptions.method} ${err.requestOptions.uri.origin}${err.requestOptions.uri.path} client TLS request failed'
+          : "${err.requestOptions.method} ${err.requestOptions.path}\n$err\n${err.response?.data.toString()}",
     );
     switch (err.type) {
       case DioExceptionType.badResponse:
@@ -79,6 +82,10 @@ class MyLogInterceptor extends Interceptor {
     Response<dynamic> response,
     ResponseInterceptorHandler handler,
   ) {
+    if (response.requestOptions.extra['clientTlsRequest'] == true) {
+      handler.next(response);
+      return;
+    }
     var isFailure = response.statusCode != null && response.statusCode! >= 400;
     // Successful responses are only logged when the user asked for a verbose
     // trace. Reading a comic issues a request per page, and formatting headers
@@ -119,13 +126,19 @@ class MyLogInterceptor extends Interceptor {
     // Only build the log line when a verbose trace was requested — the header
     // masking below allocates a new map per request, which on a comic page
     // means once per image. The timeout defaults after it always apply.
-    if (Log.verboseNetwork) {
+    if (options.headers.keys.any((key) => key.toLowerCase() == 'x-venera-client-tls')) {
+      options.extra['clientTlsRequest'] = true;
+      options.extra['maskDataInLog'] = true;
+    }
+    if (Log.verboseNetwork && options.extra['clientTlsRequest'] != true) {
       const String headerMask = "********";
       const String dataMask = "****** DATA_PROTECTED ******";
       const sensitiveHeaders = {
         "authorization",
         "cookie",
         "proxy-authorization",
+        "token",
+        "x-venera-client-tls",
       };
       var extraMaskedHeaders = options.extra["maskHeadersInLog"];
       var headersForLog = options.headers.map((key, value) {

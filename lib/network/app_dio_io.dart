@@ -12,6 +12,7 @@ import 'package:rhttp/src/rust/frb_generated.dart' show RustLib;
 import 'package:venera/foundation/app.dart';
 import 'package:venera/foundation/appdata.dart';
 import 'package:venera/network/proxy.dart';
+import 'package:venera/network/client_tls.dart';
 
 Future<void>? _rhttpInitFuture;
 bool _rhttpInitialized = false;
@@ -176,6 +177,10 @@ class RHttpAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    if (ClientTlsRegistry.selector(options.headers) != null) {
+      return ClientTlsRegistry.instance.fetch(options, requestStream, cancelFuture,
+        proxy: enableProxy ? await getProxy() : null);
+    }
     await nativeInitRhttp();
 
     if (options.headers['User-Agent'] == null &&
@@ -262,6 +267,9 @@ class _IOProxyAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     final proxy = enableProxy ? await getProxy() : null;
+    if (ClientTlsRegistry.selector(options.headers) != null) {
+      return ClientTlsRegistry.instance.fetch(options, requestStream, cancelFuture, proxy: proxy);
+    }
     final adapter = IOHttpClientAdapter(
       createHttpClient: () => createIOHttpClient(proxy: proxy),
     );

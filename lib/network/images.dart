@@ -18,7 +18,45 @@ import 'app_dio.dart';
 const _imageStreamIdleTimeout = Duration(seconds: 30);
 
 bool isValidDownloadedImage(Uint8List data) =>
-    data.length >= 100 && detectFileType(data).mime.startsWith('image/');
+    data.length >= 100 && isValidThumbnail(data);
+
+/// Fast container-level validation also rejects truncation with a valid header.
+/// Full decoding still occurs in the reader. Never trust the URL extension.
+bool isValidThumbnail(Uint8List data) {
+  if (data.isEmpty) return false;
+  final mime = detectFileType(data).mime;
+  if (!mime.startsWith('image/')) return false;
+  if (mime == 'image/jpeg') {
+    if (data.length < 4) return false;
+    // Some encoders append metadata/padding after EOI.
+    for (var i = data.length - 2; i >= 2; i--) {
+      if (data[i] == 0xff && data[i + 1] == 0xd9) return true;
+    }
+    return false;
+  }
+  int u32(int offset, [bool little = false]) => ByteData.sublistView(data)
+      .getUint32(offset, little ? Endian.little : Endian.big);
+  if (mime == 'image/webp') {
+    return data.length >= 12 && u32(4, true) + 8 == data.length;
+  }
+  if (mime == 'image/png') {
+    if (data.length < 33) return false;
+    var cursor = 8;
+    var imageData = false;
+    while (cursor + 12 <= data.length) {
+      final size = u32(cursor);
+      if (size > data.length - cursor - 12) return false;
+      final type = String.fromCharCodes(data.sublist(cursor + 4, cursor + 8));
+      if (cursor == 8 && (type != 'IHDR' || size != 13)) return false;
+      if (type == 'IDAT') imageData = true;
+      if (type == 'IEND') return imageData && size == 0;
+      cursor += size + 12;
+    }
+    return false;
+  }
+  if (mime == 'image/gif') return data.length >= 14 && data.last == 0x3b;
+  return true;
+}
 
 Future<String?> _refreshComicPageUrl(
   String sourceKey, String cid, String eid, String imageKey) async => null;
@@ -120,6 +158,7 @@ abstract class ImageDownloader {
         throw "Cover file not found".tl;
       }
       var data = await file.readAsBytes();
+      if (!isValidThumbnail(data)) throw 'Invalid cover image'.tl;
       yield ImageDownloadProgress(
         currentBytes: data.length,
         totalBytes: data.length,
@@ -135,12 +174,12 @@ abstract class ImageDownloader {
 
     if (cache != null) {
       var data = await cache.readAsBytes();
-      yield ImageDownloadProgress(
-        currentBytes: data.length,
-        totalBytes: data.length,
-        imageBytes: data,
-      );
-      return;
+      if (isValidThumbnail(data)) {
+        yield ImageDownloadProgress(currentBytes: data.length,
+          totalBytes: data.length, imageBytes: data);
+        return;
+      }
+      await CacheManager().delete(cacheKey);
     }
 
     final owner = _ImageConfigOwner();
@@ -205,6 +244,9 @@ abstract class ImageDownloader {
 
       // Matches the comic-image path below: an async hook must be awaited, and an
       // unchecked return would cache a Future/JS object as if it were image bytes.
+      if (expectedBytes != null && buffer.length != expectedBytes) {
+        throw 'Incomplete image response';
+      }
       if (configs['onResponse'] is JSInvokable) {
         dynamic result = (configs['onResponse'] as JSInvokable)([
           Uint8List.fromList(buffer),
@@ -220,6 +262,9 @@ abstract class ImageDownloader {
         }
       }
 
+      if (!isValidThumbnail(Uint8List.fromList(buffer))) {
+        throw 'Invalid cover image'.tl;
+      }
       if (hooks != null) {
         await hooks.write(buffer);
       } else {
@@ -443,6 +488,9 @@ abstract class ImageDownloader {
             );
           }
 
+          if (expectedBytes != null && buffer.length != expectedBytes) {
+            throw 'Incomplete image response';
+          }
           if (configs['onResponse'] is JSInvokable) {
             dynamic result = (configs['onResponse'] as JSInvokable)([
               Uint8List.fromList(buffer),

@@ -70,6 +70,7 @@ part 'setting_components.dart';
 part 'launcher_icon_settings.dart';
 part 'keyboard_shortcuts_settings.dart';
 part 'home_layout.dart';
+part 'source_display_settings.dart';
 part 'local_favorites.dart';
 part 'app.dart';
 part 'data_sync.dart';

@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:crypto/crypto.dart';
-import 'package:dio/io.dart';
 import 'package:enough_convert/enough_convert.dart';
 import 'package:flutter/foundation.dart' show protected;
 import 'package:flutter/services.dart';
@@ -29,8 +28,8 @@ import 'package:venera/foundation/js_pool.dart';
 import 'package:venera/network/app_dio.dart';
 import 'package:venera/network/app_dio_io.dart';
 import 'package:venera/network/cookie_jar.dart';
-import 'package:venera/network/proxy.dart';
 import 'package:venera/network/qingman.dart';
+import 'package:venera/network/client_tls.dart';
 import 'package:venera/utils/init.dart';
 
 import 'comic_source/comic_source.dart';
@@ -123,6 +122,10 @@ class JsEngine with _JSEngineApi, JsUiApi, Init {
   }
 
   Object? _messageReceiver(dynamic message) {
+    // Handle key-bearing messages before the catch that logs generic payloads.
+    if (message is Map && message['method'] == 'client_tls') {
+      return ClientTlsRegistry.instance.handleMessage(message);
+    }
     // Qingman handles/sanitizes its own errors. Never log its incoming payload.
     if (message is Map && message['method'] == 'qingman') {
       return handleQingmanMessage(message);
@@ -247,14 +250,11 @@ class JsEngine with _JSEngineApi, JsUiApi, Init {
             validateStatus: (status) => true,
           ),
         );
-        var proxy = await getProxy();
-        dio.httpClientAdapter = IOHttpClientAdapter(
-          createHttpClient: () => createIOHttpClient(proxy: proxy),
-        );
+        dio.httpClientAdapter = createIOAdapter();
         dio.interceptors.add(
           CookieManagerSql(SingleInstanceCookieJar.instance!),
         );
-        dio.interceptors.add(LogInterceptor());
+        dio.interceptors.add(MyLogInterceptor());
       }
       response = await dio!.request(
         req["url"],

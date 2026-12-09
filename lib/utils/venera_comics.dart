@@ -179,6 +179,7 @@ Future<File> exportVeneraComics(
         'id': comic.id,
         'title': comic.title,
         'subtitle': comic.subtitle,
+        'description': comic.description,
         'tags': comic.tags,
         'directory': comic.directory,
         'chapters': comic.chapters?.toJson(),
@@ -203,28 +204,28 @@ Future<File> exportVeneraComics(
 
       // Copy chapter images if needed
       if (entry.hasImages) {
-        final baseDir = Directory(comic.baseDir);
-        if (baseDir.existsSync()) {
-          for (final entity in baseDir.listSync()) {
+        for (final chapterId
+            in comic.hasChapters ? comic.downloadedChapters : ['']) {
+          final source = Directory(comic.chapterDirectory(chapterId));
+          if (!source.existsSync()) continue;
+          final destination = comic.hasChapters
+              ? Directory(
+                  FilePath.join(
+                    comicDir.path,
+                    LocalManager.getChapterDirectoryName(chapterId),
+                  ),
+                )
+              : comicDir;
+          destination.createSync(recursive: true);
+          for (final entity in source.listSync()) {
             if (entity is File &&
-                !comic.hasChapters &&
+                !entity.name.startsWith('cover.') &&
                 FileType.fromExtension(
                   entity.extension.toLowerCase(),
                 ).mime.startsWith('image/')) {
-              await entity.copyMem(FilePath.join(comicDir.path, entity.name));
-            } else if (entity is Directory) {
-              final chapterId = entity.name;
-              final destChapter = Directory(
-                FilePath.join(comicDir.path, chapterId),
+              await entity.copyMem(
+                FilePath.join(destination.path, entity.name),
               );
-              destChapter.createSync();
-              for (final file in entity.listSync()) {
-                if (file is File) {
-                  await file.copyMem(
-                    FilePath.join(destChapter.path, file.name),
-                  );
-                }
-              }
             }
           }
         }
@@ -370,8 +371,10 @@ Future<int> importVeneraComics(
       }
       final coverName = (meta['cover'] as String?) ?? 'cover.jpg';
       final srcCover = File(_archivePath(comicDir.path, coverName));
+      final existing = LocalManager().find(entry.id, ComicType(entry.comicType));
+      final importedDirectories = <String, String>{};
       final destDir = Directory(
-        _archivePath(LocalManager().path, comicDirName),
+        existing?.baseDir ?? _archivePath(LocalManager().path, comicDirName),
       );
       final coverDestination = File(_archivePath(destDir.path, coverName));
 
@@ -380,17 +383,17 @@ Future<int> importVeneraComics(
         title: meta['title'] as String,
         subtitle: (meta['subtitle'] as String?) ?? '',
         tags: List<String>.from(meta['tags'] ?? []),
-        directory: comicDirName,
+        directory: existing?.directory ?? comicDirName,
         chapters: ComicChapters.fromJsonOrNull(meta['chapters']),
-        cover: coverName,
+        cover: srcCover.existsSync() ? coverName : existing?.cover ?? coverName,
+        description: meta['description'] as String? ?? existing?.description ?? '',
+        chapterDirectories: importedDirectories,
         comicType: ComicType(meta['comicType'] as int),
         downloadedChapters: List<String>.from(meta['downloadedChapters'] ?? []),
         createdAt: DateTime.fromMillisecondsSinceEpoch(
           (meta['createdAt'] as int?) ?? 0,
         ),
       );
-
-      await LocalManager().add(comic);
 
       // Copy files to local comics directory
       if (!destDir.existsSync()) {
@@ -412,6 +415,7 @@ Future<int> importVeneraComics(
                 entity.extension.toLowerCase(),
               ).mime.startsWith('image/')) {
             _moveOrCopyFile(entity, FilePath.join(destDir.path, entity.name));
+            if (!entity.name.startsWith('cover.')) importedDirectories[''] = '';
           } else if (entity is Directory) {
             final dirName = entity.name;
             if (dirName == 'meta.json') continue;
@@ -425,12 +429,21 @@ Future<int> importVeneraComics(
                   file,
                   FilePath.join(destChapter.path, file.name),
                 );
+                if (!file.name.startsWith('cover.') &&
+                    FileType.fromExtension(file.extension.toLowerCase()).mime.startsWith('image/')) {
+                  for (final chapter in comic.downloadedChapters) {
+                    if (LocalManager.getChapterDirectoryName(chapter) == dirName) {
+                      importedDirectories[chapter] = dirName;
+                    }
+                  }
+                }
               }
             }
           }
         }
       }
 
+      await LocalManager().add(comic);
       imported++;
       onProgress?.call(i + 1, total);
     }

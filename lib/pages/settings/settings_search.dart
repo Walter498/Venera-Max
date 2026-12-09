@@ -515,6 +515,8 @@ final _settingsSearchIndex = <_SettingsSearchEntry>[
     visible: () => App.isAndroid,
   ),
   _SettingsSearchEntry("Home Page Layout", 0, keywords: ["home", "layout"]),
+  _SettingsSearchEntry("Home sources", 0, keywords: ["source", "首页", "源"]),
+  _SettingsSearchEntry("Category sources", 0, keywords: ["category", "分类", "源"]),
   _SettingsSearchEntry("Image Favorites Tabs", 0, keywords: ["tabs"]),
   _SettingsSearchEntry(
     "App Icon",

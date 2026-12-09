@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:venera/components/components.dart';
 import 'package:venera/foundation/app.dart';
+import 'package:venera/foundation/appdata.dart';
 import 'package:venera/foundation/comic_source/comic_source.dart';
 import 'package:venera/foundation/home_layout.dart';
 import 'package:venera/foundation/category_filter_plan.dart';
@@ -61,6 +62,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
   void initState() {
     super.initState();
     _initSource();
+    ComicSourceManager().addListener(_sourcesChanged);
+    appdata.settings.addListener(_sourcesChanged);
     _scroll.addListener(() {
       if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 400) {
         _loadMore();
@@ -70,30 +73,29 @@ class _CategoriesPageState extends State<CategoriesPage> {
 
   @override
   void dispose() {
+    ComicSourceManager().removeListener(_sourcesChanged);
+    appdata.settings.removeListener(_sourcesChanged);
     _scroll.dispose();
     super.dispose();
   }
 
+  String? _sourceSignature;
+  void _sourcesChanged() {
+    final signature = effectiveCategoryDisplaySourceKeys().map((key) => '$key:${ComicSource.find(key)?.version}').join('|');
+    if (!mounted || signature == _sourceSignature) return;
+    setState(() {
+      _selected.clear();
+      _optionsCache.clear();
+      _initSource();
+    });
+  }
+
   void _initSource() {
-    // 首頁顯示源裡支援分類的排前面，其餘支援分類的源排在後面
-    final list = <ComicSource>[];
-    final seen = <String>{};
-    for (final key in effectiveHomeDisplaySourceKeys()) {
-      final s = ComicSource.find(key);
-      if (s != null &&
-          s.categoryComicsData != null &&
-          s.categoryData != null &&
-          seen.add(s.key)) {
-        list.add(s);
-      }
-    }
-    for (final s in ComicSource.all()) {
-      if (s.categoryComicsData != null &&
-          s.categoryData != null &&
-          seen.add(s.key)) {
-        list.add(s);
-      }
-    }
+    _sourceSignature = effectiveCategoryDisplaySourceKeys().map((key) => '$key:${ComicSource.find(key)?.version}').join('|');
+    final list = [
+      for (final key in effectiveCategoryDisplaySourceKeys())
+        if (ComicSource.find(key) case final source?) source,
+    ];
     _availableSources = list;
     _sourceIndex = 0;
     _source = list.isNotEmpty ? list.first : null;

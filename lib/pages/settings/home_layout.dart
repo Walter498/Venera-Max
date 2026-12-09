@@ -57,6 +57,20 @@ class _HomeLayoutSettingsState extends State<HomeLayoutSettings> {
       ),
       body: Column(
         children: [
+          ListTile(
+            key: const ValueKey('home-source-settings'),
+            leading: const Icon(Icons.home_outlined),
+            title: Text('Home sources'.tl),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.to(() => const SourceDisplaySettings()),
+          ),
+          ListTile(
+            key: const ValueKey('category-source-settings'),
+            leading: const Icon(Icons.category_outlined),
+            title: Text('Category sources'.tl),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.to(() => const SourceDisplaySettings(categories: true)),
+          ),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),

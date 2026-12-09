@@ -68,6 +68,9 @@ class LocalComic with HistoryMixin implements Comic {
 
   final List<String> downloadedChapters;
 
+  /// Verified replacement folders, relative to [baseDir].
+  final Map<String, String> chapterDirectories;
+
   final DateTime createdAt;
 
   @override
@@ -85,6 +88,7 @@ class LocalComic with HistoryMixin implements Comic {
     required this.downloadedChapters,
     required this.createdAt,
     this.description = "",
+    this.chapterDirectories = const {},
   });
 
   LocalComic.fromRow(Row row)
@@ -102,7 +106,16 @@ class LocalComic with HistoryMixin implements Comic {
               .toSet()
               .toList(),
       createdAt = DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
-      description = (row['description'] as String?) ?? "";
+      description = (row['description'] as String?) ?? "",
+      chapterDirectories = Map<String, String>.from(
+        jsonDecode(row['chapter_directories'] as String? ?? '{}'),
+      );
+
+  String chapterDirectory(String chapterId) => FilePath.join(
+    baseDir,
+    chapterDirectories[chapterId] ??
+        (hasChapters ? LocalManager.getChapterDirectoryName(chapterId) : ''),
+  );
 
   File get coverFile => File(FilePath.join(baseDir, cover));
 
@@ -115,9 +128,7 @@ class LocalComic with HistoryMixin implements Comic {
     final times = <String, DateTime>{};
     for (final id in ids.toSet()) {
       try {
-        final stat = await Directory(
-          FilePath.join(baseDir, LocalManager.getChapterDirectoryName(id)),
-        ).stat();
+        final stat = await Directory(chapterDirectory(id)).stat();
         if (stat.type == FileSystemEntityType.directory &&
             stat.modified.millisecondsSinceEpoch > 0) {
           times[id] = stat.modified;
@@ -483,7 +494,13 @@ class LocalManager with ChangeNotifier {
         .toList();
     if (!cols.contains('description')) {
       _db.execute(
-          "ALTER TABLE comics ADD COLUMN description TEXT NOT NULL DEFAULT '';");
+        "ALTER TABLE comics ADD COLUMN description TEXT NOT NULL DEFAULT '';",
+      );
+    }
+    if (!cols.contains('chapter_directories')) {
+      _db.execute(
+        "ALTER TABLE comics ADD COLUMN chapter_directories TEXT NOT NULL DEFAULT '{}';",
+      );
     }
   }
 
@@ -496,6 +513,12 @@ class LocalManager with ChangeNotifier {
     if (!isInitialized) {
       throw StateError("LocalManager is not initialized; cannot restore");
     }
+    final existing = {
+      for (final row in _db.select('SELECT * FROM comics;'))
+        (row['id'] as String, row['comic_type'] as int): LocalComic.fromRow(
+          row,
+        ),
+    };
     DatabaseGateway.instance.closeManaged(_dbPath);
     try {
       restoreDatabaseFiles({_dbPath: sourcePath});
@@ -503,6 +526,33 @@ class LocalManager with ChangeNotifier {
       _db = DatabaseGateway.instance.openManaged(_dbPath);
     }
     _ensureSchema();
+    // A backup restores metadata; downloaded folders belong to this device.
+    for (final row in _db.select('SELECT * FROM comics;')) {
+      final restored = LocalComic.fromRow(row);
+      final local = existing[(restored.id, restored.comicType.value)];
+      if (local != null && Directory(local.baseDir).existsSync()) {
+        _db.execute(
+          'UPDATE comics SET directory = ?, chapter_directories = ?, cover = ? WHERE id = ? AND comic_type = ?;',
+          [
+            local.directory,
+            jsonEncode(local.chapterDirectories),
+            local.coverFile.existsSync() ? local.cover : restored.cover,
+            restored.id,
+            restored.comicType.value,
+          ],
+        );
+      } else {
+        final directories = {
+          for (final entry in restored.chapterDirectories.entries)
+            if (Directory(restored.chapterDirectory(entry.key)).existsSync())
+              entry.key: entry.value,
+        };
+        _db.execute(
+          'UPDATE comics SET chapter_directories = ? WHERE id = ? AND comic_type = ?;',
+          [jsonEncode(directories), restored.id, restored.comicType.value],
+        );
+      }
+    }
     notifyListeners();
   }
 
@@ -564,6 +614,7 @@ class LocalManager with ChangeNotifier {
                 downloadedChapters: comic.downloadedChapters,
                 createdAt: comic.createdAt,
                 description: comic.description,
+                chapterDirectories: comic.chapterDirectories,
               ),
       );
     } catch (_) {}
@@ -575,11 +626,12 @@ class LocalManager with ChangeNotifier {
     String id,
     List<String> downloadedChapters,
   ) {
+    final previous = find(id, comic.comicType);
     _db.execute(
       'INSERT OR REPLACE INTO comics '
       '(id, title, subtitle, tags, directory, chapters, cover, comic_type, '
-      'downloadedChapters, created_at, description) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+      'downloadedChapters, created_at, description, chapter_directories) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
       [
         id,
         comic.title,
@@ -592,6 +644,11 @@ class LocalManager with ChangeNotifier {
         jsonEncode(downloadedChapters),
         comic.createdAt.millisecondsSinceEpoch,
         comic.description,
+        jsonEncode({
+          if (previous?.directory == comic.directory)
+            ...previous!.chapterDirectories,
+          ...comic.chapterDirectories,
+        }),
       ],
     );
   }
@@ -799,13 +856,12 @@ class LocalManager with ChangeNotifier {
     if (ep is! String && ep is! int) {
       throw "Invalid ep";
     }
-    var directory = Directory(comic.baseDir);
+    var directory = Directory(comic.chapterDirectory(''));
     if (comic.hasChapters) {
       var cid = ep is int
           ? comic.chapters!.ids.elementAt(ep - 1)
           : (ep as String);
-      cid = getChapterDirectoryName(cid);
-      directory = Directory(FilePath.join(directory.path, cid));
+      directory = Directory(comic.chapterDirectory(cid));
     }
     var files = <File>[];
     await for (var entity in directory.list()) {
@@ -858,6 +914,7 @@ class LocalManager with ChangeNotifier {
             downloadedChapters: comic.downloadedChapters,
             createdAt: comic.createdAt,
             description: comic.description,
+            chapterDirectories: comic.chapterDirectories,
           ),
         );
       }
@@ -892,9 +949,9 @@ class LocalManager with ChangeNotifier {
     return Directory(FilePath.join(path, dir)).create().then((value) => value);
   }
 
-  void completeTask(DownloadTask task) {
+  Future<void> completeTask(DownloadTask task) async {
     final finishedTitle = task.title;
-    add(task.toLocalComic());
+    await add(task.toLocalComic());
     downloadingTasks.remove(task);
     notifyListeners();
     saveCurrentDownloadingTasks();
@@ -1280,8 +1337,16 @@ class LocalManager with ChangeNotifier {
         .toList();
     if (newDownloadedChapters.isNotEmpty) {
       _db.execute(
-        'UPDATE comics SET downloadedChapters = ? WHERE id = ? AND comic_type = ?;',
-        [jsonEncode(newDownloadedChapters), c.id, c.comicType.value],
+        'UPDATE comics SET downloadedChapters = ?, chapter_directories = ? WHERE id = ? AND comic_type = ?;',
+        [
+          jsonEncode(newDownloadedChapters),
+          jsonEncode({
+            for (final entry in c.chapterDirectories.entries)
+              if (!chapters.contains(entry.key)) entry.key: entry.value,
+          }),
+          c.id,
+          c.comicType.value,
+        ],
       );
     } else {
       _db.execute('DELETE FROM comics WHERE id = ? AND comic_type = ?;', [
@@ -1294,9 +1359,7 @@ class LocalManager with ChangeNotifier {
     }
     var shouldRemovedDirs = <Directory>[];
     for (var chapter in chapters) {
-      var dir = Directory(
-        FilePath.join(c.baseDir, getChapterDirectoryName(chapter)),
-      );
+      var dir = Directory(c.chapterDirectory(chapter));
       if (dir.existsSync()) {
         shouldRemovedDirs.add(dir);
       }
