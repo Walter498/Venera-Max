@@ -1,23 +1,52 @@
-"""Remove the dead onnxruntime_extensions binary target from the ONNX Swift
-package the Flutter plugin depends on, and point that dependency at the local
-checkout. Microsoft's CDN for that archive now serves an invalid certificate
-and returns 404, while the plugin never uses the extensions product.
+"""Replace the ONNX Swift package with a minimal local one.
 
-Run on the macOS CI runner after `flutter pub get`.
+Microsoft's CDN (download.onnxruntime.ai) now serves a certificate valid only
+for *.azureedge.net, so both SwiftPM and CocoaPods fail to fetch the ONNX pod
+archives. The main runtime is also published on GitHub, which still works.
+
+This creates a tiny package with the same identity and product name that the
+Flutter plugin already depends on, pointing at the GitHub-hosted 1.23.0 zip
+(same checksum the upstream package declares), and repoints the plugin's
+dependency at it.
+
+Run after `flutter pub get` on the build host.
 """
 from __future__ import annotations
 
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 
 URL = "https://github.com/masicai/onnxruntime-swift-package-manager"
-TAG = "1.23.1"
+ZIP = ("https://github.com/masicai/onnxruntime-swift-package-manager/"
+       "releases/download/1.23.1/onnxruntime-libs-1.23.0.zip")
+CHECKSUM = "4bd86356e2d5aab1b8ece609bb9caa63161a6d79d21244da007f9fda6830ff3b"
+IDENTITY = "onnxruntime-swift-package-manager"
+
+MINIMAL = f'''// swift-tools-version: 5.9
+import PackageDescription
+
+// Minimal stand-in for masicai/onnxruntime-swift-package-manager.
+// It exposes only the runtime product the Flutter plugin uses; the extensions
+// binary target is intentionally absent because its CDN is unreachable.
+let package = Package(
+  name: "{IDENTITY}",
+  platforms: [.iOS("15.1")],
+  products: [
+    .library(name: "onnxruntime", targets: ["onnxruntime"])
+  ],
+  targets: [
+    .binaryTarget(
+      name: "onnxruntime",
+      url: "{ZIP}",
+      checksum: "{CHECKSUM}")
+  ]
+)
+'''
 
 
-def find_package_swift() -> Path | None:
+def find_plugin() -> Path | None:
     cache = os.environ.get("PUB_CACHE") or str(Path.home() / ".pub-cache")
     root = Path(cache) / "git"
     if not root.exists():
@@ -27,60 +56,31 @@ def find_package_swift() -> Path | None:
             text = path.read_text()
         except OSError:
             continue
-        if URL in text:
+        if URL in text and "flutter_onnxruntime" in text:
             return path
     return None
 
 
-def strip_extensions(package: Path) -> bool:
-    """Remove the whole `if let ext_pod_archive_path ... else {...}` statement."""
-    text = package.read_text()
-    if "download.onnxruntime.ai" not in text:
-        return True
-    start = text.index("if let ext_pod_archive_path")
-    else_at = text.index("} else {", start)
-    i = text.index("{", else_at + 2)
-    depth = 0
-    end = None
-    while i < len(text):
-        if text[i] == "{":
-            depth += 1
-        elif text[i] == "}":
-            depth -= 1
-            if depth == 0:
-                end = i + 1
-                break
-        i += 1
-    if end is None:
-        raise SystemExit("could not locate the extensions block end")
-    package.write_text(text[:start] + text[end:])
-    remaining = package.read_text()
-    return ("download.onnxruntime.ai" not in remaining and
-            'Target.binaryTarget(name: "onnxruntime_extensions"' not in remaining)
-
-
 def main() -> int:
-    plugin = find_package_swift()
+    plugin = find_plugin()
     if plugin is None:
-        raise SystemExit("plugin Package.swift not found in the pub cache")
-    local = plugin.parent / "onnxruntime-swift-package-manager"
-    if not (local / "Package.swift").exists():
-        subprocess.run(
-            ["git", "clone", "--depth", "1", "--branch", TAG, URL, str(local)],
-            check=True,
-        )
-    if not strip_extensions(local / "Package.swift"):
-        raise SystemExit("extensions target still present after rewrite")
+        raise SystemExit("flutter_onnxruntime Package.swift not found in pub cache")
+
+    shim = plugin.parent / IDENTITY
+    shim.mkdir(exist_ok=True)
+    (shim / "Package.swift").write_text(MINIMAL)
 
     text = plugin.read_text()
     text = re.sub(
         r'\.package\(url: "' + re.escape(URL) + r'",\s*exact: "[0-9.]+"\)',
-        '.package(path: "onnxruntime-swift-package-manager")',
+        f'.package(path: "{IDENTITY}")',
         text,
     )
+    if f'.package(path: "{IDENTITY}")' not in text:
+        raise SystemExit("could not repoint the dependency")
     plugin.write_text(text)
-    print("patched", plugin)
-    print("local package", local)
+    print("plugin:", plugin)
+    print("shim:", shim)
     return 0
 
 
