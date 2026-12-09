@@ -2011,7 +2011,10 @@
     "Select sources and drag to change their order": "选择显示的源，拖动调整顺序",
     "No sources installed": "尚未安装漫画源",
     "This source does not provide category queries": "此源未提供分类查询接口",
-    "This source does not provide a home feed": "此源未提供首页探索内容"
+    "This source does not provide a home feed": "此源未提供首页探索内容",
+    "Refresh cover": "刷新封面",
+    "Cover refreshed": "封面已刷新",
+    "Unable to refresh cover": "封面刷新失败，请重试"
   },
   "zh_TW": {
     "Adaptive reading mode": "自適應閱讀模式",
@@ -4025,6 +4028,9 @@
     "Select sources and drag to change their order": "選擇顯示的源，拖動調整順序",
     "No sources installed": "尚未安裝漫畫源",
     "This source does not provide category queries": "此來源未提供分類查詢介面",
-    "This source does not provide a home feed": "此來源未提供首頁探索內容"
+    "This source does not provide a home feed": "此來源未提供首頁探索內容",
+    "Refresh cover": "重新整理封面",
+    "Cover refreshed": "封面已重新整理",
+    "Unable to refresh cover": "封面重新整理失敗，請重試"
   }
 }

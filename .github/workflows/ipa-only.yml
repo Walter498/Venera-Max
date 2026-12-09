@@ -1,4 +1,4 @@
-name: IPA only
+name: IPA and targeted compatibility checks
 on:
   push:
     branches: [build/ipa-only]
@@ -11,7 +11,7 @@ concurrency:
 jobs:
   tls-smoke:
     runs-on: macos-15
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -20,8 +20,16 @@ jobs:
           flutter-version-file: pubspec.yaml
           architecture: x64
       - run: flutter pub get
-      - name: Valid client PEM must load; untrusted servers must be rejected
-        run: flutter test test/client_tls_test.dart --reporter expanded
+      - run: bash tool/prepare_native_tests.sh
+      - name: Shared providers, date separation and explicit preferences
+        run: |
+          set -o pipefail
+          flutter test test/client_tls_test.dart test/unified_source_facts_test.dart --reporter expanded 2>&1 | tee checks.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compatibility-checks-3004
+          path: checks.log
   ipa:
     runs-on: macos-15
     timeout-minutes: 50
@@ -62,12 +70,12 @@ jobs:
           mkdir -p out/Payload
           cp -R build/ios/iphoneos/Runner.app out/Payload/
           cd out
-          zip -qry "VeneraX-ios-3.0.0+3003-tls.ipa" Payload
-          shasum -a 256 "VeneraX-ios-3.0.0+3003-tls.ipa" | tee SHA256.txt
+          zip -qry "VeneraX-ios-3.0.0+3004-unified.ipa" Payload
+          shasum -a 256 "VeneraX-ios-3.0.0+3004-unified.ipa" | tee SHA256.txt
           ls -lh
       - uses: actions/upload-artifact@v4
         with:
-          name: ipa-3003
+          name: ipa-3004
           path: |
             out/*.ipa
             out/SHA256.txt

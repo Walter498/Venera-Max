@@ -8,13 +8,14 @@ class ChapterDateSourceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PopupMenuButton<String>(
     key: const ValueKey('chapter-date-source'),
-    tooltip: value == 'tencent' ? '日期来源：腾讯发布日期' : '日期来源：栗子收录日期',
+    tooltip: '日期来源：${switch (value) { 'manjiemao' => '漫界猫', 'lizi' => '栗子', _ => '腾讯发布日期及点赞' }}',
     initialValue: value,
     icon: const Icon(Icons.calendar_month_outlined),
     onSelected: onChanged,
     itemBuilder: (context) => [
-      CheckedPopupMenuItem(value: 'lizi', checked: value != 'tencent', child: const Text('栗子日期')),
-      CheckedPopupMenuItem(value: 'tencent', checked: value == 'tencent', child: const Text('腾讯发布日期')),
+      CheckedPopupMenuItem(value: 'tencent', checked: value == 'tencent', child: const Text('腾讯发布日期及点赞')),
+      CheckedPopupMenuItem(value: 'manjiemao', checked: value == 'manjiemao', child: const Text('漫界猫日期')),
+      CheckedPopupMenuItem(value: 'lizi', checked: value == 'lizi', child: const Text('栗子日期')),
     ],
   );
 }

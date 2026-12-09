@@ -282,6 +282,7 @@ class ComicSourceParser {
     """);
 
     try {
+      JsEngine().runCode('void UnifiedSourceFacts.install(${jsonEncode(key)});');
       return await _parseRegisteredSource(filePath, key, url, version);
     } catch (_) {
       releaseSourceFunctions(key);

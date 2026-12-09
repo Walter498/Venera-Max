@@ -219,6 +219,8 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
                         .merge(ChapterMetadata(
                           updateTime: entry.value.updateTime,
                           tencentUpdateTime: entry.value.tencentUpdateTime,
+                          manjiemaoUpdateTime: entry.value.manjiemaoUpdateTime,
+                          liziUpdateTime: entry.value.liziUpdateTime,
                         ));
               }
             });

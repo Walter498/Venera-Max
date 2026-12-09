@@ -495,7 +495,7 @@ class Settings with ChangeNotifier {
     'enableClockAndBatteryInfoInReader': true,
     'showReadingProgressPercent': true,
     'chapterCoverGrid': false,
-    'chapterDateSource': 'lizi',
+    'chapterDateSource': 'tencent',
     'enableIOSEdgeBack': true,
     'quickCollectImage': 'No', // No, DoubleTap, Swipe
     'autoFavoriteCover': false, // 收藏图片时是否自动连带收藏该章节封面

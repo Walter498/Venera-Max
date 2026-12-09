@@ -65,6 +65,7 @@ part 'select.dart';
 part 'selection.dart';
 part 'side_bar.dart';
 part 'comic.dart';
+part 'cover_refresh.dart';
 part 'comic_block.dart';
 part 'comic_description.dart';
 part 'comic_grid.dart';

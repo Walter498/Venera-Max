@@ -85,6 +85,10 @@ void _warmCollectionCover(String collectionId) {
 /// Picks the loader for a comic's cover. Exposed for tests.
 ImageProvider? findImageProvider(Comic comic) {
   ImageProvider image;
+  final override = _manualCoverUrl(comic);
+  if (override != null && comic.sourceKey != 'local' && comic is! LocalComic) {
+    return CachedImageProvider(override, sourceKey:comic.sourceKey,cid:comic.id);
+  }
   // A collection's cover is resolved from the store, not from the passed-in
   // comic: a favourite or history row froze whatever the cover was when it was
   // recorded, which is empty when the collection was favourited before its
@@ -442,6 +446,21 @@ class ComicTile extends StatelessWidget {
           ),
         MenuEntry(
           group: MenuGroup.more,
+          icon: Icons.refresh_rounded,
+          text: 'Refresh cover'.tl,
+          onClick: () async {
+            try {
+              await refreshComicCover(comic);
+              if (navigatorContext.mounted) navigatorContext.showMessage(message: 'Cover refreshed'.tl);
+            } catch (_) {
+              // Evicted error streams must still retry even if metadata is down.
+              _coverRevision(comic).value++;
+              if (navigatorContext.mounted) navigatorContext.showMessage(message: 'Unable to refresh cover'.tl);
+            }
+          },
+        ),
+        MenuEntry(
+          group: MenuGroup.more,
           icon: Icons.block,
           text: 'Block'.tl,
           onClick: () => block(context),
@@ -690,7 +709,15 @@ class ComicTile extends StatelessWidget {
     );
   }
 
-  Widget buildImage(BuildContext context) {
+  Widget buildImage(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: _coverRevision(comic),
+    builder: (context, revision, _) => KeyedSubtree(
+      key: ValueKey('cover-refresh-${_coverIdentity(comic)}-$revision'),
+      child: _buildCoverImage(context),
+    ),
+  );
+
+  Widget _buildCoverImage(BuildContext context) {
     // A collection's cover comes from the store, which fills in asynchronously
     // the first time its members load. Listening here is what turns a blank
     // cover into the real one without the user leaving the page.

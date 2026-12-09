@@ -28,7 +28,15 @@ class SimpleComicTile extends StatelessWidget {
 
   final double height;
 
-  Widget _buildCover() {
+  Widget _buildCover() => ValueListenableBuilder<int>(
+    valueListenable: _coverRevision(comic),
+    builder: (_, revision, _) => KeyedSubtree(
+      key: ValueKey('simple-cover-refresh-${_coverIdentity(comic)}-$revision'),
+      child: _buildCoverNow(),
+    ),
+  );
+
+  Widget _buildCoverNow() {
     var image = findImageProvider(comic);
     if (image == null) return const SizedBox();
     return AnimatedImage(

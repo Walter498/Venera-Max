@@ -341,7 +341,8 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
             ),
           ),
           ChapterDateSourceButton(
-            value: appdata.settings['chapterDateSource'] == 'tencent' ? 'tencent' : 'lizi',
+            value: ['tencent', 'manjiemao', 'lizi'].contains(appdata.settings['chapterDateSource'])
+                ? appdata.settings['chapterDateSource'] : 'tencent',
             onChanged: (value) {
               setState(() { appdata.settings['chapterDateSource'] = value; });
               appdata.saveData();
@@ -507,13 +508,18 @@ class _NormalComicChaptersState extends State<_NormalComicChapters>
     final stored = (state._storedChapterDates[key] ?? const ChapterMetadata())
         .merge(details.chapterMetadata[key] ?? const ChapterMetadata());
     final fresh = state._chapterMetadata[key] ?? const ChapterMetadata();
-    final useTencentDate = appdata.settings['chapterDateSource'] == 'tencent';
+    final provider = appdata.settings['chapterDateSource'];
+    final String? date = switch (provider) {
+      'manjiemao' => fresh.manjiemaoUpdateTime ?? stored.manjiemaoUpdateTime,
+      'lizi' => fresh.liziUpdateTime ?? stored.liziUpdateTime ??
+          (details.sourceKey == 'lizimh' ? fresh.updateTime ?? stored.updateTime : null),
+      _ => fresh.tencentUpdateTime ?? stored.tencentUpdateTime,
+    };
     return ChapterMetadata(
-      updateTime: useTencentDate
-          ? fresh.tencentUpdateTime ?? stored.tencentUpdateTime
-          : fresh.updateTime ?? stored.updateTime,
-      // Only the current request supplies likes; never restore cached likes.
-      likesCount: fresh.likesCount, likesSource: fresh.likesSource,
+      updateTime: date,
+      // A non-Tencent date view never leaks Tencent's count alongside it.
+      likesCount: provider == 'tencent' ? fresh.likesCount : null,
+      likesSource: provider == 'tencent' ? fresh.likesSource : null,
     );
   }
 

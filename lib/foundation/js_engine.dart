@@ -116,6 +116,8 @@ class JsEngine with _JSEngineApi, JsUiApi, Init {
         jsInit = buffer.buffer.asUint8List();
       }
       _engine!.evaluate(utf8.decode(jsInit), name: "<init>");
+      final providers = await rootBundle.loadString('assets/unified_source_facts.js');
+      _engine!.evaluate(providers, name: '<unified-source-facts>');
     } catch (e, s) {
       Log.error('JS Engine', 'JS Engine Init Error:\n$e\n$s');
     }
