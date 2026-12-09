@@ -15,7 +15,7 @@ void main() {
   late Directory root;
   Future<void> add(String key,{bool home=false,bool category=false}) async {
     final script = '''class Fixture extends ComicSource {
-      name = '$key'; key = '$key'; version = '1.0.0'; url = '';
+      name = '$key'; key = '$key'; version = '1.0.0'; minAppVersion = '1.0.0'; url = '';
       ${home ? "explore = [{title:'Home',type:'multiPageComicList',load:async()=>({comics:[],maxPage:1})}];" : ''}
       ${category ? "category = {title:'Browse',parts:[{name:'Browse',type:'fixed',categories:['All'],categoryParams:['all'],itemType:'category'}]};categoryComics = {load:async()=>({comics:[],maxPage:1})};" : ''}
     }''';
