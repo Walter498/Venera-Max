@@ -33,16 +33,30 @@ def find_package_swift() -> Path | None:
 
 
 def strip_extensions(package: Path) -> bool:
+    """Remove the whole `if let ext_pod_archive_path ... else {...}` statement."""
     text = package.read_text()
-    marker = "if let ext_pod_archive_path"
-    start = text.find(marker)
-    if start < 0:
+    if "download.onnxruntime.ai" not in text:
         return True
-    end = text.find("\n}\n", text.find('checksum: "346522d1', start))
-    if end < 0:
+    start = text.index("if let ext_pod_archive_path")
+    else_at = text.index("} else {", start)
+    i = text.index("{", else_at + 2)
+    depth = 0
+    end = None
+    while i < len(text):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                break
+        i += 1
+    if end is None:
         raise SystemExit("could not locate the extensions block end")
-    package.write_text(text[:start] + text[end + 3 :])
-    return "onnxruntime_extensions" not in package.read_text()
+    package.write_text(text[:start] + text[end:])
+    remaining = package.read_text()
+    return ("download.onnxruntime.ai" not in remaining and
+            'Target.binaryTarget(name: "onnxruntime_extensions"' not in remaining)
 
 
 def main() -> int:
