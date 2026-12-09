@@ -489,7 +489,7 @@ void main() {
       () async {
         final task = await prepareRepair('repair-backup-$legacy');
         final backup = '${root.path}/before-repair-$legacy.db';
-        await writeDatabaseSnapshot('${App.dataPath}/local.db', backup);
+        File('${App.dataPath}/local.db').writeAsBytesSync(exportDatabaseBytes('${App.dataPath}/local.db'));
         final db = sqlite3.open(backup);
         try {
           if (legacy) {

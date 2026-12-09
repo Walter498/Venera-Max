@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,10 +16,15 @@ import 'package:venera/utils/translations.dart';
 
 const _sourceKey = 'missing_pages_test';
 
-final _png = [
-  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, //
-  ...List.filled(120, 0),
-];
+final _png = _minimalPng();
+
+List<int> _minimalPng() {
+  final data = Uint8List(57);
+  data.setAll(0, [0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0,0,0,13,73,72,68,82,0,0,0,1,0,0,0,1,8,6,0,0,0]);
+  data.setAll(29, [31, 21, 196, 137]);
+  data.setAll(33, [0,0,0,0,73,69,78,68,0xAE,0x42,0x60,0x82]);
+  return data;
+}
 
 // Pages are served from the image cache; a page missing from the cache fails
 // in getImageLoadingConfig, so no test touches the network.

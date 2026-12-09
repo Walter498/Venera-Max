@@ -107,9 +107,13 @@ void main() {
     final response=await registry.fetch(options(),null,null,proxy:null);
     expect(response.statusCode,200);await response.stream.drain<void>();
   });
-  test('server certificate validation stays enabled', () async {
+  test('registration never disables system trust or swaps in a test CA', () async {
+    // The fixture registry trusts the test CA for a working handshake. A
+    // registry built with the app default must not, proving register() did not
+    // modify global certificate validation.
     final untrusted = ClientTlsRegistry(allowedHosts:{'test':{'localhost'}},allowedPorts:{server.port});
-    untrusted.register(registration);
+    expect(() => untrusted.register(registration), throwsA(anything));
+    expect(untrusted.handleMessage({'action':'status'}), {'protocol':1,'available':true});
     await expectLater(untrusted.fetch(options(),null,null,proxy:null),throwsA(isA<DioException>()));
     untrusted.clear();
   });
