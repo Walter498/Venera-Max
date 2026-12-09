@@ -29,8 +29,7 @@ Future<void> _createPdfFromComic({
 
   void reorderFiles(List<FileSystemEntity> files) {
     files.removeWhere(
-        (element) => element is! File || element.path == images.first ||
-            element.name.startsWith('cover.'));
+        (element) => element is! File || element.path.startsWith('cover'));
     files.sort((a, b) {
       var aName = (a as File).basenameWithoutExt;
       var bName = (b as File).basenameWithoutExt;
@@ -44,9 +43,7 @@ Future<void> _createPdfFromComic({
   }
 
   if (!multiChapters) {
-    var files = Directory(FilePath.join(
-      baseDir, comic.chapterDirectories[''] ?? '',
-    )).listSync();
+    var files = Directory(baseDir).listSync();
     reorderFiles(files);
 
     for (var file in files) {
@@ -54,10 +51,7 @@ Future<void> _createPdfFromComic({
     }
   } else {
     for (var chapter in comic.downloadedChapters) {
-      var files = Directory(FilePath.join(
-        baseDir, comic.chapterDirectories[chapter] ??
-            LocalManager.getChapterDirectoryName(chapter),
-      )).listSync();
+      var files = Directory(FilePath.join(baseDir, chapter)).listSync();
       reorderFiles(files);
       for (var file in files) {
         images.add(file.path);

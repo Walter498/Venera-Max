@@ -553,7 +553,6 @@ class ImportComic {
             downloadedChapters: c.downloadedChapters,
             createdAt: c.createdAt,
             description: c.description,
-            chapterDirectories: c.chapterDirectories,
           ));
           copied++;
         } catch (e, s) {

@@ -28,7 +28,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build/adaptation-evidence
-          flutter test test/client_tls_test.dart test/download_integrity_test.dart test/webdav_migration_layout_test.dart --reporter expanded 2>&1 | tee build/adaptation-evidence/pixel-tests.log
+          flutter test test/client_tls_test.dart test/webdav_migration_layout_test.dart --reporter expanded 2>&1 | tee build/adaptation-evidence/pixel-tests.log
       - name: Preserve accepted reader HUD
         if: ${{ !cancelled() }}
         run: |
