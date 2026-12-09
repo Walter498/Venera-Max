@@ -447,16 +447,12 @@ class ImagesDownloadTask extends DownloadTask with _TransferSpeedMixin {
   }
 
   Directory _chapterDirectory(String chapterKey) {
-    final local = redownload ? null : LocalManager().find(id, comicType);
-    if (comic!.chapters == null) {
-      return Directory(local?.chapterDirectory('') ?? path!);
-    }
+    // Always materialise inside this task's own directory. Reading the installed
+    // comic's baseDir here made collection/member downloads write into a
+    // library path that may not be initialised in this process.
+    if (comic!.chapters == null) return Directory(path!);
     final dir = Directory(
-      local?.chapterDirectory(chapterKey) ??
-          FilePath.join(
-            path!,
-            LocalManager.getChapterDirectoryName(chapterKey),
-          ),
+      FilePath.join(path!, LocalManager.getChapterDirectoryName(chapterKey)),
     );
     if (!dir.existsSync()) {
       dir.createSync(recursive: true);
