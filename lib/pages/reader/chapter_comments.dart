@@ -41,14 +41,14 @@ class _ChapterCommentsPageState extends State<ChapterCommentsPage> {
   bool sending = false;
   late String _scopeRevision;
   void _createFeed() {
-    _scopeRevision = widget.source.commentScopeRevision;
+    _scopeRevision = widget.source.commentScopeRevisionFor(widget.comicId);
     feed = CommentsController(autoRetry: true, loader: (page, sort) async {
       final revision = _scopeRevision;
       final result = await widget.source.loadCommentPage(widget.comicId, widget.epId, page, widget.replyComment?.id, chapter: true, sort: sort);
-      if (revision != widget.source.commentScopeRevision) return const Res.error("Source settings changed; refresh comments");
+      if (revision != widget.source.commentScopeRevisionFor(widget.comicId)) return const Res.error("Source settings changed; refresh comments");
       return result;
     },
-      sort: widget.source.preferredCommentSort(chapter: true),
+      sort: widget.source.preferredCommentSort(chapter: true, comicId: widget.comicId),
       block: _shouldBlockComment);
     if (widget.replyComment == null || !_replyScopeExpired) feed.refresh();
   }
@@ -56,7 +56,7 @@ class _ChapterCommentsPageState extends State<ChapterCommentsPage> {
   @override
   void initState() { super.initState(); _createFeed(); ComicSource.settingsChanges.addListener(_settingsChanged); }
   void _settingsChanged() {
-    if (_scopeRevision == widget.source.commentScopeRevision) return;
+    if (_scopeRevision == widget.source.commentScopeRevisionFor(widget.comicId)) return;
     feed.invalidate();
     _replyScopeExpired = widget.replyComment != null;
     scheduleMicrotask(() {
@@ -67,7 +67,7 @@ class _ChapterCommentsPageState extends State<ChapterCommentsPage> {
   @override
   void didUpdateWidget(covariant ChapterCommentsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_scopeRevision != widget.source.commentScopeRevision || oldWidget.source != widget.source || oldWidget.replyComment?.id != widget.replyComment?.id ||
+    if (_scopeRevision != widget.source.commentScopeRevisionFor(widget.comicId) || oldWidget.source != widget.source || oldWidget.replyComment?.id != widget.replyComment?.id ||
         oldWidget.comicId != widget.comicId || oldWidget.epId != widget.epId) {
       feed.dispose(); _createFeed();
     }
@@ -81,7 +81,7 @@ class _ChapterCommentsPageState extends State<ChapterCommentsPage> {
       resizeToAvoidBottomInset: false,
       appBar: Appbar(
         title: Text(widget.replyComment == null ? 'Chapter Comments'.tl : 'Comment details'.tl),
-        actions: [CommentProviderSelector(source: widget.source)],
+        actions: [CommentProviderSelector(source: widget.source, comicId: widget.comicId)],
         style: AppbarStyle.shadow,
       ),
       body: AnimatedBuilder(animation: feed, builder: (context, _) =>
@@ -103,10 +103,10 @@ class _ChapterCommentsPageState extends State<ChapterCommentsPage> {
       Expanded(child: CommentsFeed(
       controller: feed,
       onSortSelected: (sort) async {
-        try { await widget.source.setPreferredCommentSort(sort, chapter: true); }
+        try { await widget.source.setPreferredCommentSort(sort, chapter: true, comicId: widget.comicId); }
         catch (_) { if (mounted) context.showMessage(message: 'Failed to save comment sort'.tl); }
       },
-      sorts: widget.source.availableCommentSorts(chapter: true, provider: feed.effectiveProvider),
+      sorts: widget.source.availableCommentSorts(chapter: true, provider: feed.effectiveProvider, comicId: widget.comicId),
       totalLabel: widget.replyComment == null ? 'Comments'.tl : 'Replies'.tl,
       parent: widget.replyComment == null ? null : Column(
         crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -122,7 +122,7 @@ class _ChapterCommentsPageState extends State<ChapterCommentsPage> {
 
   Widget buildBottom(BuildContext context) {
     if (widget.source.sendChapterCommentFunc == null ||
-        !widget.source.canInteractWithComments(chapter: true, provider: feed.effectiveProvider)) {
+        !widget.source.canInteractWithComments(chapter: true, provider: feed.effectiveProvider, comicId: widget.comicId)) {
       return const SizedBox(height: 0);
     }
     return SafeArea(
@@ -249,7 +249,7 @@ class _ChapterCommentTileState extends State<_ChapterCommentTile> {
     }
   }
   void openReply() {
-    if (!widget.source.canReadReplies(widget.comment, chapter: true, provider: widget.provider)) return;
+    if (!widget.source.canReadReplies(widget.comment, chapter: true, provider: widget.provider, comicId: widget.comicId)) return;
     final parent = context.findAncestorStateOfType<_ChapterCommentsPageState>();
     showSideBar(context, ChapterCommentsPage(comicId: widget.comicId, epId: widget.epId,
       source: widget.source, comicTitle: parent?.widget.comicTitle ?? '',
@@ -259,17 +259,17 @@ class _ChapterCommentTileState extends State<_ChapterCommentTile> {
   Widget build(BuildContext context) => CommentPresentation(
     comment: widget.comment, sourceKey: widget.source.key, fontSize: commentsFontSize,
     actions: widget.showActions ? buildActions() : CommentReadOnlyStats(comment: widget.comment),
-    onReply: widget.showActions && widget.source.canReadReplies(widget.comment, chapter: true, provider: widget.provider) ? openReply : null);
+    onReply: widget.showActions && widget.source.canReadReplies(widget.comment, chapter: true, provider: widget.provider, comicId: widget.comicId) ? openReply : null);
 
   Widget buildActions() {
     if (!widget.showActions) return const SizedBox.shrink();
     final hasId = widget.comment.id != null;
-    final canReply = widget.source.canReadReplies(widget.comment, chapter: true, provider: widget.provider);
+    final canReply = widget.source.canReadReplies(widget.comment, chapter: true, provider: widget.provider, comicId: widget.comicId);
     return Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(
       spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
       if (widget.comment.score != null)
-        if (hasId && widget.source.voteCommentFunc != null && widget.source.canInteractWithComments(chapter: true, provider: widget.provider)) buildVote()
-        else if (hasId && widget.source.likeCommentFunc != null && widget.source.canInteractWithComments(chapter: true, provider: widget.provider)) buildLike()
+        if (hasId && widget.source.voteCommentFunc != null && widget.source.canInteractWithComments(chapter: true, provider: widget.provider, comicId: widget.comicId)) buildVote()
+        else if (hasId && widget.source.likeCommentFunc != null && widget.source.canInteractWithComments(chapter: true, provider: widget.provider, comicId: widget.comicId)) buildLike()
         else CommentReadOnlyStats(comment: Comment.fromJson({'score': widget.comment.score})),
       if (widget.comment.replyCount != null)
         if (canReply) buildReply()
@@ -576,7 +576,7 @@ class ReaderChapterCommentsFeeds {
     if (_disposed) return;
     _prune();
     final changed = _requests.entries.where((entry) =>
-      _revisions[entry.key] != entry.value.$1.commentScopeRevision).toList();
+      _revisions[entry.key] != entry.value.$1.commentScopeRevisionFor(entry.value.$2)).toList();
     _reloading = true;
     try {
       for (final entry in changed) {
@@ -590,7 +590,7 @@ class ReaderChapterCommentsFeeds {
         }
         final (source, comicId, epId) = entry.value;
         final feed = chapterLoading(source, comicId, epId);
-        onChanged?.call(epId, source.commentScopeRevision, feed);
+        onChanged?.call(epId, source.commentScopeRevisionFor(comicId), feed);
       }
     } finally {
       _reloading = false;
@@ -605,7 +605,7 @@ class ReaderChapterCommentsFeeds {
     // order: late requests must never make old chapters recent again.
     _requests.remove(key);
     _requests[key] = (source, comicId, epId);
-    final revision = source.commentScopeRevision;
+    final revision = source.commentScopeRevisionFor(comicId);
     if (_revisions[key] != revision) {
       final old = _feeds.remove(key);
       if (old != null) {
@@ -619,11 +619,11 @@ class ReaderChapterCommentsFeeds {
     final feed = _feeds.putIfAbsent(key, () {
       final feed = _ProviderChapterFeed(source: source,
         onBorrowersChanged: _schedulePrune,
-        sort: source.preferredCommentSort(chapter: true),
+        sort: source.preferredCommentSort(chapter: true, comicId: comicId),
         block:_shouldBlockComment,
         loader:(page,sort) async {
           final result = await source.loadCommentPage(comicId,epId,page,null,chapter:true,sort:sort);
-          if(revision!=source.commentScopeRevision) return const Res.error('Source settings changed; refresh comments');
+          if(revision!=source.commentScopeRevisionFor(comicId)) return const Res.error('Source settings changed; refresh comments');
           return result;
         });
       feed.attachOwner(() => onChanged?.call(epId,revision,feed));
@@ -664,7 +664,7 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
   bool _ownsFeed = false;
   bool _ignoreShared = false;
   void _settingsChanged() {
-    if (_scopeRevision == widget.source.commentScopeRevision) return;
+    if (_scopeRevision == widget.source.commentScopeRevisionFor(widget.comicId)) return;
     // ReaderChapterCommentsFeeds owns invalidation/replacement for a borrowed
     // feed. The reader's next build passes that replacement; do not also issue
     // an independent preview request in this notification.
@@ -682,7 +682,7 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
   late CommentsController feed;
   late String _scopeRevision;
   void _createFeed() {
-    _scopeRevision = widget.source.commentScopeRevision;
+    _scopeRevision = widget.source.commentScopeRevisionFor(widget.comicId);
     if (!_ignoreShared && widget.sharedFeed != null) {
       _ownsFeed = false; feed = widget.sharedFeed!; return;
     }
@@ -691,10 +691,10 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
       final revision = _scopeRevision;
       final result = await widget.source.loadCommentPage(
         widget.comicId, widget.epId, page, null, chapter: true, sort: sort);
-      if (revision != widget.source.commentScopeRevision) return const Res.error("Source settings changed; refresh comments");
+      if (revision != widget.source.commentScopeRevisionFor(widget.comicId)) return const Res.error("Source settings changed; refresh comments");
       return result;
     },
-      sort: widget.source.preferredCommentSort(chapter: true), block: _shouldBlockComment);
+      sort: widget.source.preferredCommentSort(chapter: true, comicId: widget.comicId), block: _shouldBlockComment);
     feed.refresh();
   }
   @override
@@ -702,7 +702,7 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
   @override
   void didUpdateWidget(covariant ChapterCommentsPreview oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_scopeRevision != widget.source.commentScopeRevision || oldWidget.epId != widget.epId || oldWidget.comicId != widget.comicId ||
+    if (_scopeRevision != widget.source.commentScopeRevisionFor(widget.comicId) || oldWidget.epId != widget.epId || oldWidget.comicId != widget.comicId ||
         oldWidget.source != widget.source || oldWidget.sharedFeed != widget.sharedFeed) {
       if (_ownsFeed) feed.dispose();
       _ignoreShared = false;
@@ -727,10 +727,10 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
     return AnimatedBuilder(animation: Listenable.merge([feed, appdata.settings]),
       builder: (context, _) {
         if ((feed.unavailable || feed.confirmedEmpty) && !hasSelector) return const SizedBox.shrink();
-        final sorts = widget.source.availableCommentSorts(chapter: true, provider: feed.effectiveProvider);
+        final sorts = widget.source.availableCommentSorts(chapter: true, provider: feed.effectiveProvider, comicId: widget.comicId);
         final sortSelector = CommentSortSelector(sorts: sorts, value: feed.sort,
           onSelected: (sort) async {
-            try { await widget.source.setPreferredCommentSort(sort, chapter: true); }
+            try { await widget.source.setPreferredCommentSort(sort, chapter: true, comicId: widget.comicId); }
             catch (_) { if (mounted) context.showMessage(message: 'Failed to save comment sort'.tl); }
           });
         if (widget.horizontal) {
@@ -824,7 +824,7 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
             panel([
               Row(children: [
                 Expanded(child: Text('Chapter Comments'.tl, style: ts.s18)),
-                CommentProviderSelector(source: widget.source),
+                CommentProviderSelector(source: widget.source, comicId: widget.comicId),
               ]),
               preview(widget.chapterTitle),
               TextButton(onPressed:_openAll,child:Text('View all comments'.tl)),
@@ -854,7 +854,7 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
                 panel([CommentMetadata(comment: comment),
                   if (comment.time != null) preview(comment.time!, style: ts.s12)]),
                 panel([CommentReadOnlyStats(comment:comment,onReply:
-                  widget.source.canReadReplies(comment,chapter:true,provider:feed.effectiveProvider) ? ()=>_openReply(comment) : null)]),
+                  widget.source.canReadReplies(comment,chapter:true,provider:feed.effectiveProvider,comicId:widget.comicId) ? ()=>_openReply(comment) : null)]),
                 ...textPanels(comment.content),
                 for (final reply in comment.effectiveReplyPreviews) ...[
                   ...textPanels(reply.userName, fontSize: 14),
@@ -874,7 +874,7 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
             Padding(padding: const EdgeInsets.fromLTRB(16,12,16,0), child: Wrap(
               alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center,
               children: [Text('Chapter Comments'.tl, style: ts.s18),
-                CommentProviderSelector(source: widget.source),
+                CommentProviderSelector(source: widget.source, comicId: widget.comicId),
                 TextButton(onPressed: _openAll, child: Text('View all comments'.tl))])),
             if (widget.chapterTitle.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal:16),
               child: Text(widget.chapterTitle,style: ts.s12)),
@@ -901,7 +901,7 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
               CommentPresentation(key: ValueKey('${feed.sort}:${comment.id}:${comment.content}'),
                 comment:comment,sourceKey:widget.source.key,fontSize:commentsFontSize,
                 selectable:false,
-                onReply:widget.source.canReadReplies(comment,chapter:true,provider:feed.effectiveProvider) ? () => _openReply(comment) : null),
+                onReply:widget.source.canReadReplies(comment,chapter:true,provider:feed.effectiveProvider,comicId:widget.comicId) ? () => _openReply(comment) : null),
             Padding(padding: const EdgeInsets.fromLTRB(16,0,16,12), child: OutlinedButton(
               onPressed:_openAll,child:Text('View all comments'.tl))),
             SizedBox(height: 132 + MediaQuery.paddingOf(context).bottom),

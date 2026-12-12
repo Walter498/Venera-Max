@@ -24,12 +24,26 @@ jobs:
       - name: Shared providers, date separation and explicit preferences
         run: |
           set -o pipefail
-          flutter test test/client_tls_test.dart test/unified_source_facts_test.dart --reporter expanded 2>&1 | tee checks.log
+          flutter test test/client_tls_test.dart test/unified_source_facts_test.dart test/book_provider_preferences_test.dart --reporter expanded 2>&1 | tee checks.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: compatibility-checks-3004
+          name: compatibility-checks-3005
           path: checks.log
+  native-tabs:
+    runs-on: macos-26
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tool/select_native_glass_xcode.py
+      - run: python3 tool/native_tab_simulator_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-tabs-3005
+          path: |
+            build/native-tab-evidence/*.png
+            build/native-tab-evidence/*.json
   ipa:
     runs-on: macos-15
     timeout-minutes: 50
@@ -40,7 +54,7 @@ jobs:
           channel: stable
           flutter-version-file: pubspec.yaml
           architecture: x64
-      - run: sudo xcode-select --switch /Applications/Xcode_16.4.app
+      - run: python3 tool/select_native_glass_xcode.py
       - run: flutter pub get
       - name: Swap the unreachable ONNX package for a local one
         run: python3 tool/fix_onnx_spm.py
@@ -70,12 +84,12 @@ jobs:
           mkdir -p out/Payload
           cp -R build/ios/iphoneos/Runner.app out/Payload/
           cd out
-          zip -qry "VeneraX-ios-3.0.0+3004-unified.ipa" Payload
-          shasum -a 256 "VeneraX-ios-3.0.0+3004-unified.ipa" | tee SHA256.txt
+          zip -qry "VeneraX-ios-3.0.0+3005.ipa" Payload
+          shasum -a 256 "VeneraX-ios-3.0.0+3005.ipa" | tee SHA256.txt
           ls -lh
       - uses: actions/upload-artifact@v4
         with:
-          name: ipa-3004
+          name: ipa-3005
           path: |
             out/*.ipa
             out/SHA256.txt

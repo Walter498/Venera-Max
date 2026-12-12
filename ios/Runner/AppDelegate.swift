@@ -176,7 +176,11 @@ final class NativeTabBarFactory: NSObject, FlutterPlatformViewFactory {
     viewIdentifier viewId: Int64,
     arguments args: Any?
   ) -> FlutterPlatformView {
-    NativeTabBarView(
+    if #available(iOS 26.0, *) {
+      return SystemNativeTabBarView(frame: frame, viewIdentifier: viewId,
+        arguments: args, messenger: messenger)
+    }
+    return NativeTabBarView(
       frame: frame,
       viewIdentifier: viewId,
       arguments: args,
@@ -187,6 +191,113 @@ final class NativeTabBarFactory: NSObject, FlutterPlatformViewFactory {
   func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol {
     FlutterStandardMessageCodec.sharedInstance()
   }
+}
+
+/// iOS 26+ only. No appearance/blur/corner overrides: UIKit owns Liquid Glass.
+@available(iOS 26.0, *)
+final class SystemNativeTabBarContainer: UIView, UITabBarControllerDelegate {
+  let controller = UITabBarController()
+  var onSelect: ((Int) -> Void)?
+
+  init(frame: CGRect, items: [UITabBarItem], selected: Int) {
+    super.init(frame: frame)
+    backgroundColor = .clear
+    isOpaque = false
+    controller.delegate = self
+    controller.mode = .tabBar
+    controller.viewControllers = items.map { item in
+      let page = UIViewController()
+      page.view.backgroundColor = .clear
+      page.tabBarItem = item
+      return page
+    }
+    controller.view.backgroundColor = .clear
+    controller.view.isOpaque = false
+    controller.view.frame = bounds
+    controller.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    addSubview(controller.view)
+    setSelected(selected)
+  }
+
+  required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+  func setSelected(_ index: Int) {
+    guard let pages = controller.viewControllers, pages.indices.contains(index) else { return }
+    controller.selectedIndex = index
+  }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    if window == nil {
+      detach()
+      return
+    }
+    var responder: UIResponder? = next
+    while let node = responder {
+      if let parent = node as? UIViewController, parent !== controller {
+        if controller.parent !== parent {
+          detach()
+          parent.addChild(controller)
+          controller.didMove(toParent: parent)
+        }
+        break
+      }
+      responder = node.next
+    }
+    controller.view.frame = bounds
+    controller.view.setNeedsLayout()
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    controller.view.frame = bounds
+  }
+
+  func detach() {
+    guard controller.parent != nil else { return }
+    controller.willMove(toParent: nil)
+    controller.removeFromParent()
+  }
+
+  func tabBarController(_ tabBarController: UITabBarController,
+      didSelect viewController: UIViewController) {
+    onSelect?(tabBarController.selectedIndex)
+  }
+}
+
+@available(iOS 26.0, *)
+final class SystemNativeTabBarView: NSObject, FlutterPlatformView {
+  private let container: SystemNativeTabBarContainer
+  private let channel: FlutterMethodChannel
+
+  init(frame: CGRect, viewIdentifier: Int64, arguments: Any?, messenger: FlutterBinaryMessenger) {
+    let args = arguments as? [String: Any]
+    container = SystemNativeTabBarContainer(frame: frame,
+      items: NativeTabBarView.items(from: arguments), selected: args?["selectedIndex"] as? Int ?? 0)
+    channel = FlutterMethodChannel(name: "venera/native_tab_bar/\(viewIdentifier)", binaryMessenger: messenger)
+    super.init()
+    container.onSelect = { [weak self] index in
+      self?.channel.invokeMethod("onTabSelected", arguments: index)
+    }
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard let self else { result(nil); return }
+      DispatchQueue.main.async {
+        switch call.method {
+        case "getPresentation": result("system")
+        case "setSelectedIndex":
+          self.container.setSelected(call.arguments as? Int ?? 0)
+          result(nil)
+        default: result(FlutterMethodNotImplemented)
+        }
+      }
+    }
+  }
+
+  deinit {
+    channel.setMethodCallHandler(nil)
+  }
+
+  func view() -> UIView { container }
 }
 
 final class NativeTabBarView: NSObject, FlutterPlatformView, UITabBarDelegate {
@@ -265,6 +376,8 @@ final class NativeTabBarView: NSObject, FlutterPlatformView, UITabBarDelegate {
       }
       DispatchQueue.main.async {
         switch call.method {
+        case "getPresentation":
+          result("legacy")
         case "setSelectedIndex":
           let index = call.arguments as? Int ?? 0
           self.tabBar.selectedItem = self.tabBar.items?.first(where: {

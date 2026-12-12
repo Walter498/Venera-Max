@@ -20,6 +20,7 @@ class _NativeIosTabBar extends StatefulWidget {
 
 class _NativeIosTabBarState extends State<_NativeIosTabBar> {
   MethodChannel? _channel;
+  bool? _usesSystemGlass;
 
   String get _viewType => 'venera/native_tab_bar';
 
@@ -52,23 +53,32 @@ class _NativeIosTabBarState extends State<_NativeIosTabBar> {
       widget.onSelected(index);
     });
     _setSelectedIndex(widget.selectedIndex);
+    // Query the actual UIKit implementation, not a guessed OS version string.
+    channel.invokeMethod<String>('getPresentation').then((presentation) {
+      if (!mounted || !identical(_channel, channel)) return;
+      setState(() => _usesSystemGlass = presentation == 'system');
+    }).catchError((_) {
+      if (mounted && identical(_channel, channel)) setState(() => _usesSystemGlass = false);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final labels = widget.items.map((item) => item.label).toList(growable: false);
+    final radius = _usesSystemGlass == false
+        ? const BorderRadius.vertical(top: Radius.circular(28)) : BorderRadius.zero;
     return SizedBox(
       height: NaviPaneState._kBottomBarHeight + bottomInset,
       child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: radius,
         child: Stack(
           fit: StackFit.expand,
           children: [
             // UIKit effects cannot reliably sample Flutter's composited
             // texture. Paint the backdrop in Flutter, below the real UITabBar.
             // Masking the material (not the content) keeps the upper edge clear.
-            IgnorePointer(
+            if (_usesSystemGlass == false) IgnorePointer(
               child: ShaderMask(
                 blendMode: BlendMode.dstIn,
                 shaderCallback: (bounds) => const LinearGradient(

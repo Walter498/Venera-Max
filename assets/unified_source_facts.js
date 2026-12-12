@@ -1843,6 +1843,24 @@ async function otherFacts(targetKey, source, id, details, ids) {
   }
   return out;
 }
+function bookProvider(source, id) {
+  let all;
+  try { all = source.loadData('bookProviderPreferences'); } catch (_) {}
+  const selected = all && all[String(id)] && all[String(id)].comments;
+  const allowed = source.settings.unifiedComments.options.map(option => option.value);
+  return allowed.includes(selected) ? selected : 'tencent';
+}
+function capabilitiesFor(key, id, chapter) {
+  const source = ComicSource.sources[key], original = originals.get(key);
+  if (!source || !original) return {enabled:false};
+  const selected = bookProvider(source,id);
+  if (selected === 'native') {
+    const loader = chapter ? original.chapterOptions || original.chapterComments : original.workOptions || original.comments;
+    const raw = chapter ? original.chapterCapabilities : original.workCapabilities;
+    return raw ? {...raw, enabled:!!loader && raw.enabled !== false} : {enabled:!!loader, sorts:[]};
+  }
+  return capabilities(chapter, selected);
+}
 function capabilities(chapter, provider) {
   if (provider === 'manjiemao') return {enabled:!chapter, sorts:[], canLoadReplies:false};
   return {enabled:true, sorts:chapter?['new','hot','wonderful']:[], defaultSort:chapter?'hot':null, canLoadReplies:true};
@@ -1852,25 +1870,45 @@ function install(key) {
   if (!source || !source.comic || typeof source.comic.loadInfo !== 'function' || originals.has(key)) return;
   const comic = source.comic;
   originals.set(key, {loadInfo:comic.loadInfo, metadata:comic.loadChapterMetadata,
-    comments:comic.loadComments, chapterComments:comic.loadChapterComments});
+    comments:comic.loadComments, chapterComments:comic.loadChapterComments,
+    workOptions:comic.loadCommentsWithOptions, chapterOptions:comic.loadChapterCommentsWithOptions,
+    workCapabilities:comic.commentCapabilities, chapterCapabilities:comic.chapterCommentCapabilities});
+  const original = originals.get(key);
   source.settings = source.settings || {};
   // Old provider data is retained but no longer drives the new selector.
   for (const old of ['commentProviderV2','commentProvider','dateSource']) {
     if (source.settings[old]) source.settings[old] = {...source.settings[old], type:'internal'};
   }
   source.settings.unifiedComments = {title:'评论来源',type:'select',default:'tencent',options:[
-    {value:'tencent',text:'腾讯'}, {value:'manjiemao',text:'漫界猫'}]};
+    {value:'tencent',text:'腾讯'}, {value:'manjiemao',text:'漫界猫'},
+    ...((key !== 'manjiemao' && (original.comments || original.chapterComments || original.workOptions || original.chapterOptions))
+      ? [{value:'native',text:source.name+'（本站原接口）'}] : [])]};
+  // This source-wide row no longer controls every comic. The selector on each
+  // comic's detail/comments page is the sole UI that writes its preference.
+  source.settings.unifiedComments.type = 'internal';
   source.settings.unifiedTencentSort = {title:'腾讯章节评论排序',type:'select',default:'hot',options:[
     {value:'hot',text:'热评'},{value:'new',text:'新评'},{value:'wonderful',text:'精彩评论'}]};
   source.settings.unifiedTencentBinding = {title:'腾讯作品ID（仅自动匹配失败时填写）',type:'input',default:''};
   comic.commentProviderSetting = 'unifiedComments';
-  Object.defineProperty(comic,'commentCapabilities',{configurable:true,get:()=>capabilities(false,setting(source,'unifiedComments','tencent'))});
-  Object.defineProperty(comic,'chapterCommentCapabilities',{configurable:true,get:()=>capabilities(true,setting(source,'unifiedComments','tencent'))});
+  Object.defineProperty(comic,'commentCapabilities',{configurable:true,get:()=>capabilities(false,'tencent')});
+  Object.defineProperty(comic,'chapterCommentCapabilities',{configurable:true,get:()=>capabilities(true,'tencent')});
   const comments = async (id, ep, page, reply, options, chapter) => {
     // Original source detail pages sometimes inline their own comments. Do not
     // recurse into the cross-source resolver while obtaining those details.
     if (source.__factsLoading) return {comments:[],maxPage:1};
-    const choice = setting(source,'unifiedComments','tencent');
+    const choice = bookProvider(source,id);
+    if (choice === 'native') {
+      const original = originals.get(key);
+      const withOptions = chapter ? original.chapterOptions : original.workOptions;
+      const legacy = chapter ? original.chapterComments : original.comments;
+      if (typeof withOptions === 'function') {
+        return {...await withOptions.call(comic,id,ep,page,reply,options),effectiveProvider:'native'};
+      }
+      if (typeof legacy === 'function') {
+        return {...await legacy.call(comic,id,ep,page,reply),effectiveProvider:'native'};
+      }
+      return {comments:[],available:false,effectiveProvider:'native',maxPage:0};
+    }
     if (choice === 'manjiemao') {
       if (chapter) return {comments:[],available:false,effectiveProvider:'manjiemao',maxPage:0};
       const details = await info(source,id);
@@ -1927,7 +1965,7 @@ function install(key) {
     return out;
   };
 }
-globalThis.UnifiedSourceFacts = {install, capabilities, flatten,
+globalThis.UnifiedSourceFacts = {install, capabilities, capabilitiesFor, flatten,
   chapterIdentity: value => LiziTencentComments.chapter(value)};
 
 })();

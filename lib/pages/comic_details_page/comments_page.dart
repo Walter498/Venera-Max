@@ -45,12 +45,12 @@ class _CommentsPageState extends State<CommentsPage> {
   bool _ownsFeed = true;
   DetailsCommentsSession? _borrowedSession;
   bool get _scopeCurrent =>
-      _scopeRevision == widget.source.commentScopeRevision &&
+      _scopeRevision == widget.source.commentScopeRevisionFor(widget.data.comicId) &&
       (_providerChanged || widget.replyComment != null || widget.sharedSession == null ||
           _borrowedSession?.isCurrent == true);
 
   void _createFeed() {
-    _scopeRevision = widget.source.commentScopeRevision;
+    _scopeRevision = widget.source.commentScopeRevisionFor(widget.data.comicId);
     final session = widget.resolveSharedSession?.call() ??
         (_providerChanged ? null : widget.sharedSession);
     if (widget.replyComment == null && session != null &&
@@ -68,10 +68,10 @@ class _CommentsPageState extends State<CommentsPage> {
     feed = CommentsController(loader: (page, sort) async {
       final revision = _scopeRevision;
       final result = await widget.source.loadCommentPage(widget.data.comicId, widget.data.subId, page, widget.replyComment?.id, sort: sort);
-      if (revision != widget.source.commentScopeRevision) return const Res.error("Source settings changed; refresh comments");
+      if (revision != widget.source.commentScopeRevisionFor(widget.data.comicId)) return const Res.error("Source settings changed; refresh comments");
       return result;
     },
-      sort: widget.source.preferredCommentSort(),
+      sort: widget.source.preferredCommentSort(comicId: widget.data.comicId),
       block: _shouldBlockComment);
     if (_scopeCurrent && !(_providerChanged && widget.replyComment != null)) unawaited(feed.refresh());
   }
@@ -81,7 +81,7 @@ class _CommentsPageState extends State<CommentsPage> {
   }
 
   void _onSettingsChanged() {
-    if (_scopeRevision == widget.source.commentScopeRevision) return;
+    if (_scopeRevision == widget.source.commentScopeRevisionFor(widget.data.comicId)) return;
     if (_ownsFeed) feed.invalidate();
     // Settings can change during another widget's build/notification.
     scheduleMicrotask(() {
@@ -91,7 +91,7 @@ class _CommentsPageState extends State<CommentsPage> {
 
   bool _providerChanged = false;
   void _onProviderChanged() {
-    if (_scopeRevision == widget.source.commentScopeRevision) return;
+    if (_scopeRevision == widget.source.commentScopeRevisionFor(widget.data.comicId)) return;
     feed.invalidate();
     _providerChanged = true;
     scheduleMicrotask(() {
@@ -125,7 +125,7 @@ class _CommentsPageState extends State<CommentsPage> {
   @override
   void didUpdateWidget(covariant CommentsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_scopeRevision != widget.source.commentScopeRevision || oldWidget.source != widget.source || oldWidget.replyComment?.id != widget.replyComment?.id ||
+    if (_scopeRevision != widget.source.commentScopeRevisionFor(widget.data.comicId) || oldWidget.source != widget.source || oldWidget.replyComment?.id != widget.replyComment?.id ||
         oldWidget.data != widget.data || oldWidget.sharedSession != widget.sharedSession) {
       _detachFeed();
       _createFeed();
@@ -147,7 +147,7 @@ class _CommentsPageState extends State<CommentsPage> {
       resizeToAvoidBottomInset: false,
       appBar: Appbar(
         title: Text(widget.replyComment == null ? "Comments".tl : "Comment details".tl),
-        actions: [CommentProviderSelector(source: widget.source)],
+        actions: [CommentProviderSelector(source: widget.source, comicId: widget.data.comicId)],
         style: AppbarStyle.shadow,
       ),
       body: feed.unavailable || !_scopeCurrent || (_providerChanged && widget.replyComment != null)
@@ -166,10 +166,10 @@ class _CommentsPageState extends State<CommentsPage> {
       Expanded(child: CommentsFeed(
       controller: feed,
       onSortSelected: (sort) async {
-        try { await widget.source.setPreferredCommentSort(sort); }
+        try { await widget.source.setPreferredCommentSort(sort, comicId: widget.data.comicId); }
         catch (_) { if (mounted) context.showMessage(message: 'Failed to save comment sort'.tl); }
       },
-      sorts: widget.source.availableCommentSorts(provider: feed.effectiveProvider),
+      sorts: widget.source.availableCommentSorts(provider: feed.effectiveProvider, comicId: widget.data.comicId),
       totalLabel: widget.replyComment == null ? 'Comments'.tl : 'Replies'.tl,
       parent: widget.replyComment == null ? null : Column(
         crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -316,7 +316,7 @@ class _CommentTileState extends State<_CommentTile> {
     }
   }
   void openReply() {
-    if (!widget.source.canReadReplies(widget.comment, chapter: false, provider: widget.provider)) return;
+    if (!widget.source.canReadReplies(widget.comment, chapter: false, provider: widget.provider, comicId: widget.comic.comicId)) return;
     showSideBar(context, CommentsPage(data: widget.comic, source: widget.source,
       replyComment: widget.comment), showBarrier: false);
   }
@@ -324,17 +324,17 @@ class _CommentTileState extends State<_CommentTile> {
   Widget build(BuildContext context) => CommentPresentation(
     comment: widget.comment, sourceKey: widget.source.key, fontSize: commentsFontSize,
     actions: widget.showActions ? buildActions() : CommentReadOnlyStats(comment: widget.comment),
-    onReply: widget.showActions && widget.source.canReadReplies(widget.comment, chapter: false, provider: widget.provider) ? openReply : null);
+    onReply: widget.showActions && widget.source.canReadReplies(widget.comment, chapter: false, provider: widget.provider, comicId: widget.comic.comicId) ? openReply : null);
 
   Widget buildActions() {
     if (!widget.showActions) return const SizedBox.shrink();
     final hasId = widget.comment.id != null;
-    final canReply = widget.source.canReadReplies(widget.comment, chapter: false, provider: widget.provider);
+    final canReply = widget.source.canReadReplies(widget.comment, chapter: false, provider: widget.provider, comicId: widget.comic.comicId);
     return Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(
       spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
       if (widget.comment.score != null)
-        if (hasId && widget.source.voteCommentFunc != null && widget.source.canInteractWithComments(chapter: false, provider: widget.provider)) buildVote()
-        else if (hasId && widget.source.likeCommentFunc != null && widget.source.canInteractWithComments(chapter: false, provider: widget.provider)) buildLike()
+        if (hasId && widget.source.voteCommentFunc != null && widget.source.canInteractWithComments(chapter: false, provider: widget.provider, comicId: widget.comic.comicId)) buildVote()
+        else if (hasId && widget.source.likeCommentFunc != null && widget.source.canInteractWithComments(chapter: false, provider: widget.provider, comicId: widget.comic.comicId)) buildLike()
         else CommentReadOnlyStats(comment: Comment.fromJson({'score': widget.comment.score})),
       if (widget.comment.replyCount != null)
         if (canReply) buildReply()

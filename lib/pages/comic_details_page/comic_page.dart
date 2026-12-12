@@ -1845,7 +1845,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     if (source != null && session != null && session.matches(source, comic.id, comic.subId) &&
         session.controller.error != null) {
       return SliverToBoxAdapter(child: Column(children: [
-        Align(alignment: Alignment.centerRight, child: CommentProviderSelector(source: source)),
+        Align(alignment: Alignment.centerRight, child: CommentProviderSelector(source: source, comicId: comic.id)),
         Text(session.controller.error!),
         TextButton(onPressed: () => session.controller.refresh(),
           child: Text('Retry'.tl)),
@@ -1853,7 +1853,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     }
     if (source != null && source.commentProviderOptions.isNotEmpty && _hideCommentsEntry) {
       return SliverToBoxAdapter(child: Align(alignment: Alignment.centerRight,
-        child: CommentProviderSelector(source: source)));
+        child: CommentProviderSelector(source: source, comicId: comic.id)));
     }
     if (source?.hasComments != true || _hideCommentsEntry) {
       return const SliverToBoxAdapter(child: SizedBox.shrink());

@@ -192,9 +192,9 @@ double chapterCommentsScale(dynamic value) => value is num && value.isFinite
 class DetailsCommentsSession implements Listenable {
   DetailsCommentsSession({required this.source, required this.cid,
     required this.subId, bool Function(Comment)? block})
-      : revision = source.commentScopeRevision {
+      : revision = source.commentScopeRevisionFor(cid) {
     controller = CommentsController(
-      sort: source.preferredCommentSort(),
+      sort: source.preferredCommentSort(comicId: cid),
       block: block,
       loader: (page, sort) async {
         final result = await source.loadCommentPage(cid, subId, page, null, sort: sort);
@@ -208,7 +208,7 @@ class DetailsCommentsSession implements Listenable {
   final String revision;
   late final CommentsController controller;
   bool _disposed = false;
-  bool get isCurrent => !_disposed && revision == source.commentScopeRevision;
+  bool get isCurrent => !_disposed && revision == source.commentScopeRevisionFor(cid);
   bool matches(ComicSource candidate, String id, String? sub) =>
       isCurrent && identical(source, candidate) && cid == id && subId == sub;
 

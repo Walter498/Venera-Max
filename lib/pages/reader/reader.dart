@@ -290,7 +290,7 @@ class _ReaderState extends State<Reader>
   late final _chapterCommentFeeds = ReaderChapterCommentsFeeds(onChanged:(epId,revision,feed) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final source = ComicSource.find(type.sourceKey);
-      if (!mounted || epId != eid || revision != source?.commentScopeRevision) return;
+      if (!mounted || epId != eid || revision != source?.commentScopeRevisionFor(cid)) return;
       setState(() {
         if ((feed.unavailable || feed.confirmedEmpty) && _page > maxPage) _page = maxPage;
       });

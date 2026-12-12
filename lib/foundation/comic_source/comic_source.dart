@@ -556,7 +556,13 @@ class ComicSource {
   CommentCapabilities? get chapterCommentCapabilities => resolveCommentCapabilities?.call(true) ?? _initialCommentCapabilities.chapter;
   /// Resolve actual response capabilities without mutating source settings.
   /// Null/unknown providers preserve source-declared and legacy behavior.
-  CommentCapabilities? commentCapabilitiesFor({bool chapter = false, String? provider}) {
+  CommentCapabilities? commentCapabilitiesFor({bool chapter = false, String? provider, String? comicId}) {
+    if (commentProviderSetting == 'unifiedComments' && comicId != null) {
+      try {
+        return CommentCapabilities.fromJson(JsEngine().runCode(
+          'UnifiedSourceFacts.capabilitiesFor(${jsonEncode(key)},${jsonEncode(comicId)},$chapter)'));
+      } catch (_) { /* Native-only fixtures use their declared capability. */ }
+    }
     if (provider == 'qingman') {
       return const CommentCapabilities(sorts: ['new', 'hot'],
         defaultSort: 'new', canLoadReplies: false);
@@ -564,15 +570,15 @@ class ComicSource {
     return chapter ? chapterCommentCapabilities : commentCapabilities;
   }
 
-  bool canInteractWithComments({bool chapter = false, String? provider}) {
+  bool canInteractWithComments({bool chapter = false, String? provider, String? comicId}) {
     if (provider == 'qingman') return false;
     return commentProviderSetting == null ||
-        commentCapabilitiesFor(chapter: chapter, provider: provider)?.canLoadReplies != false;
+        commentCapabilitiesFor(chapter: chapter, provider: provider, comicId: comicId)?.canLoadReplies != false;
   }
 
   /// Read-only resolution: never writes defaults during construction/build.
-  List<String> availableCommentSorts({bool chapter = false, String? provider}) {
-    final capability = commentCapabilitiesFor(chapter: chapter, provider: provider);
+  List<String> availableCommentSorts({bool chapter = false, String? provider, String? comicId}) {
+    final capability = commentCapabilitiesFor(chapter: chapter, provider: provider, comicId: comicId);
     final loader = chapter ? chapterCommentsOptionsLoader : commentsOptionsLoader;
     if (loader == null || capability?.enabled == false) return const [];
     return capability?.sorts ?? const [];
@@ -580,11 +586,11 @@ class ComicSource {
 
   String get _commentSortProvider => commentProviderValue ?? key;
 
-  String? preferredCommentSort({bool chapter = false}) {
-    final sorts = availableCommentSorts(chapter: chapter);
+  String? preferredCommentSort({bool chapter = false, String? comicId}) {
+    final sorts = availableCommentSorts(chapter: chapter, comicId: comicId);
     if (sorts.isEmpty) return null;
     final preferences = data['commentSortPreferences'];
-    final provider = preferences is Map ? preferences[_commentSortProvider] : null;
+    final provider = preferences is Map ? preferences[comicId == null ? _commentSortProvider : commentProviderFor(comicId)] : null;
     final value = provider is Map ? provider[chapter ? 'chapter' : 'work'] : null;
     if (value is String && sorts.contains(value)) return value;
     final capability = chapter ? chapterCommentCapabilities : commentCapabilities;
@@ -593,9 +599,9 @@ class ComicSource {
 
   /// Explicit user selection only. saveData emits the existing scope event;
   /// callers must not also refresh the old controller (one network generation).
-  Future<void> setPreferredCommentSort(String value, {bool chapter = false}) async {
-    if (!availableCommentSorts(chapter: chapter).contains(value)) return;
-    final providerKey = _commentSortProvider;
+  Future<void> setPreferredCommentSort(String value, {bool chapter = false, String? comicId}) async {
+    if (!availableCommentSorts(chapter: chapter, comicId: comicId).contains(value)) return;
+    final providerKey = comicId == null ? _commentSortProvider : commentProviderFor(comicId) ?? key;
     final scope = chapter ? 'chapter' : 'work';
     final raw = data['commentSortPreferences'];
     final preferences = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
@@ -640,11 +646,62 @@ class ComicSource {
     final key = commentProviderSetting;
     if (key == null) return const {};
     final definition = _commentProviderDefinition(key);
-    if (definition == null || definition['type'] != 'select' || definition['options'] is! List) return const {};
+    if (definition == null || (definition['type'] != 'select' && key != 'unifiedComments') || definition['options'] is! List) return const {};
     return {for (final option in definition['options'] as List)
       if (option is Map && option['value'] is String)
         option['value'] as String: (option['text'] ?? option['value']).toString()};
   }
+  /// A book's choice never inherits another book's or the old global default.
+  /// The source data file supplies the outer source-key namespace.
+  Map<String, dynamic> _bookProviders(String comicId) {
+    final all = data['bookProviderPreferences'];
+    final row = all is Map ? all[comicId] : null;
+    return row is Map ? Map<String, dynamic>.from(row) : const {};
+  }
+
+  String? commentProviderFor(String comicId) {
+    if (commentProviderSetting != 'unifiedComments') return commentProviderValue;
+    final value = _bookProviders(comicId)['comments'];
+    return value is String && commentProviderOptions.containsKey(value) ? value : 'tencent';
+  }
+
+  String chapterDateSourceFor(String comicId) {
+    final value = _bookProviders(comicId)['date'];
+    return const ['tencent', 'manjiemao', 'lizi'].contains(value) ? value as String : 'tencent';
+  }
+
+  String commentScopeRevisionFor(String comicId) =>
+      '$commentScopeRevision:book:${jsonEncode([comicId, commentProviderFor(comicId)])}';
+
+  Future<void> _setBookProvider(String comicId, String field, String value) async {
+    if (comicId.isEmpty) throw ArgumentError.value(comicId, 'comicId');
+    final raw = data['bookProviderPreferences'];
+    final all = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+    final old = all[comicId];
+    final row = old is Map ? Map<String, dynamic>.from(old) : <String, dynamic>{};
+    if (row[field] == value) return;
+    row[field] = value;
+    all[comicId] = row;
+    data['bookProviderPreferences'] = all;
+    // Emit immediately to retire in-flight old-provider requests, and again on
+    // a failed save so the UI can render the rolled-back state.
+    settingsChanges.changed();
+    try {
+      await saveData();
+    } catch (_) {
+      if (identical(data['bookProviderPreferences'], all) && identical(all[comicId], row)) {
+        if (old == null) { all.remove(comicId); } else { all[comicId] = old; }
+        settingsChanges.changed();
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> setBookDateSource(String comicId, String value) async {
+    if (!const ['tencent', 'manjiemao', 'lizi'].contains(value)) return;
+    await _setBookProvider(comicId, 'date', value);
+  }
+
   String? get commentProviderValue {
     final key = commentProviderSetting;
     if (key == null) return null;
@@ -689,7 +746,11 @@ class ComicSource {
     return settings?[settingKey];
   }
 
-  Future<void> setCommentProvider(String value) async {
+  Future<void> setCommentProvider(String value, {String? comicId}) async {
+    if (comicId != null && commentProviderSetting == 'unifiedComments') {
+      if (commentProviderOptions.containsKey(value)) await _setBookProvider(comicId, 'comments', value);
+      return;
+    }
     final key = commentProviderSetting;
     if (key == null || !commentProviderOptions.containsKey(value) || commentProviderValue == value) return;
     data.putIfAbsent('settings', () => <String, dynamic>{});
@@ -717,7 +778,7 @@ class ComicSource {
       (chapterCommentsLoader != null || (chapterCommentCapabilities != null && chapterCommentsOptionsLoader != null));
   Future<Res<List<Comment>>> loadCommentPage(String id, String? subId, int page,
       String? replyTo, {bool chapter = false, String? sort}) {
-    final capability = chapter ? chapterCommentCapabilities : commentCapabilities;
+    final capability = commentCapabilitiesFor(chapter: chapter, comicId: id);
     final options = chapter ? chapterCommentsOptionsLoader : commentsOptionsLoader;
     if (chapter && (subId == null || subId.trim().isEmpty || subId.trim() == 'null')) {
       return Future.value(const Res.error('Chapter comments require a valid episode id'));
@@ -744,11 +805,11 @@ class ComicSource {
     if (loader == null) return Future.value(const Res.error('Comments loader unavailable'));
     return loader(id, subId, page, replyTo);
   }
-  bool canReadReplies(Comment comment, {bool chapter = false, String? provider}) {
+  bool canReadReplies(Comment comment, {bool chapter = false, String? provider, String? comicId}) {
     if (comment.id == null || !(chapter ? hasChapterComments : hasComments)) {
       return false;
     }
-    final capability = chapter ? chapterCommentCapabilities : commentCapabilities;
+    final capability = commentCapabilitiesFor(chapter: chapter, provider: provider, comicId: comicId);
     if (provider == 'qingman' || capability?.canLoadReplies == false) return false;
     if (capability?.canLoadReplies == true) return true;
     // Unknown is not disabled: preserve the pre-capability replyCount + id

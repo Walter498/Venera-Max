@@ -5,8 +5,9 @@ import 'package:venera/pages/settings/qingman_profile.dart';
 /// Candidates and defaults are owned by the source, not a host-wide list.
 /// Remains usable when the currently selected provider is unavailable.
 class CommentProviderSelector extends StatefulWidget {
-  const CommentProviderSelector({super.key, required this.source});
+  const CommentProviderSelector({super.key, required this.source, this.comicId});
   final ComicSource source;
+  final String? comicId;
   @override
   State<CommentProviderSelector> createState() => _CommentProviderSelectorState();
 }
@@ -27,9 +28,9 @@ class _CommentProviderSelectorState extends State<CommentProviderSelector> {
   Widget build(BuildContext context) {
     final options = widget.source.commentProviderOptions;
     if (options.isEmpty) return const SizedBox.shrink();
-    final value = widget.source.commentProviderValue;
+    final value = widget.comicId == null ? widget.source.commentProviderValue : widget.source.commentProviderFor(widget.comicId!);
     return PopupMenuButton<String>(
-      tooltip: '默认评论接口',
+      tooltip: widget.comicId == null ? '评论接口' : '本漫画的评论接口',
       initialValue: value,
       onSelected: (selected) async {
         if (selected == '\u0000profile') {
@@ -39,7 +40,7 @@ class _CommentProviderSelectorState extends State<CommentProviderSelector> {
           return;
         }
         try {
-          await widget.source.setCommentProvider(selected);
+          await widget.source.setCommentProvider(selected, comicId: widget.comicId);
         } catch (_) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(

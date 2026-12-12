@@ -45,19 +45,22 @@ void main() {
           isNot(JsEngine().runCode("UnifiedSourceFacts.chapterIdentity('第56话 交锋（下）').identity")));
       JsEngine().runCode('''
         globalThis.__settings={unifiedComments:'manjiemao'};
+        globalThis.__bookChoices={A:{comments:'manjiemao'},B:{comments:'tencent'}};
         ComicSource.sources.unified_fixture={key:'unified_fixture',settings:{},
-          loadSetting:key=>__settings[key],
+          loadSetting:key=>__settings[key],loadData:key=>__bookChoices,
           comic:{loadInfo:async()=>({title:'Fixture',chapters:{x:'第一话'}})}};
         void UnifiedSourceFacts.install('unified_fixture');
       ''');
       expect(JsEngine().runCode('ComicSource.sources.unified_fixture.comic.commentProviderSetting'),'unifiedComments');
       expect(JsEngine().runCode('JSON.stringify(ComicSource.sources.unified_fixture.settings.unifiedComments.options.map(x=>x.value))'),'["tencent","manjiemao"]');
       expect(JsEngine().runCode('ComicSource.sources.unified_fixture.settings.unifiedComments.default'),'tencent');
-      expect(JsEngine().runCode('ComicSource.sources.unified_fixture.comic.chapterCommentCapabilities.enabled'),false);
+      expect(JsEngine().runCode("UnifiedSourceFacts.capabilitiesFor('unified_fixture','A',true).enabled"),false);
+      expect(JsEngine().runCode("UnifiedSourceFacts.capabilitiesFor('unified_fixture','B',true).enabled"),true);
       JsEngine().runCode("void UnifiedSourceFacts.install('unified_fixture');");
       expect(JsEngine().runCode('__settings.unifiedComments'),'manjiemao');
       JsEngine().runCode("__settings.unifiedComments='tencent';");
-      expect(JsEngine().runCode('ComicSource.sources.unified_fixture.comic.chapterCommentCapabilities.enabled'),true);
+      expect(JsEngine().runCode("UnifiedSourceFacts.capabilitiesFor('unified_fixture','A',true).enabled"),false);
+      expect(JsEngine().runCode("UnifiedSourceFacts.capabilitiesFor('unified_fixture','NEW',true).enabled"),true);
     } finally {JsEngine().dispose();await appdata.saveData(false);root.deleteSync(recursive:true);}
   });
 }

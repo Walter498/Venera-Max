@@ -341,11 +341,18 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
             ),
           ),
           ChapterDateSourceButton(
-            value: ['tencent', 'manjiemao', 'lizi'].contains(appdata.settings['chapterDateSourceV2'])
-                ? appdata.settings['chapterDateSourceV2'] : 'tencent',
-            onChanged: (value) {
-              setState(() { appdata.settings['chapterDateSourceV2'] = value; });
-              appdata.saveData();
+            value: ComicSource.find(state.comic.sourceKey)?.chapterDateSourceFor(state.comic.id) ?? 'tencent',
+            onChanged: (value) async {
+              final source = ComicSource.find(state.comic.sourceKey);
+              if (source == null) return;
+              try {
+                final saving = source.setBookDateSource(state.comic.id, value);
+                setState(() {});
+                await saving;
+              } catch (_) {
+                if (mounted) context.showMessage(message: '日期来源保存失败，请重试');
+              }
+              if (mounted) setState(() {});
             },
           ),
           Tooltip(
@@ -508,7 +515,7 @@ class _NormalComicChaptersState extends State<_NormalComicChapters>
     final stored = (state._storedChapterDates[key] ?? const ChapterMetadata())
         .merge(details.chapterMetadata[key] ?? const ChapterMetadata());
     final fresh = state._chapterMetadata[key] ?? const ChapterMetadata();
-    final provider = appdata.settings['chapterDateSourceV2'];
+    final provider = ComicSource.find(details.sourceKey)?.chapterDateSourceFor(details.id) ?? 'tencent';
     final String? date = switch (provider) {
       'manjiemao' => fresh.manjiemaoUpdateTime ?? stored.manjiemaoUpdateTime,
       'lizi' => fresh.liziUpdateTime ?? stored.liziUpdateTime ??

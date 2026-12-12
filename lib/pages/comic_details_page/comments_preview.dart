@@ -51,10 +51,10 @@ class _CommentsPartState extends State<_CommentsPart> {
             children: [
               Align(alignment: Alignment.centerLeft, child: Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  CommentProviderSelector(source: widget.source),
-                  CommentSortSelector(sorts: widget.source.availableCommentSorts(provider: widget.feed.effectiveProvider),
+                  CommentProviderSelector(source: widget.source, comicId: widget.data.comicId),
+                  CommentSortSelector(sorts: widget.source.availableCommentSorts(provider: widget.feed.effectiveProvider, comicId: widget.data.comicId),
                     value: widget.feed.sort, onSelected: (sort) async {
-                      try { await widget.source.setPreferredCommentSort(sort); }
+                      try { await widget.source.setPreferredCommentSort(sort, comicId: widget.data.comicId); }
                       catch (_) { if (mounted) context.showMessage(message: 'Failed to save comment sort'.tl); }
                     }),
                 ])),
@@ -85,6 +85,6 @@ class _CommentWidget extends StatelessWidget {
       borderRadius: BorderRadius.circular(12)),
     child: CommentPresentation(comment: comment,
       sourceKey: source.key, fontSize: commentsFontSize,
-      onReply: source.canReadReplies(comment, provider: provider) ? () => showSideBar(context,
+      onReply: source.canReadReplies(comment, provider: provider, comicId: data.comicId) ? () => showSideBar(context,
         CommentsPage(data: data, source: source, replyComment: comment), showBarrier: false) : null));
 }
