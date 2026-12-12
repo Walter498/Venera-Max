@@ -341,12 +341,12 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
             ),
           ),
           ChapterDateSourceButton(
-            value: ComicSource.find(state.comic.sourceKey)?.chapterDateSourceFor(state.comic.id) ?? 'tencent',
+            value: ComicSource.find(pageState.comic.sourceKey)?.chapterDateSourceFor(pageState.comic.id) ?? 'tencent',
             onChanged: (value) async {
-              final source = ComicSource.find(state.comic.sourceKey);
+              final source = ComicSource.find(pageState.comic.sourceKey);
               if (source == null) return;
               try {
-                final saving = source.setBookDateSource(state.comic.id, value);
+                final saving = source.setBookDateSource(pageState.comic.id, value);
                 setState(() {});
                 await saving;
               } catch (_) {
