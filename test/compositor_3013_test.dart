@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:convert';
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:venera/foundation/comic_source/comic_source.dart';
@@ -64,6 +65,9 @@ void main(){
   });
   iosTestWidgets('source manager is opaque plain bounded rows; delete and reorder persist',(tester)async{
     final temp=Directory.systemTemp.createTempSync('source3013-');App.dataPath=temp.path;
+    // Use the production synchronous atomic-write variant to keep real file
+    // callbacks outside WidgetTest's fake async zone; row UI is unchanged.
+    App.isBackgroundTask=true;
     appdata.settings['searchSources']=['a','b','c'];
     await tester.pumpWidget(const MaterialApp(home:SourceOrderSettings(title:'Sources',settingsIndex:'searchSources',
       pages:{'a':'First source','b':'Second source','c':'Third source','d':'Fourth source'})));
@@ -76,8 +80,11 @@ void main(){
     expect(appdata.settings['searchSources'],['b','c']);
     final reorder=tester.widget<ReorderableListView>(find.byType(ReorderableListView));reorder.onReorder!(0,2);await tester.pumpAndSettle();
     expect(appdata.settings['searchSources'],['c','b']);expect(tester.takeException(),isNull);
-    await tester.pumpWidget(const SizedBox());
-    await tester.runAsync(()async{await appdata.saveData(false);await temp.delete(recursive:true);});
+    await tester.pumpWidget(const SizedBox());await tester.pump();
+    await appdata.saveData(false);
+    final stored=jsonDecode(File('${temp.path}/appdata.json').readAsStringSync());
+    expect(stored['settings']['searchSources'],['c','b']);
+    temp.deleteSync(recursive:true);App.isBackgroundTask=false;
   });
   iosTestWidgets('glass-looking controls remain painted during real back drag without platform views',(tester)async{
     debugDefaultTargetPlatformOverride=TargetPlatform.iOS;await SystemGlass.initialize();
@@ -114,7 +121,7 @@ void iosTestWidgets(String description,Future<void> Function(WidgetTester) body)
     finally {
       await tester.pumpWidget(const SizedBox());
       tester.view.resetViewInsets();
-      debugDefaultTargetPlatformOverride=null;
+      debugDefaultTargetPlatformOverride=null;App.isBackgroundTask=false;
     }
   },timeout:const Timeout(Duration(minutes:1)));
 }
