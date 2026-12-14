@@ -755,7 +755,9 @@ class SlidePageTransitionBuilder extends PageTransitionsBuilder {
         ? secondaryAnimation
         : CurvedAnimation(parent: secondaryAnimation, curve: Curves.ease);
 
-    final wrappedChild = PhysicalModel(
+    final wrappedChild = App.isIOS && App.systemGlassAvailable
+        ? Material(color: Theme.of(context).scaffoldBackgroundColor, child: child)
+        : PhysicalModel(
       color: Colors.transparent,
       borderRadius: BorderRadius.zero,
       clipBehavior: Clip.hardEdge,

@@ -66,6 +66,13 @@ class _ShelfPageState extends State<ShelfPage>
     return Material(
       child: Column(
         children: [
+          if(SystemGlass.enabled) Padding(padding:const EdgeInsets.fromLTRB(12,4,12,8),
+            child:Row(children:[
+              Expanded(child:AnimatedBuilder(animation:_tabs,builder:(context,_)=>VeneraSegmentedControl(
+                labels:const ['收藏','网络收藏','足迹'],selectedIndex:_tabs.index,onChanged:(i)=>_tabs.animateTo(i)))),
+              const SizedBox(width:8),
+              SystemGlass.button(context,'',()=>context.to(()=>const LocalComicsPage()),hint:'缓存中心',symbol:'arrow.down.circle'),
+            ])) else
           SizedBox(
             height: 48,
             child: Row(

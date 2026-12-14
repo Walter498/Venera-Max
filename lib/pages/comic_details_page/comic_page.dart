@@ -421,6 +421,29 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     }
 
     return Scaffold(
+      backgroundColor: SystemGlass.enabled ? Theme.of(context).scaffoldBackgroundColor : null,
+      appBar: SystemGlass.enabled ? PreferredSize(
+        preferredSize:const Size.fromHeight(56),
+        child:Material(color:Theme.of(context).scaffoldBackgroundColor,child:SafeArea(bottom:false,
+          child:SizedBox(height:56,child:Row(children:[
+            const SizedBox(width:8),
+            SystemGlass.button(context,'',()=>Navigator.maybePop(context),symbol:'chevron.backward',hint:'Back'.tl),
+            const SizedBox(width:10),
+            Expanded(child:Text(comic.title,style:Theme.of(context).textTheme.titleMedium,
+              maxLines:1,overflow:TextOverflow.ellipsis)),
+            SizedBox(width:104,height:48,child:GlassNode({
+              'kind':'tools','labels':['Share'.tl,'More'.tl],
+              'symbols':['square.and.arrow.up','ellipsis'],
+            },pick:(i){if(i==0){share();}else{showMoreActions();}})),
+            const SizedBox(width:4),
+          ])),
+        )),
+      ) : null,
+      bottomNavigationBar:SystemGlass.enabled ? Material(
+        color:Theme.of(context).scaffoldBackgroundColor,
+        child:SafeArea(top:false,child:Padding(padding:const EdgeInsets.fromLTRB(12,6,12,6),
+          child:SizedBox(width:double.infinity,child:_buildReadingActions()))),
+      ) : null,
       floatingActionButton: showFAB
           ? FloatingActionButton(
               onPressed: () {
@@ -440,7 +463,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
           physics: App.isDesktop ? null : const AlwaysScrollableScrollPhysics(),
           // The SliverAppbar scrolls with the content, so inset the thumb by the
           // top bar height to clear it.
-          scrollbarTopPadding: context.padding.top + 56,
+          scrollbarTopPadding: SystemGlass.enabled ? 0 : context.padding.top + 56,
           slivers: [
             ...buildTitle(horizontalInset),
             inset(buildActions()),
@@ -796,20 +819,15 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
   }
 
   Iterable<Widget> buildTitle(double horizontalInset) sync* {
-    yield SliverAppbar(
+    if (!SystemGlass.enabled) yield SliverAppbar(
       title: AnimatedOpacity(
         opacity: showAppbarTitle ? 1.0 : 0.0,
         duration: const Duration(milliseconds: 200),
         child: Text(comic.title),
       ),
       actions: [
-        if (SystemGlass.enabled) SizedBox(width:104,height:48,child:GlassNode({
-          'kind':'tools','labels':['Share'.tl,'More'.tl],
-          'symbols':['square.and.arrow.up','ellipsis'],
-        },pick:(i){if(i==0){share();}else{showMoreActions();}})) else ...[
-          IconButton(onPressed:share,icon:const Icon(Icons.share_outlined),tooltip:'Share'.tl),
-          IconButton(onPressed:showMoreActions,icon:const Icon(Icons.more_horiz),tooltip:'More'.tl),
-        ],
+        IconButton(onPressed:share,icon:const Icon(Icons.share_outlined),tooltip:'Share'.tl),
+        IconButton(onPressed:showMoreActions,icon:const Icon(Icons.more_horiz),tooltip:'More'.tl),
       ],
     );
 
@@ -841,8 +859,10 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
                       cover,
                       const SizedBox(width: 24),
                       Expanded(child: summary),
-                      const SizedBox(width: 24),
-                      SizedBox(width: 220, child: readingActions),
+                      if (!SystemGlass.enabled) ...[
+                        const SizedBox(width: 24),
+                        SizedBox(width: 220, child: readingActions),
+                      ],
                     ],
                   )
                 : Column(
@@ -856,8 +876,10 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
                           Expanded(child: summary),
                         ],
                       ),
-                      const SizedBox(height: 18),
-                      readingActions,
+                      if (!SystemGlass.enabled) ...[
+                        const SizedBox(height: 18),
+                        readingActions,
+                      ],
                     ],
                   );
           },
@@ -2025,18 +2047,13 @@ class _ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final active = isActive ?? false;
-    if (SystemGlass.enabled) {
-      return SystemGlass.button(context,text,onPressed,
-        symbol:SystemGlass.symbol(active ? activeIcon ?? icon : icon),
-        active:active,hold:onLongPressed,loading:isLoading ?? false);
-    }
     final foreground = active
         ? context.colorScheme.primary
         : context.colorScheme.onSurface;
     final background = active
         ? context.colorScheme.primaryContainer
         : tokens.controlSurface;
-    final radius = BorderRadius.circular(tokens.controlRadius);
+    final radius = BorderRadius.circular(SystemGlass.enabled ? 24 : tokens.controlRadius);
     return Material(
       color: background,
       borderRadius: radius,
@@ -2077,15 +2094,16 @@ class _ActionButton extends StatelessWidget {
                     else
                       active ? (activeIcon ?? icon) : icon,
                     const SizedBox(width: 8),
-                    Text(
+                    Flexible(child:Text(
                       text,
+                      softWrap:true,
                       style: TextStyle(
                         color: active
                             ? context.colorScheme.onPrimaryContainer
                             : context.colorScheme.onSurface,
                         fontWeight: FontWeight.w600,
                       ),
-                    ),
+                    )),
                   ],
                 ),
               ),

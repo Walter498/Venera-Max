@@ -105,7 +105,7 @@ class VeneraDesignTokens extends ThemeExtension<VeneraDesignTokens> {
           : const Color(0xFFD70015),
       success: isDark ? const Color(0xFF30D158) : const Color(0xFF248A3D),
       warning: isDark ? const Color(0xFFFFD60A) : const Color(0xFFB25000),
-      controlRadius: 14,
+      controlRadius: SystemGlass.enabled ? 20 : 14,
       cardRadius: 12,
       sectionRadius: 18,
       pillRadius: 999,

@@ -132,6 +132,28 @@ class _LocalComicsPageState extends State<LocalComicsPage>
   }
 
   void sort() {
+    if (SystemGlass.enabled) {
+      final labels = <LocalSortType,String>{
+        LocalSortType.defaultSort:"Default".tl,
+        LocalSortType.name:"Name Asc".tl,
+        LocalSortType.nameDesc:"Name Desc".tl,
+        LocalSortType.timeDesc:"Newest First".tl,
+        LocalSortType.timeAsc:"Oldest First".tl,
+        LocalSortType.author:"Author".tl,
+        LocalSortType.lastRead:"Last Read".tl,
+        LocalSortType.sizeAsc:"Size Asc".tl,
+        LocalSortType.sizeDesc:"Size Desc".tl,
+      };
+      showMenuX(context,Offset.zero,[for(final entry in labels.entries)
+        MenuEntry(text:entry.value,isSelected:entry.key==sortType,onClick:(){
+          if(!mounted || sortType==entry.key)return;
+          sortType=entry.key;
+          appdata.implicitData['local_sort']=sortType.value;
+          appdata.writeImplicitData();
+          update();
+        })], title:'Sort'.tl);
+      return;
+    }
     var selectedSort = sortType;
     showDialog(
       context: context,

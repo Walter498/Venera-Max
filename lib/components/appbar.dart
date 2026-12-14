@@ -295,6 +295,9 @@ class _AppbarState extends State<Appbar> {
         ],
       ).paddingTop(context.padding.top),
     );
+    if (SystemGlass.enabled) {
+      return Material(color:widget.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,child:content);
+    }
     if (widget.style == AppbarStyle.shadow) {
       return Material(
         color:
@@ -417,6 +420,9 @@ class _MySliverAppBarDelegate extends SliverPersistentHeaderDelegate {
       ],
     ).paddingTop(topPadding);
 
+    if (SystemGlass.enabled) {
+      return SizedBox.expand(child:Material(color:Theme.of(context).scaffoldBackgroundColor,child:body));
+    }
     if (style == AppbarStyle.blur) {
       return SizedBox.expand(
         child: BlurEffect(

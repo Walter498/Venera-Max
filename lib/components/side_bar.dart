@@ -101,7 +101,7 @@ class SideBarRoute<T> extends PopupRoute<T> {
         borderRadius: showSideBar
             ? BorderRadius.horizontal(left: Radius.circular(tokens.sectionRadius))
             : null,
-        color: App.isIOS ? tokens.glassStrongSurface : tokens.controlSurfacePressed,
+        color: SystemGlass.enabled ? Theme.of(context).scaffoldBackgroundColor : App.isIOS ? tokens.glassStrongSurface : tokens.controlSurfacePressed,
         boxShadow: [
           BoxShadow(
             color: Theme.of(context).colorScheme.shadow.withValues(alpha: .14),
@@ -115,6 +115,7 @@ class SideBarRoute<T> extends PopupRoute<T> {
       height: MediaQuery.sizeOf(context).height,
       child: GestureDetector(
         child: Material(
+          color: SystemGlass.enabled ? Theme.of(context).scaffoldBackgroundColor : null,
           child: ClipRect(
             clipBehavior: Clip.antiAlias,
             child: Container(

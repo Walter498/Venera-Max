@@ -283,9 +283,12 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    Widget withTabs(Widget content) => !SystemGlass.enabled ? content : Column(children:[
+      _buildHomeTabs(),Expanded(child:content),
+    ]);
     var slivers = <Widget>[
       SliverPadding(padding: EdgeInsets.only(top: context.padding.top)),
-      SliverToBoxAdapter(child: _buildHomeTabs()),
+      if (!SystemGlass.enabled) SliverToBoxAdapter(child: _buildHomeTabs()),
       _SearchBar(
         editing: editMode,
         onEdit: editMode ? _exitEditMode : _enterEditMode,
@@ -305,10 +308,10 @@ class _HomePageState extends State<HomePage> {
       slivers.add(
         SliverPadding(padding: EdgeInsets.only(top: context.padding.bottom + (SystemGlass.enabled ? 80 : 0))),
       );
-      return SmoothCustomScrollView(
+      return withTabs(SmoothCustomScrollView(
         scrollbarTopPadding: context.padding.top,
         slivers: slivers,
-      );
+      ));
     }
     if (editMode) {
       slivers.add(
@@ -366,7 +369,7 @@ class _HomePageState extends State<HomePage> {
         // The main pane already supplies the correct width beside the sidebar.
         // Keep the feed fluid so wide desktop windows do not leave a centered
         // column and a large unused area on the right.
-        child: SizedBox(width: double.infinity, child: widget),
+        child: SizedBox(width: double.infinity, child: withTabs(widget)),
       ),
     );
   }

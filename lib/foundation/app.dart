@@ -22,6 +22,7 @@ export "widget_utils.dart";
 export "context.dart";
 
 class _App {
+  bool systemGlassAvailable = false;
   String _version = "0.0.0";
 
   String get version => _version;

@@ -624,13 +624,6 @@ class _BodyState extends State<_Body> {
               onSubmitted: handleAddSource,
             ),
             const SizedBox(height: 12),
-            if (SystemGlass.enabled) ...[
-              SystemGlass.strip(['Source Libraries'.tl,'Use a config file'.tl],-1,(i){
-                if(i==0) { App.rootContext.to(()=>const SourceLibrariesPage()); }
-                else { _selectFile(); }
-              },symbols:const ['books.vertical','doc'],stretch:true),
-              const _CheckUpdatesButton(),
-            ] else
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -1048,9 +1041,6 @@ class _CheckUpdatesButtonState extends State<_CheckUpdatesButton> {
 
   @override
   Widget build(BuildContext context) {
-    if (SystemGlass.enabled) {
-      return SystemGlass.button(context,'Check updates'.tl,check,symbol:'arrow.clockwise',loading:isLoading);
-    }
     return FilledButton.tonalIcon(
       icon: isLoading
           ? SizedBox(

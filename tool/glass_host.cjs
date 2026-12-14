@@ -44,6 +44,7 @@ const changePoint=600.0, changePoint2=1000.0;
 const _fastAnimationDuration=Duration(milliseconds:180);
 class App {
   static const isIOS=true, isAndroid=false, isMobile=true;
+  static bool systemGlassAvailable=false;
   static GlobalKey<NavigatorState>? mainNavigatorKey;
 }
 class _Data { final settings=<String,dynamic>{}; }

@@ -47,7 +47,8 @@ class _CommunityPageState extends State<CommunityPage>
               borderRadius: BorderRadius.circular(tokens.controlRadius),
               border: Border.all(color: tokens.borderSubtle, width: .7),
             ),
-            child: TabBar(
+            child: SystemGlass.enabled ? AnimatedBuilder(animation:_tabs,builder:(context,_)=>
+                SystemGlass.strip([for(final entry in _kSections) entry[1] as String],_tabs.index,(i)=>_tabs.animateTo(i),stretch:true)) : TabBar(
               controller: _tabs,
               indicator: BoxDecoration(
                 color: context.colorScheme.primary.withValues(alpha: .16),

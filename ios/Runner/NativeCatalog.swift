@@ -12,6 +12,13 @@ private final class CatalogState: ObservableObject {
     self.channel = channel
     cache.totalCostLimit = 32 * 1024 * 1024
   }
+  func color(_ key:String, fallback:UIColor) -> UIColor {
+    guard let number = data[key] as? NSNumber else { return fallback }
+    let c = number.uint32Value
+    return UIColor(red: CGFloat((c >> 16) & 255)/255, green: CGFloat((c >> 8) & 255)/255,
+                   blue: CGFloat(c & 255)/255, alpha: 1)
+  }
+  var paper: UIColor { color("paper", fallback:.secondarySystemBackground) }
   var epoch: Int { data["epoch"] as? Int ?? 0 }
   var rows: [[String:Any]] { data["rows"] as? [[String:Any]] ?? [] }
   var books: [[String:Any]] { data["books"] as? [[String:Any]] ?? [] }
@@ -169,7 +176,7 @@ private struct LibraryList: View {
             model.send("move",from,libraries[from]["id"] as? String ?? "",destination > from ? destination-1 : destination)
           }
         }
-      }.navigationTitle(label("title")).navigationBarTitleDisplayMode(.inline)
+      }.scrollContentBackground(.hidden).background(Color(uiColor:model.paper)).navigationTitle(label("title")).navigationBarTitleDisplayMode(.inline)
         .toolbar {
           ToolbarItem(placement:.topBarLeading) {
             Button { model.send("back") } label: { Image(systemName:"chevron.backward") }.accessibilityLabel(Text(label("back")))
@@ -280,7 +287,7 @@ private struct CatalogScreen: View {
           footer
         }.padding(.top,8).padding(.bottom,CGFloat((model.data["inset"] as? NSNumber)?.doubleValue ?? 104))
       }.onChange(of:model.data["source"] as? Int) { _,_ in reader.scrollTo("top",anchor:.top) }
-    }.background(Color(uiColor:.systemGroupedBackground)).ignoresSafeArea(.container,edges:.bottom)
+    }.background(Color(uiColor:model.paper)).tint(Color(uiColor:model.color("accent",fallback:.systemBlue)))
   }
 }
 
@@ -291,7 +298,9 @@ private final class CatalogContainer: UIView {
     host = UIHostingController(rootView:NativeScreen(model:model))
     super.init(frame:frame)
     host.safeAreaRegions = .container
-    backgroundColor = .systemGroupedBackground
+    backgroundColor = .secondarySystemBackground
+    isOpaque = true
+    clipsToBounds = true
   }
   required init?(coder:NSCoder) { fatalError() }
   override func didMoveToWindow() {
@@ -333,6 +342,9 @@ final class CatalogPlatformView: NSObject, FlutterPlatformView {
       self.root.overrideUserInterfaceStyle = data["dark"] as? Bool == true ? .dark : .light
       self.root.host.overrideUserInterfaceStyle = self.root.overrideUserInterfaceStyle
       self.model.data = data
+      self.root.backgroundColor = self.model.paper
+      self.root.host.view.backgroundColor = self.model.paper
+      self.root.host.view.isOpaque = true
       result(nil)
     }
   }

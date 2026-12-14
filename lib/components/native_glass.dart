@@ -9,6 +9,7 @@ abstract final class SystemGlass {
     if (!App.isIOS) return;
     try {
       _available = await bridge.invokeMethod<bool>('supportsGlass') == true;
+      App.systemGlassAvailable = _available;
     } on PlatformException { _available = false; }
       on MissingPluginException { _available = false; }
   }

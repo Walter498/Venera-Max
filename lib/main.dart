@@ -283,6 +283,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       // Never use pure black for the app shell: it erases the native surface
       // hierarchy and makes the bottom material look like an opaque block.
       scaffoldBackgroundColor: background,
+      canvasColor: SystemGlass.enabled ? background : null,
       textTheme: TextTheme(
         displayLarge: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700),
         displayMedium: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
@@ -327,7 +328,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             fontWeight: FontWeight.w600,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(tokens.controlRadius),
+            borderRadius: BorderRadius.circular(SystemGlass.enabled ? 24 : tokens.controlRadius),
           ),
         ),
       ),
@@ -346,7 +347,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             fontWeight: FontWeight.w600,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(tokens.controlRadius),
+            borderRadius: BorderRadius.circular(SystemGlass.enabled ? 24 : tokens.controlRadius),
           ),
         ),
       ),
@@ -365,7 +366,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             fontWeight: FontWeight.w600,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(tokens.controlRadius),
+            borderRadius: BorderRadius.circular(SystemGlass.enabled ? 24 : tokens.controlRadius),
           ),
         ),
       ),
@@ -380,7 +381,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             fontWeight: FontWeight.w500,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(tokens.controlRadius),
+            borderRadius: BorderRadius.circular(SystemGlass.enabled ? 24 : tokens.controlRadius),
           ),
         ),
       ),

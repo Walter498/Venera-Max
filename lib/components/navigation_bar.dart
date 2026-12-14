@@ -893,7 +893,7 @@ class _NaviMainViewState extends State<_NaviMainView> {
       return Stack(
         fit: StackFit.expand,
         children: [
-          topAndContent,
+          ColoredBox(color:Theme.of(context).scaffoldBackgroundColor,child:topAndContent),
           Positioned(
             left: 0,
             right: 0,

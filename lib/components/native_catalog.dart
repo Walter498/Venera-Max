@@ -93,6 +93,8 @@ class _NativeCatalogState extends State<NativeCatalog> {
     _keys = _visible.map(_key).toList();
     final payload = <String,Object?>{
       ...widget.data,
+      'paper':Theme.of(context).scaffoldBackgroundColor.toARGB32(),
+      'accent':Theme.of(context).colorScheme.primary.toARGB32(),
       'dark':Theme.of(context).brightness == Brightness.dark,
       'inset':MediaQuery.viewPaddingOf(context).bottom + 80.0,
       'books':[for (var i=0;i<_visible.length;i++) _item(_visible[i],_keys[i])],
