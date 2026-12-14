@@ -263,7 +263,7 @@ class _FavoritesOverviewState extends State<_FavoritesOverview> {
           actions: [
             Tooltip(
               message: "Create Folder".tl,
-              child: IconButton(
+              child: LiquidIconButton(
                 icon: const Icon(Icons.create_new_folder_outlined),
                 onPressed: () => favPage.createFolder(null),
               ),
@@ -342,7 +342,7 @@ class _FolderBreadcrumb extends StatelessWidget {
           for (var i = 0; i < path.length; i++) ...[
             if (i > 0) Icon(Icons.chevron_right, size: 18, color: color),
             if (i < path.length - 1)
-              TextButton(
+              LiquidTextButton(
                 style: TextButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(horizontal: 6),

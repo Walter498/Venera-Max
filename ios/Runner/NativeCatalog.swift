@@ -365,6 +365,7 @@ final class CatalogPlatformView: NSObject, FlutterPlatformView {
 private struct HomeFeedScreen: View {
   @ObservedObject var model: CatalogState
   @Environment(\.dynamicTypeSize) private var typeSize
+  @State private var expandedSections = Set<String>()
   private var sections: [[String:Any]] { model.data["sections"] as? [[String:Any]] ?? [] }
   private var sources: [String] { model.data["sources"] as? [String] ?? [] }
   @ViewBuilder private func books(_ section: [String:Any]) -> some View {
@@ -377,7 +378,7 @@ private struct HomeFeedScreen: View {
       (ranks[rows[$1]["sourceIndex"] as? Int ?? -1] ?? 0)
     }
     let columns = Array(repeating:GridItem(.flexible(minimum:0),spacing:8,alignment:.top),count:typeSize.isAccessibilitySize ? 2 : 4)
-    LazyVGrid(columns:columns,alignment:.leading,spacing:14) {
+    LazyVGrid(columns:columns,alignment:.leading,spacing:8) {
       ForEach(ordered,id:\.self) { index in
         CatalogBook(model:model,index:index,book:rows[index]).id(rows[index]["key"] as? String ?? String(index))
       }
@@ -385,10 +386,15 @@ private struct HomeFeedScreen: View {
   }
   @ViewBuilder private func section(_ data: [String:Any], index: Int) -> some View {
     let id = data["id"] as? String ?? ""
-    VStack(alignment:.leading,spacing:14) {
+    VStack(alignment:.leading,spacing:6) {
       if data["launch"] as? Bool == true {
-        Button { model.send("launch",0,id,index) } label: {
-          HStack { Text(data["title"] as? String ?? ""); Spacer(); Image(systemName:"chevron.right") }
+        Button {
+          if (data["indices"] as? [Int] ?? []).isEmpty { model.send("launch",0,id,index) }
+          else if expandedSections.contains(id) { expandedSections.remove(id) }
+          else { expandedSections.insert(id) }
+        } label: {
+          HStack { Text(data["title"] as? String ?? ""); Spacer();
+            Image(systemName:(data["indices"] as? [Int] ?? []).isEmpty ? "chevron.right" : expandedSections.contains(id) ? "chevron.up" : "chevron.down") }
             .font(.headline).foregroundStyle(.primary).frame(minHeight:34)
         }.buttonStyle(.glass)
       } else {
@@ -407,7 +413,12 @@ private struct HomeFeedScreen: View {
           }
         }
       }
-      books(data)
+      if data["launch"] as? Bool != true || expandedSections.contains(id) {
+        books(data)
+        if data["launch"] as? Bool == true {
+          Button(model.data["moreLabel"] as? String ?? "查看更多") { model.send("launch",0,id,index) }.buttonStyle(.glass)
+        }
+      }
       if data["actions"] as? Bool == true {
         GlassEffectContainer(spacing:12) {
           ViewThatFits(in:.horizontal) {
@@ -431,7 +442,7 @@ private struct HomeFeedScreen: View {
   var body: some View {
     ScrollViewReader { reader in
       ScrollView {
-        VStack(alignment:.leading,spacing:20) {
+        VStack(alignment:.leading,spacing:8) {
           HStack(spacing:10) {
             Button { model.send("search") } label: {
               Label(model.data["searchLabel"] as? String ?? "搜索",systemImage:"magnifyingglass")

@@ -32,6 +32,170 @@ class NativeGlassActions extends StatelessWidget {
   }
 }
 
+/// Complete UIKit controls, not decorative platform views behind Flutter buttons.
+/// Keep the caller's position, callbacks and sizing on every existing page.
+class LiquidIconButton extends IconButton {
+  const LiquidIconButton({super.key, required super.icon, required super.onPressed,
+    super.tooltip, super.color, super.iconSize, super.padding, super.constraints,
+    super.style, super.visualDensity, super.alignment, super.isSelected,
+    super.selectedIcon, super.splashRadius, super.splashColor, super.highlightColor,
+    super.disabledColor, super.enableFeedback, super.focusNode, super.autofocus,
+    super.mouseCursor, super.hoverColor});
+  @override
+  Widget build(BuildContext context) {
+    final glyph = isSelected == true ? selectedIcon ?? icon : icon;
+    if (!SystemGlass.enabled || glyph is! Icon) return super.build(context);
+    return _LiquidGlyphButton(icon:glyph, onTap:onPressed, hint:tooltip,
+      selected:isSelected == true, tint:color);
+  }
+}
+
+class _LiquidGlyphButton extends StatefulWidget {
+  const _LiquidGlyphButton({required this.icon, this.onTap, this.hint,
+    this.selected=false, this.tint});
+  final Icon icon;
+  final VoidCallback? onTap;
+  final String? hint;
+  final bool selected;
+  final Color? tint;
+  @override
+  State<_LiquidGlyphButton> createState()=>_LiquidGlyphButtonState();
+}
+class _LiquidGlyphButtonState extends State<_LiquidGlyphButton> {
+  static final _cache=<IconData,Future<Uint8List?>>{};
+  Future<Uint8List?> _render(IconData icon) => _cache.putIfAbsent(icon,()async{
+    final recorder=ui.PictureRecorder();
+    final canvas=Canvas(recorder)..scale(3);
+    final painter=TextPainter(text:TextSpan(text:String.fromCharCode(icon.codePoint),
+      style:TextStyle(fontSize:22,color:Colors.white,fontFamily:icon.fontFamily,
+        package:icon.fontPackage)),textDirection:TextDirection.ltr)..layout();
+    painter.paint(canvas,Offset((24-painter.width)/2,(24-painter.height)/2));
+    painter.dispose();
+    final picture=recorder.endRecording();
+    try {
+      final image=await picture.toImage(72,72);
+      try {return (await image.toByteData(format:ui.ImageByteFormat.png))?.buffer.asUint8List();}
+      finally {image.dispose();}
+    } finally {picture.dispose();}
+  });
+  @override
+  Widget build(BuildContext context) {
+    final symbol=SystemGlass.symbol(widget.icon);
+    Widget buildButton(Uint8List? image)=>SizedBox(width:44,height:44,child:GlassNode({
+      'kind':'button','title':'','symbol':symbol,'iconPng':image,'hint':widget.hint??'',
+      'enabled':widget.onTap!=null,'primary':widget.selected,'active':widget.selected,
+      'tint':widget.selected?0xFF0066CC:widget.tint?.toARGB32(),
+    },tap:widget.onTap));
+    if(symbol!=null||widget.icon.icon==null)return buildButton(null);
+    return FutureBuilder<Uint8List?>(future:_render(widget.icon.icon!),
+      builder:(context,snapshot)=>buildButton(snapshot.data));
+  }
+}
+
+class LiquidTextButton extends TextButton {
+  final Widget? _leading;
+  const LiquidTextButton({super.key,required super.onPressed,required super.child,
+    super.onLongPress,super.style,super.focusNode,super.autofocus,
+    super.clipBehavior,super.statesController}):_leading=null;
+  LiquidTextButton.icon({super.key,required super.onPressed,required Widget label,Widget? icon,
+    super.onLongPress,super.style,super.focusNode,super.autofocus,
+    super.clipBehavior,super.statesController}):_leading=icon,super(child:label);
+  @override
+  Widget build(BuildContext context) {
+    final label=child;
+    if(SystemGlass.enabled&&label is Text&&label.data!=null) {
+      return SystemGlass.button(context,label.data!,onPressed,hold:onLongPress,
+        symbol:SystemGlass.symbol(_leading),primary:false);
+    }
+    if(_leading!=null)return TextButton.icon(onPressed:onPressed,onLongPress:onLongPress,
+      style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
+      statesController:statesController,icon:_leading,label:child!).build(context);
+    return super.build(context);
+  }
+}
+
+class LiquidFilledButton extends FilledButton {
+  final Widget? _leading;
+  const LiquidFilledButton({super.key,required super.onPressed,required super.child,
+    super.onLongPress,super.style,super.focusNode,super.autofocus,
+    super.clipBehavior,super.statesController}):_leading=null;
+  const LiquidFilledButton.tonal({super.key,required super.onPressed,required super.child,
+    super.onLongPress,super.style,super.focusNode,super.autofocus,
+    super.clipBehavior,super.statesController}):_leading=null,super.tonal();
+  LiquidFilledButton.icon({super.key,required super.onPressed,required Widget label,Widget? icon,
+    super.onLongPress,super.style,super.focusNode,super.autofocus,
+    super.clipBehavior,super.statesController}):_leading=icon,super(child:label);
+  @override
+  Widget build(BuildContext context) {
+    final label=child;
+    if(SystemGlass.enabled&&label is Text&&label.data!=null) {
+      return SystemGlass.button(context,label.data!,onPressed,hold:onLongPress,
+        symbol:SystemGlass.symbol(_leading),primary:true);
+    }
+    if(_leading!=null)return FilledButton.icon(onPressed:onPressed,onLongPress:onLongPress,
+      style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
+      statesController:statesController,icon:_leading,label:child!).build(context);
+    return super.build(context);
+  }
+}
+
+class LiquidOutlinedButton extends OutlinedButton {
+  final Widget? _leading;
+  const LiquidOutlinedButton({super.key,required super.onPressed,required super.child,
+    super.onLongPress,super.style,super.focusNode,super.autofocus,
+    super.clipBehavior,super.statesController}):_leading=null;
+  LiquidOutlinedButton.icon({super.key,required super.onPressed,required Widget label,Widget? icon,
+    super.onLongPress,super.style,super.focusNode,super.autofocus,
+    super.clipBehavior,super.statesController}):_leading=icon,super(child:label);
+  @override
+  Widget build(BuildContext context) {
+    final label=child;
+    if(SystemGlass.enabled&&label is Text&&label.data!=null) {
+      return SystemGlass.button(context,label.data!,onPressed,hold:onLongPress,
+        symbol:SystemGlass.symbol(_leading),primary:false);
+    }
+    if(_leading!=null)return OutlinedButton.icon(onPressed:onPressed,onLongPress:onLongPress,
+      style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
+      statesController:statesController,icon:_leading,label:child!).build(context);
+    return super.build(context);
+  }
+}
+
+/// Native two-line chapter control. The original chapter identity is owned by
+/// Dart; read/selection/long-press never use the displayed or sorted slot.
+class LiquidChapterButton extends StatelessWidget {
+  const LiquidChapterButton({super.key,required this.title,required this.onTap,
+    this.onHold,this.date,this.likes,this.selected=false,this.visited=false});
+  final String title;
+  final String? date,likes;
+  final VoidCallback onTap;
+  final VoidCallback? onHold;
+  final bool selected,visited;
+  @override
+  Widget build(BuildContext context)=>GlassNode({
+    'kind':'chapter','title':title,
+    'subtitle':[if(date!=null)date!,if(likes!=null)'赞 $likes'].join('  |  '),
+    'long':onHold!=null,'active':selected,'visited':visited,'enabled':true,
+    'primary':selected,'hint':[title,if(date!=null)date,if(likes!=null)'点赞 $likes'].join('，'),
+    'tint':selected?0xFF0066CC:null,
+  },tap:onTap,hold:onHold);
+}
+
+class NativeGlassTools extends StatelessWidget {
+  const NativeGlassTools({super.key,required this.actions});
+  final List<NativeGlassAction> actions;
+  @override
+  Widget build(BuildContext context) {
+    final tools=List<NativeGlassAction>.unmodifiable(actions);
+    return SizedBox(height:44,child:GlassNode({
+      'kind':'tools','labels':[for(final action in tools)action.title],
+      'symbols':[for(final action in tools)action.symbol],
+      'activeIndices':[for(var i=0;i<tools.length;i++)if(tools[i].selected)i],
+      'disabledIndices':[for(var i=0;i<tools.length;i++)if(!tools[i].enabled||tools[i].loading)i],
+    },pick:(i){if(i>=0&&i<tools.length&&tools[i].enabled&&!tools[i].loading)tools[i].onTap();}));
+  }
+}
+
 abstract final class SystemGlass {
   static String? symbol(Widget? icon) => icon is Icon ? _glassSymbol(icon.icon) : null;
   static const bridge = MethodChannel('venera/method_channel');
@@ -104,8 +268,8 @@ abstract final class SystemGlass {
     return SizedBox(height: h, width: math.min(width ?? needed,math.max(44.0,MediaQuery.sizeOf(context).width - 32.0)), child: GlassNode({
       'kind':'button','title':title,'symbol':symbol,'hint':hint ?? title,'long':hold != null,
       'enabled': !loading && (tap != null || pick != null || hold != null),
-      'active':active,'primary':primary,'loading':loading,'labels':labels,'index':index,
-      'tint':(tint ?? (primary || active ? theme.colorScheme.primary : null))?.toARGB32(),
+      'active':active,'primary':primary || active,'loading':loading,'labels':labels,'index':index,
+      'tint':(tint ?? (primary || active ? const Color(0xFF0066CC) : null))?.toARGB32(),
     }, tap:tap, hold:hold, pick:pick));
   }
 

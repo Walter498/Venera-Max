@@ -362,7 +362,7 @@ class _HomePageState extends State<HomePage> {
         ),
       );
       slivers.add(
-        SliverPadding(padding: EdgeInsets.only(top: context.padding.bottom + (SystemGlass.enabled ? 80 : 0))),
+        SliverPadding(padding: EdgeInsets.only(top: context.padding.bottom)),
       );
       return withTabs(SmoothCustomScrollView(
         scrollbarTopPadding: context.padding.top,
@@ -401,7 +401,7 @@ class _HomePageState extends State<HomePage> {
       }
     }
     slivers.add(
-      SliverPadding(padding: EdgeInsets.only(top: context.padding.bottom + (SystemGlass.enabled ? 80 : 0))),
+      SliverPadding(padding: EdgeInsets.only(top: context.padding.bottom)),
     );
 
     Widget widget = GestureDetector(

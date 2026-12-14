@@ -868,6 +868,7 @@ class _NaviMainViewState extends State<_NaviMainView> {
           child: MediaQuery.removePadding(
             context: context,
             removeTop: shouldShowAppBar,
+            removeBottom: App.isIOS && shouldShowAppBar,
             // Keep the page slot tight to the main pane width.  The default
             // AnimatedSwitcher layout is intentionally intrinsic/centered;
             // without an explicit width constraint a page whose content has a
@@ -886,14 +887,15 @@ class _NaviMainViewState extends State<_NaviMainView> {
       ],
     );
 
-    // UIKit's tab bar is a transparent overlay on iOS. Do not reserve an
-    // opaque bottom rectangle in the page column: the page must continue
-    // behind the native items, while the native items remain interactive.
+    // Reserve the actual tab-bar + home-indicator rectangle for every page.
+    // A child Scaffold (FAB/editor/selection footer) must never lay out beneath
+    // UIKit's overlay; fixing individual FAB margins misses other controls.
     if (App.isIOS && shouldShowAppBar) {
       return Stack(
         fit: StackFit.expand,
         children: [
-          ColoredBox(color:Theme.of(context).scaffoldBackgroundColor,child:topAndContent),
+          ColoredBox(color:Theme.of(context).scaffoldBackgroundColor,
+            child:Padding(padding:EdgeInsets.only(bottom:state.bottomBarHeight),child:topAndContent)),
           Positioned(
             left: 0,
             right: 0,

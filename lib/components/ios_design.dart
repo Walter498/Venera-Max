@@ -302,6 +302,7 @@ class VeneraIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
+    if(SystemGlass.enabled)return LiquidIconButton(icon:icon,onPressed:onPressed,tooltip:tooltip);
     return Tooltip(
       message: tooltip ?? '',
       child: Material(
@@ -313,7 +314,7 @@ class VeneraIconButton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: SizedBox.square(
           dimension: size,
-          child: IconButton(
+          child: LiquidIconButton(
             onPressed: onPressed,
             icon: icon,
             padding: EdgeInsets.zero,
@@ -511,6 +512,8 @@ class VeneraChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final scheme = Theme.of(context).colorScheme;
+    if (SystemGlass.enabled) return SystemGlass.button(context,label,onTap,
+      active:selected,symbol:SystemGlass.symbol(leading));
     return Semantics(
       button: true,
       selected: selected,

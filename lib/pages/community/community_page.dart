@@ -232,7 +232,7 @@ class _PostListViewState extends State<PostListView> {
           ),
         ),
         actions: [
-          TextButton(
+          LiquidTextButton(
             onPressed: () => Navigator.pop(dialog),
             child: const Text('取消'),
           ),
@@ -269,7 +269,7 @@ class _PostListViewState extends State<PostListView> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('載入失敗：$_error'),
           const SizedBox(height: 12),
-          FilledButton(onPressed: _refresh, child: const Text('重試')),
+          LiquidFilledButton(onPressed: _refresh, child: const Text('重試')),
         ]),
       );
     }
@@ -283,7 +283,8 @@ class _PostListViewState extends State<PostListView> {
       ]);
     }
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: SystemGlass.enabled ? SystemGlass.button(context,'发帖',_openCreatePost,
+        symbol:'square.and.pencil',primary:true,height:48) : FloatingActionButton.extended(
         onPressed: _openCreatePost,
         label: const Text('發帖'),
         elevation: 0,
@@ -565,7 +566,7 @@ class _PostEditorPageState extends State<PostEditorPage> {
           ),
         ),
         actions: [
-          TextButton(
+          LiquidTextButton(
             onPressed: () => Navigator.pop(dialog),
             child: const Text('取消'),
           ),
@@ -620,7 +621,7 @@ class _PostEditorPageState extends State<PostEditorPage> {
       appBar: Appbar(
         title: const Text('發布帖子'),
         actions: [
-          TextButton(
+          LiquidTextButton(
             onPressed: _sending ? null : _submit,
             child: _sending
                 ? const SizedBox(
@@ -661,7 +662,7 @@ class _PostEditorPageState extends State<PostEditorPage> {
           const SizedBox(height: 8),
           Row(children: [
             Expanded(
-              child: OutlinedButton.icon(
+              child: LiquidOutlinedButton.icon(
                 icon: const Icon(Icons.menu_book_outlined, size: 18),
                 label: Text(_comicName ?? '添加漫畫',
                     maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -670,7 +671,7 @@ class _PostEditorPageState extends State<PostEditorPage> {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: OutlinedButton.icon(
+              child: LiquidOutlinedButton.icon(
                 icon: const Icon(Icons.collections_bookmark_outlined, size: 18),
                 label: Text(_collectionName ?? '添加漫單',
                     maxLines: 1, overflow: TextOverflow.ellipsis),

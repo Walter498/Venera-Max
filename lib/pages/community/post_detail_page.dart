@@ -223,7 +223,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   ),
                 ..._buildCommentTree(context),
                 if (_commentsHasMore)
-                  TextButton(
+                  LiquidTextButton(
                     onPressed: _loadingComments ? null : _loadComments,
                     child: const Text('載入更多評論'),
                   ),

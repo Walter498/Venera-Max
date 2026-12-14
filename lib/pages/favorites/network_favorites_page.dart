@@ -113,7 +113,7 @@ class _NormalFavoritePageState extends State<_NormalFavoritePage> {
         actions: [
           Tooltip(
             message: "Refresh".tl,
-            child: IconButton(
+            child: LiquidIconButton(
               icon: const Icon(Icons.refresh),
               onPressed: () {
                 // Force refresh bypassing cache
@@ -327,7 +327,7 @@ class _MultiFolderFavoritesPageState extends State<_MultiFolderFavoritesPage> {
                 height: 60,
                 width: double.infinity,
                 child: Center(
-                  child: TextButton(
+                  child: LiquidTextButton(
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -402,7 +402,7 @@ class _FolderTile extends StatelessWidget {
                 ),
               ),
               if (deleteFolder != null)
-                IconButton(
+                LiquidIconButton(
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () => onDeleteFolder(context),
                 )

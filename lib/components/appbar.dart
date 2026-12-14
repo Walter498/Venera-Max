@@ -268,7 +268,7 @@ class _AppbarState extends State<Appbar> {
           widget.leading ??
               Tooltip(
                 message: "Back".tl,
-                child: IconButton(
+                child: LiquidIconButton(
                   icon: Icon(
                     App.isIOS
                         ? Icons.arrow_back_ios_new_rounded
@@ -392,7 +392,7 @@ class _MySliverAppBarDelegate extends SliverPersistentHeaderDelegate {
             (Navigator.of(context).canPop()
                 ? Tooltip(
                     message: "Back".tl,
-                    child: IconButton(
+                    child: LiquidIconButton(
                       icon: Icon(
                         App.isIOS
                             ? Icons.arrow_back_ios_new_rounded
@@ -804,7 +804,7 @@ class TabPageSelectorButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: _AppTabBarState._kTabHeight,
-      child: IconButton(
+      child: LiquidIconButton(
         tooltip: 'Select Source'.tl,
         icon: const Icon(Icons.format_list_bulleted_rounded),
         onPressed: items.isEmpty ? null : () => _openSelector(context),
@@ -1307,7 +1307,7 @@ class _SliverSearchBarDelegate extends SliverPersistentHeaderDelegate {
       child: Row(
         children: [
           const SizedBox(width: 8),
-          const BackButton(),
+          SystemGlass.enabled ? LiquidIconButton(icon:const Icon(Icons.arrow_back_ios_new),tooltip:'Back'.tl,onPressed:()=>Navigator.maybePop(context)) : const BackButton(),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1334,7 +1334,7 @@ class _SliverSearchBarDelegate extends SliverPersistentHeaderDelegate {
             builder: (context, child) {
               return editingController.text.isEmpty
                   ? const SizedBox()
-                  : IconButton(
+                  : LiquidIconButton(
                       iconSize: 20,
                       icon: const Icon(Icons.clear),
                       onPressed: () {
@@ -1446,7 +1446,7 @@ class _SearchBarState extends State<AppSearchBar> with _SearchBarMixin {
       child: Row(
         children: [
           const SizedBox(width: 8),
-          const BackButton(),
+          SystemGlass.enabled ? LiquidIconButton(icon:const Icon(Icons.arrow_back_ios_new),tooltip:'Back'.tl,onPressed:()=>Navigator.maybePop(context)) : const BackButton(),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1469,7 +1469,7 @@ class _SearchBarState extends State<AppSearchBar> with _SearchBarMixin {
             builder: (context, child) {
               return _editingController.text.isEmpty
                   ? const SizedBox()
-                  : IconButton(
+                  : LiquidIconButton(
                       iconSize: 20,
                       icon: const Icon(Icons.clear),
                       onPressed: () {

@@ -89,16 +89,41 @@ private final class GlassControl: NSObject, FlutterPlatformView {
     } else if let button = node as? UIButton {
       let strong = data["primary"] as? Bool == true
       var config: UIButton.Configuration = strong ? .prominentGlass() : .glass()
-      config.cornerStyle = .capsule
+      let chapter = data["kind"] as? String == "chapter"
+      config.cornerStyle = chapter ? .fixed : .capsule
+      if chapter { config.background.cornerRadius = 12 }
       config.title = title.isEmpty ? nil : title
+      if chapter {
+        config.subtitle = data["subtitle"] as? String
+        config.titleAlignment = .center
+        config.titleLineBreakMode = .byTruncatingTail
+        config.subtitleLineBreakMode = .byTruncatingTail
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { input in
+          var output = input
+          output.font = UIFont.preferredFont(forTextStyle: .subheadline)
+          output.foregroundColor = strong ? UIColor.white : (data["visited"] as? Bool == true ? UIColor.secondaryLabel : UIColor.label)
+          return output
+        }
+        config.subtitleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { input in
+          var output = input
+          output.font = UIFont.preferredFont(forTextStyle: .caption2)
+          output.foregroundColor = strong ? UIColor.white : UIColor.secondaryLabel
+          return output
+        }
+        config.titlePadding = 3
+      }
       if let symbol = data["symbol"] as? String, !symbol.isEmpty {
         config.image = UIImage(systemName: symbol)
         config.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 17, weight: .medium)
         config.imagePadding = title.isEmpty ? 0 : 6
       }
+      if let png = data["iconPng"] as? FlutterStandardTypedData,
+         let image = UIImage(data: png.data, scale: 3) {
+        config.image = image.withRenderingMode(.alwaysTemplate)
+      }
       config.showsActivityIndicator = data["loading"] as? Bool == true
       config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4)
-      if strong { config.baseBackgroundColor = color ?? .systemBlue }
+      if strong { config.baseBackgroundColor = color ?? .systemBlue; config.baseForegroundColor = .white }
       else { config.baseForegroundColor = color ?? .label }
       button.configuration = config
       button.titleLabel?.adjustsFontForContentSizeCategory = true
@@ -317,7 +342,7 @@ final class ActionStrip: UIScrollView {
       buttons.append(b)
     }
     for (i, b) in buttons.enumerated() {
-      let active = selected == i
+      let active = selected == i || (data["activeIndices"] as? [Int] ?? []).contains(i)
       var c: UIButton.Configuration = active ? .prominentGlass() : .glass()
       c.cornerStyle = .capsule
       c.baseForegroundColor = active ? .white : .label
@@ -330,6 +355,7 @@ final class ActionStrip: UIScrollView {
       c.title = tools && c.image != nil ? nil : labels[i]
       c.contentInsets = .init(top:0,leading:tools ? 0 : 14,bottom:0,trailing:tools ? 0 : 14)
       b.configuration = c
+      b.isEnabled = !(data["disabledIndices"] as? [Int] ?? []).contains(i)
       b.accessibilityLabel = labels[i]
       b.accessibilityIdentifier = (tools ? "tool-" : "choice-") + String(i)
       if active { b.accessibilityTraits.insert(.selected) } else { b.accessibilityTraits.remove(.selected) }
@@ -342,7 +368,7 @@ final class ActionStrip: UIScrollView {
   override func layoutSubviews() {
     super.layoutSubviews()
     guard bounds.width > 0, bounds.height > 0, !buttons.isEmpty else { return }
-    let gap: CGFloat = tools ? 4 : 10
+    let gap: CGFloat = 4
     let inset: CGFloat = tools ? 4 : 12
     let width = bounds.width - 2 * inset - gap * CGFloat(buttons.count-1)
     let share = floor(width / CGFloat(buttons.count))

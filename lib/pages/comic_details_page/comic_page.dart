@@ -162,63 +162,6 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     jumpToLastReadChapter?.call();
   }
 
-  List<NativeGlassAction> _nativeChapterActions = const [];
-  String _nativeChapterSignature = '';
-  bool _nativeChapterFrame = false;
-  void _registerChapterActions(List<NativeGlassAction> actions) {
-    _nativeChapterActions = actions;
-    final signature = jsonEncode([for(final a in actions)a.toNative()]);
-    if(signature==_nativeChapterSignature)return;
-    _nativeChapterSignature=signature;
-    if(_nativeChapterFrame)return;
-    _nativeChapterFrame=true;
-    WidgetsBinding.instance.addPostFrameCallback((_){
-      _nativeChapterFrame=false;
-      if(mounted)update();
-    });
-  }
-
-  Widget _nativeActionBar() {
-    final actions=<NativeGlassAction>[];
-    final hasHistory=history!=null&&(history!.ep>0||history!.page>0);
-    actions.add(NativeGlassAction('read',hasHistory?'Continue'.tl:'Read'.tl,'book.fill',
-      hasHistory?continueRead:()=>read(),primary:true));
-    if(hasHistory)actions.add(NativeGlassAction('start','Start'.tl,'arrow.counterclockwise',()=>read()));
-    if(data!.isLiked!=null)actions.add(NativeGlassAction('like',
-      '${data!.likesCount==null?(isLiked?'Liked'.tl:'Like'.tl):(data!.likesCount!+(isLiked?1:0))}',
-      isLiked?'heart.fill':'heart',likeOrUnlike,selected:isLiked,loading:isLiking));
-    actions.add(NativeGlassAction('favorite','Favorite'.tl,
-      isFavorite||isAddToLocalFav?'bookmark.fill':'bookmark',openFavPanel,
-      selected:isFavorite||isAddToLocalFav,onHold:quickFavorite));
-    actions.add(NativeGlassAction('later','Read Later'.tl,
-      isInReadLater?'clock.fill':'clock',toggleReadLater,selected:isInReadLater));
-    if(history!=null&&comic.chapters!=null)actions.add(NativeGlassAction('locate',
-      'Locate last chapter'.tl,'scope',()=>locateLastReadChapter()));
-    if(comicSource?.hasComments==true&&!_hideCommentsEntry)actions.add(NativeGlassAction(
-      'comments',(comic.commentCount??'Comments'.tl).toString(),'bubble.left',showComments));
-    if(ImageTranslationService.isEnabledForComic(comic.id,comic.sourceKey)) {
-      final manager=PreTranslationTaskManager.instance;
-      final task=manager.runningTaskFor(comic.id,comic.sourceKey);
-      final progress=task==null?null:(manager.activityOf(task.id)?.liveProgress(task)??task.progress);
-      final label=task==null?'Pre-translate'.tl:progress==null||task.total==0?'Translating'.tl:
-        '${'Translating'.tl} ${(progress*100).clamp(0,100).toStringAsFixed(0)}%';
-      actions.add(NativeGlassAction('translate',label,'translate',preTranslate,
-        selected:task!=null,onHold:showTranslationMenu));
-    }
-    if(_nativeChapterActions.isNotEmpty)actions.add(NativeGlassAction('chapters','Chapters'.tl,'list.bullet',(){
-      final snapshot=List<NativeGlassAction>.of(_nativeChapterActions);
-      showMenuX(context,Offset.zero,[for(final item in snapshot)if(item.enabled&&!item.loading)
-        MenuEntry(text:item.title,isSelected:item.selected,onClick:item.onTap)],title:'Chapters'.tl);
-    }));
-    if((comic.description??'').isNotEmpty)actions.add(NativeGlassAction('description',
-      descriptionExpanded?'Collapse'.tl:'Expand'.tl,descriptionExpanded?'chevron.up':'chevron.down',
-      ()=>setState(()=>descriptionExpanded=!descriptionExpanded),selected:descriptionExpanded));
-    if(showFAB)actions.add(NativeGlassAction('top','Top'.tl,'arrow.up',(){
-      if(scrollController.hasClients)scrollController.animateTo(0,duration:const Duration(milliseconds:200),curve:Curves.ease);
-    }));
-    return NativeGlassActions(identity:'details:${comic.sourceKey}:${comic.id}',actions:actions);
-  }
-
   var scrollController = ScrollController();
 
   bool isDownloaded = false;
@@ -339,7 +282,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     // 如果已下载，显示阅读按钮
     if (isDownloaded) {
       actions.add(
-        FilledButton.tonal(
+        LiquidFilledButton.tonal(
           child: Text("Read".tl),
           onPressed: () {
             final localComic = _comicStateRepository
@@ -496,13 +439,9 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
           ])),
         )),
       ) : null,
-      bottomNavigationBar:SystemGlass.enabled ? Material(
-        color:Theme.of(context).scaffoldBackgroundColor,
-        child:SafeArea(top:false,child:Padding(padding:const EdgeInsets.fromLTRB(12,6,12,6),
-          child:SizedBox(width:double.infinity,child:_nativeActionBar()))),
-      ) : null,
-      floatingActionButton: showFAB && !SystemGlass.enabled
-          ? FloatingActionButton(
+
+      floatingActionButton: showFAB
+          ? SystemGlass.enabled ? SystemGlass.button(context,'',()=>scrollController.animateTo(0,duration:const Duration(milliseconds:200),curve:Curves.ease),symbol:'arrow.up',hint:'Top'.tl) : FloatingActionButton(
               onPressed: () {
                 scrollController.animateTo(
                   0,
@@ -916,7 +855,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
                       cover,
                       const SizedBox(width: 24),
                       Expanded(child: summary),
-                      if (!SystemGlass.enabled) ...[
+                      ...[
                         const SizedBox(width: 24),
                         SizedBox(width: 220, child: readingActions),
                       ],
@@ -933,7 +872,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
                           Expanded(child: summary),
                         ],
                       ),
-                      if (!SystemGlass.enabled) ...[
+                      ...[
                         const SizedBox(height: 18),
                         readingActions,
                       ],
@@ -1074,7 +1013,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
       // 单按钮：宽屏下独占整个封面高度（100%），窄屏保持固定高度。
       return SizedBox(
         height: isWide && maxHeight != null ? maxHeight : 52,
-        child: SystemGlass.enabled ? SystemGlass.button(context,'Read'.tl,read,symbol:'play.fill',primary:true,height:52) : FilledButton.icon(
+        child: SystemGlass.enabled ? SystemGlass.button(context,'Read'.tl,read,symbol:'play.fill',primary:true,height:52) : LiquidFilledButton.icon(
           onPressed: read,
           style: filledStyle,
           icon: const Icon(Icons.play_arrow_rounded),
@@ -1085,13 +1024,13 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     // With reading history: "Continue" (resume progress) sits on top and
     // "Start" (from the beginning) below it.（2026-09-17 用戶要求互換位置）
     // Continue keeps the filled/primary emphasis despite being the upper button.
-    final startButton = SystemGlass.enabled ? SystemGlass.button(context,'Start'.tl,read,symbol:'arrow.counterclockwise',primary:false,height:52) : OutlinedButton.icon(
+    final startButton = SystemGlass.enabled ? SystemGlass.button(context,'Start'.tl,read,symbol:'arrow.counterclockwise',primary:false,height:52) : LiquidOutlinedButton.icon(
       onPressed: read,
       style: outlinedStyle,
       icon: const Icon(Icons.restart_alt_rounded),
       label: Text("Start".tl),
     );
-    final continueButton = SystemGlass.enabled ? SystemGlass.button(context,'Continue'.tl,continueRead,symbol:'book.fill',primary:true,height:52) : FilledButton.icon(
+    final continueButton = SystemGlass.enabled ? SystemGlass.button(context,'Continue'.tl,continueRead,symbol:'book.fill',primary:true,height:52) : LiquidFilledButton.icon(
       onPressed: continueRead,
       style: filledStyle,
       icon: const Icon(Icons.menu_book_rounded),
@@ -1122,10 +1061,6 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
   }
 
   Widget buildActions() {
-    if(SystemGlass.enabled) {
-      return SliverToBoxAdapter(child:history==null?const SizedBox.shrink():
-        Padding(padding:const EdgeInsets.symmetric(vertical:12),child:_buildHistorySummary()));
-    }
     final source = ComicSource.find(comic.sourceKey);
     return SliverLazyToBoxAdapter(
       child: Padding(
@@ -1367,8 +1302,8 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
                   icon: Icons.notes_rounded,
                   title: "Description".tl,
                   horizontalPadding: 0,
-                  trailing: overflows && !SystemGlass.enabled
-                      ? TextButton.icon(
+                  trailing: overflows
+                      ? SystemGlass.enabled ? SystemGlass.button(context,(descriptionExpanded?'Collapse':'Expand').tl,()=>setState(()=>descriptionExpanded=!descriptionExpanded),symbol:descriptionExpanded?'chevron.up':'chevron.down') : LiquidTextButton.icon(
                           onPressed: () {
                             setState(() {
                               descriptionExpanded = !descriptionExpanded;
@@ -1612,10 +1547,10 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
             '會清除這部漫戲的所有已快取圖片、章節頁數與頁面清單。\n'
             '之後打開任何章節都會重新向源請求（推薦更新源後用一次）。'),
         actions: [
-          TextButton(
+          LiquidTextButton(
               onPressed: () => Navigator.pop(context, false),
               child: Text('Cancel'.tl)),
-          FilledButton(
+          LiquidFilledButton(
               onPressed: () => Navigator.pop(context, true),
               child: const Text('清除')),
         ],
@@ -1849,7 +1784,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
                         const SizedBox(height: 10),
                         Align(
                           alignment: Alignment.centerRight,
-                          child: FilledButton.tonal(
+                          child: LiquidFilledButton.tonal(
                             onPressed: retryLoadDetails,
                             child: Text("Retry".tl),
                           ),
@@ -1932,7 +1867,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
       return SliverToBoxAdapter(child: Column(children: [
         Align(alignment: Alignment.centerRight, child: CommentProviderSelector(source: source, comicId: comic.id)),
         Text(session.controller.error!),
-        TextButton(onPressed: () => session.controller.refresh(),
+        LiquidTextButton(onPressed: () => session.controller.refresh(),
           child: Text('Retry'.tl)),
       ]));
     }
@@ -2108,6 +2043,9 @@ class _ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final active = isActive ?? false;
+    if(SystemGlass.enabled) return SystemGlass.button(context,text,onPressed,
+      symbol:SystemGlass.symbol(active?(activeIcon??icon):icon),
+      active:active,loading:isLoading??false,hold:onLongPressed);
     final foreground = active
         ? context.colorScheme.primary
         : context.colorScheme.onSurface;
@@ -2261,7 +2199,7 @@ class _SelectDownloadChapterState extends State<_SelectDownloadChapter> {
               children: [
                 const SizedBox(width: 16),
                 Expanded(
-                  child: TextButton(
+                  child: LiquidTextButton(
                     onPressed: () {
                       var res = <int>[];
                       for (final i in visible) {
@@ -2277,7 +2215,7 @@ class _SelectDownloadChapterState extends State<_SelectDownloadChapter> {
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: FilledButton(
+                  child: LiquidFilledButton(
                     onPressed: selected.isEmpty
                         ? null
                         : () {
@@ -3247,7 +3185,7 @@ class _SelectPreTranslateChapterState extends State<_SelectPreTranslateChapter>
               children: [
                 const SizedBox(width: 16),
                 Expanded(
-                  child: TextButton(
+                  child: LiquidTextButton(
                     onPressed: _toggleSelectVisible,
                     child: Text(
                       _allVisibleSelected ? "Deselect All".tl : "Select All".tl,
@@ -3256,7 +3194,7 @@ class _SelectPreTranslateChapterState extends State<_SelectPreTranslateChapter>
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: FilledButton(
+                  child: LiquidFilledButton(
                     onPressed: canStart
                         ? (usesRetranslate ? _reTranslate : _confirmAndStart)
                         : null,

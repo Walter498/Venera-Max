@@ -364,7 +364,7 @@ class _SearchResultPageState extends State<SearchResultPage> {
                     'count': comics.length,
                   })),
                   Text('Only lists opened comics with an explicit author marker'.tl),
-                  TextButton(
+                  LiquidTextButton(
                     onPressed: _findMoreAuthorCandidates,
                     child: Text('Find more (keyword candidates)'.tl),
                   ),
@@ -503,7 +503,7 @@ class _SearchResultPageState extends State<SearchResultPage> {
               ListTile(
                 title: Text("Filter by tag".tl),
                 subtitle: Text("Source categories".tl),
-                trailing: TextButton(
+                trailing: LiquidTextButton(
                   onPressed: () => setSheet(picked.clear),
                   child: Text("Clear".tl),
                 ),
@@ -573,7 +573,7 @@ class _SearchResultPageState extends State<SearchResultPage> {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 child: SizedBox(
                   width: double.infinity,
-                  child: FilledButton(
+                  child: LiquidFilledButton(
                     onPressed: () {
                       setState(() { _tagFilter..clear()..addAll(picked); });
                       Navigator.pop(sheet);
@@ -595,14 +595,14 @@ class _SearchResultPageState extends State<SearchResultPage> {
       children: [
         if (!_authorMode || _loadedCount > 0) Tooltip(
           message: "Multi-Select".tl,
-          child: IconButton(
+          child: LiquidIconButton(
             icon: const Icon(Icons.checklist),
             onPressed: () => _enterSelection?.call(),
           ),
         ),
         if (!_authorMode) Tooltip(
           message: "Filter by tag".tl,
-          child: IconButton(
+          child: LiquidIconButton(
             icon: Badge(
               isLabelVisible: _tagFilter.isNotEmpty,
               label: Text('${_tagFilter.length}'),
@@ -613,7 +613,7 @@ class _SearchResultPageState extends State<SearchResultPage> {
         ),
         if (!_authorMode || (_searchData?.searchOptions?.isNotEmpty ?? false)) Tooltip(
           message: "Settings".tl,
-          child: IconButton(
+          child: LiquidIconButton(
             icon: const Icon(Icons.tune_outlined),
             onPressed: () async {
               if (suggestionOverlay != null) {
@@ -808,7 +808,7 @@ class _SuggestionsState extends State<_Suggestions> {
           title: Text("Suggestions".tl),
           trailing: Tooltip(
             message: "Clear".tl,
-            child: IconButton(
+            child: LiquidIconButton(
               icon: const Icon(Icons.delete_sweep_outlined),
               onPressed: () {
                 widget.controller.suggestions.clear();
@@ -952,7 +952,7 @@ class _SearchSettingsDialogState extends State<_SearchSettingsDialog> {
           ).fixWidth(double.infinity).paddingHorizontal(16),
           buildSearchOptions(),
           const SizedBox(height: 24),
-          FilledButton(
+          LiquidFilledButton(
             child: Text("Confirm".tl),
             onPressed: () {
               context.pop();

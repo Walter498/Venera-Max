@@ -281,7 +281,7 @@ class _SearchPageState extends State<SearchPage> {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.search),
               title: Text("Search in".tl),
-              trailing: IconButton(
+              trailing: LiquidIconButton(
                 icon: const Icon(Icons.settings),
                 onPressed: manageSearchSources,
               ),
@@ -306,7 +306,8 @@ class _SearchPageState extends State<SearchPage> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text("Aggregated Search".tl),
-              leading: Checkbox(
+              leading: SystemGlass.enabled ? SystemGlass.button(context,'',()=>setState(()=>aggregatedSearch=!aggregatedSearch),
+                symbol:aggregatedSearch?'checkmark.square.fill':'square',active:aggregatedSearch) : Checkbox(
                 value: aggregatedSearch,
                 onChanged: (value) {
                   setState(() {
@@ -493,7 +494,7 @@ class _SearchPageState extends State<SearchPage> {
             title: Text("Suggestions".tl),
             trailing: Tooltip(
               message: "Clear".tl,
-              child: IconButton(
+              child: LiquidIconButton(
                 icon: const Icon(Icons.delete_sweep_outlined),
                 onPressed: () {
                   suggestions.clear();
@@ -614,7 +615,7 @@ class _SearchHistoryState extends State<_SearchHistory> {
                 return FlyoutContent(
                   title: "Clear Search History".tl,
                   actions: [
-                    FilledButton(
+                    LiquidFilledButton(
                       child: Text("Clear".tl),
                       onPressed: () {
                         appdata.clearSearchHistory();
@@ -629,7 +630,7 @@ class _SearchHistoryState extends State<_SearchHistory> {
                 builder: (context) {
                   return Tooltip(
                     message: "Clear".tl,
-                    child: IconButton(
+                    child: LiquidIconButton(
                       icon: const Icon(Icons.delete_sweep_outlined),
                       onPressed: () {
                         context.findAncestorStateOfType<FlyoutState>()!.show();

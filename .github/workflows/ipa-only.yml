@@ -29,7 +29,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: compatibility-checks-3009
+          name: compatibility-checks-3010
           path: checks.log
   native-tabs:
     if: github.event_name == 'workflow_dispatch'
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-tabs-3009
+          name: native-tabs-3010
           path: |
             build/native-tab-evidence/*.png
             build/native-tab-evidence/*.json
@@ -74,6 +74,11 @@ jobs:
           architecture: arm64
       - run: python3 tool/select_native_glass_xcode.py
       - run: flutter pub get
+      - name: Record targeted screenshot regression checks without blocking IPA
+        continue-on-error: true
+        run: |
+          dart run tool/check_merged_search.dart
+          flutter test test/merged_search_test.dart --reporter expanded
       - name: Swap the unreachable ONNX package for a local one
         run: python3 tool/fix_onnx_spm.py
       - name: Disable code signing
@@ -102,12 +107,12 @@ jobs:
           mkdir -p out/Payload
           cp -R build/ios/iphoneos/Runner.app out/Payload/
           cd out
-          zip -qry "VeneraX-ios-3.0.0+3009.ipa" Payload
-          shasum -a 256 "VeneraX-ios-3.0.0+3009.ipa" | tee SHA256.txt
+          zip -qry "VeneraX-ios-3.0.0+3010.ipa" Payload
+          shasum -a 256 "VeneraX-ios-3.0.0+3010.ipa" | tee SHA256.txt
           ls -lh
       - uses: actions/upload-artifact@v4
         with:
-          name: ipa-3009
+          name: ipa-3010
           path: |
             out/*.ipa
             out/SHA256.txt

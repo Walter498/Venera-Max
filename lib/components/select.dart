@@ -279,6 +279,7 @@ class OptionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final scheme = context.colorScheme;
+    if (SystemGlass.enabled) return SystemGlass.button(context,text,onTap,active:isSelected);
     return AnimatedContainer(
       duration: _fastAnimationDuration,
       decoration: BoxDecoration(

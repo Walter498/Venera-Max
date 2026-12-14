@@ -443,7 +443,7 @@ class _LocalFavoritesPageState extends State<_LocalFavoritesPage>
               ),
             ),
             actions: [
-              TextButton(
+              LiquidTextButton(
                 onPressed: () {
                   FavoriteFolderSort.setGlobal(
                     appdata.implicitData,
@@ -457,7 +457,7 @@ class _LocalFavoritesPageState extends State<_LocalFavoritesPage>
                 },
                 child: Text("Apply to All Folders".tl),
               ),
-              FilledButton(
+              LiquidFilledButton(
                 onPressed: () {
                   FavoriteFolderSort.setFolder(
                     appdata.implicitData,
@@ -627,7 +627,7 @@ class _LocalFavoritesPageState extends State<_LocalFavoritesPage>
             actions: [
               Tooltip(
                 message: "Sort".tl,
-                child: IconButton(
+                child: LiquidIconButton(
                   icon: const Icon(Icons.sort),
                   color: favSortType != LocalSortType.defaultSort
                       ? context.colorScheme.primary
@@ -637,7 +637,7 @@ class _LocalFavoritesPageState extends State<_LocalFavoritesPage>
               ),
               Tooltip(
                 message: "Filter".tl,
-                child: IconButton(
+                child: LiquidIconButton(
                   icon: const Icon(Icons.filter_alt_outlined),
                   color: hasActiveFilters ? context.colorScheme.primary : null,
                   onPressed: () {
@@ -685,7 +685,7 @@ class _LocalFavoritesPageState extends State<_LocalFavoritesPage>
               ),
               Tooltip(
                 message: "Search".tl,
-                child: IconButton(
+                child: LiquidIconButton(
                   icon: const Icon(Icons.search),
                   onPressed: () {
                     setState(() {
@@ -696,7 +696,7 @@ class _LocalFavoritesPageState extends State<_LocalFavoritesPage>
                   },
                 ),
               ),
-              IconButton(
+              LiquidIconButton(
                 icon: const Icon(Icons.checklist),
                 tooltip: "Multi-Select".tl,
                 onPressed: isLoading || currentComics.isEmpty
@@ -784,7 +784,7 @@ class _LocalFavoritesPageState extends State<_LocalFavoritesPage>
                 : AppbarStyle.blur,
             leading: Tooltip(
               message: "Cancel".tl,
-              child: IconButton(
+              child: LiquidIconButton(
                 icon: const Icon(Icons.close),
                 onPressed: () {
                   exitSelectMode();
@@ -924,7 +924,7 @@ class _LocalFavoritesPageState extends State<_LocalFavoritesPage>
                 : AppbarStyle.blur,
             leading: Tooltip(
               message: "Cancel".tl,
-              child: IconButton(
+              child: LiquidIconButton(
                 icon: const Icon(Icons.close),
                 onPressed: () {
                   setState(() {

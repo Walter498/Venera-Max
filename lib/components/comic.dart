@@ -574,7 +574,7 @@ class ComicTile extends StatelessWidget {
   }
 
   Widget _menuButton(BuildContext context) {
-    return IconButton(
+    return LiquidIconButton(
       tooltip: 'Actions'.tl,
       icon: const Icon(Icons.more_horiz),
       iconSize: 20,

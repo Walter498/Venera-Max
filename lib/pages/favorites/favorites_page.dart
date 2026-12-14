@@ -319,7 +319,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
     if (layout?.docked ?? false) return const SizedBox();
     return Tooltip(
       message: layout?.canDock ?? false ? "Show folder list".tl : "Folders".tl,
-      child: IconButton(
+      child: LiquidIconButton(
         icon: const Icon(Icons.menu),
         color: context.colorScheme.primary,
         onPressed: () => showFolders(context),

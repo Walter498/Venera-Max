@@ -169,6 +169,15 @@ class _ButtonState extends State<Button> {
 
   @override
   Widget build(BuildContext context) {
+    if(SystemGlass.enabled && widget.child is Text && (widget.child as Text).data!=null) {
+      return SystemGlass.button(context,(widget.child as Text).data!,(){
+        if(isLoading)return;
+        widget.onPressed();
+        final box=context.findRenderObject();
+        if(widget.onPressedAt!=null && box is RenderBox)widget.onPressedAt!(box.localToGlobal(Offset.zero));
+      },primary:widget.type==ButtonType.filled,loading:isLoading,
+        width:widget.width,height:widget.height??44);
+    }
     var padding = widget.padding ?? const EdgeInsets.symmetric(horizontal: 16);
     var width = widget.width;
     if (width != null) {
@@ -348,6 +357,10 @@ class _IconButtonState extends State<_IconButton> {
 
   @override
   Widget build(BuildContext context) {
+    if(SystemGlass.enabled && widget.icon is Icon) {
+      return LiquidIconButton(icon:widget.icon,onPressed:widget.isLoading?null:widget.onPressed,
+        tooltip:widget.tooltip,color:widget.color);
+    }
     var iconSize = widget.size ?? 24;
     Widget icon = IconTheme(
       data: IconThemeData(
@@ -407,7 +420,7 @@ class MenuButton extends StatefulWidget {
 class _MenuButtonState extends State<MenuButton> {
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return LiquidIconButton(
       tooltip: 'more'.tl,
       icon: const Icon(Icons.more_horiz),
       style: IconButton.styleFrom(

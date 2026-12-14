@@ -4,7 +4,7 @@ part of 'components.dart';
 /// scrolling viewport, including all gestures and the cover grid.
 class NativeCatalog extends StatefulWidget {
   const NativeCatalog({super.key, required this.data, required this.books,
-    required this.command,this.inset=80,this.fitContent=false});
+    required this.command,this.inset=0,this.fitContent=false});
   final bool fitContent;
   final double inset;
   final Map<String, Object?> data;

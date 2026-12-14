@@ -235,14 +235,15 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
 
   Widget buildSelectionBar(BuildContext context) {
     if(SystemGlass.enabled) {
-      pageState._registerChapterActions([
+      final actions=<NativeGlassAction>[
         NativeGlassAction('cancel','Cancel'.tl,'xmark',exitSelectMode),
         NativeGlassAction('all','Select All'.tl,'checkmark.circle',selectAll),
         NativeGlassAction('invert','Invert Selection'.tl,'arrow.triangle.2.circlepath',invertSelection),
         NativeGlassAction('read','Mark as read'.tl,'checkmark',()=>_applyMark(true),enabled:selected.isNotEmpty),
         NativeGlassAction('unread','Mark as unread'.tl,'minus.circle',()=>_applyMark(false),enabled:selected.isNotEmpty),
-      ]);
-      return Text('Selected @count'.tlParams({'count':selected.length}),style:Theme.of(context).textTheme.titleMedium);
+      ];
+      return Row(children:[Expanded(child:Text('Selected @count'.tlParams({'count':selected.length}),style:Theme.of(context).textTheme.titleMedium)),
+        SizedBox(width:220,child:NativeGlassTools(actions:actions))]);
     }
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -251,7 +252,7 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
           children: [
             Tooltip(
               message: "Cancel".tl,
-              child: IconButton(
+              child: LiquidIconButton(
                 icon: const Icon(Icons.close_rounded),
                 onPressed: exitSelectMode,
               ),
@@ -304,28 +305,28 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
             else ...[
               Tooltip(
                 message: "Select All".tl,
-                child: IconButton(
+                child: LiquidIconButton(
                   icon: const Icon(Icons.select_all_rounded),
                   onPressed: selectAll,
                 ),
               ),
               Tooltip(
                 message: "Invert Selection".tl,
-                child: IconButton(
+                child: LiquidIconButton(
                   icon: const Icon(Icons.flip_rounded),
                   onPressed: invertSelection,
                 ),
               ),
               Tooltip(
                 message: "Mark as read".tl,
-                child: IconButton(
+                child: LiquidIconButton(
                   icon: const Icon(Icons.done_all_rounded),
                   onPressed: selected.isEmpty ? null : () => _applyMark(true),
                 ),
               ),
               Tooltip(
                 message: "Mark as unread".tl,
-                child: IconButton(
+                child: LiquidIconButton(
                   icon: const Icon(Icons.remove_done_rounded),
                   onPressed: selected.isEmpty ? null : () => _applyMark(false),
                 ),
@@ -352,7 +353,7 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
     if(SystemGlass.enabled) {
       final source=ComicSource.find(pageState.comic.sourceKey);
       final date=source?.chapterDateSourceFor(pageState.comic.id)??'tencent';
-      pageState._registerChapterActions([
+      final actions=<NativeGlassAction>[
         NativeGlassAction('custom','Customize chapter order'.tl,'list.number',customizeChapterOrder),
         NativeGlassAction('date','日期来源：${date=='manjiemao'?'漫界猫':date=='lizi'?'栗子':'腾讯'}','calendar',()async{
           const keys=['tencent','manjiemao','lizi'];
@@ -371,8 +372,9 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
           onToggleOrder();appdata.settings['reverseChapterOrder']=!reverse;appdata.saveData();
         },selected:reverse),
         NativeGlassAction('select','Select'.tl,'checkmark.circle',enterSelectMode),
-      ]);
+      ];
       return _ComicSectionHeader(icon:Icons.view_list_rounded,title:'Chapters'.tl,horizontalPadding:0,
+        trailing:SizedBox(width:MediaQuery.sizeOf(context).width*.55,child:NativeGlassTools(actions:actions)),
         titleBadge:pageState.isDetailsLoading?const _ChaptersUpdatingIndicator():null);
     }
     return _ComicSectionHeader(
@@ -387,7 +389,7 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
         children: [
           Tooltip(
             message: "Customize chapter order".tl,
-            child: IconButton(
+            child: LiquidIconButton(
               key: const ValueKey('customize-chapter-order'),
               icon: const Icon(Icons.reorder_rounded),
               onPressed: onCustomizeOrder,
@@ -410,7 +412,7 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
           ),
           Tooltip(
             message: "Preview covers".tl,
-            child: IconButton(
+            child: LiquidIconButton(
               icon: Icon(
                 gridMode ? Icons.view_list_rounded : Icons.grid_view_rounded,
               ),
@@ -428,7 +430,7 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
             message: sortByNumber
                 ? "Use source order".tl
                 : "Sort by chapter number".tl,
-            child: IconButton(
+            child: LiquidIconButton(
               icon: Icon(
                 sortByNumber
                     ? Icons.format_list_numbered_rounded
@@ -444,7 +446,7 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
           ),
           Tooltip(
             message: (showAll ? "Collapse" : "Expand").tl,
-            child: IconButton(
+            child: LiquidIconButton(
               icon: Icon(
                 showAll
                     ? Icons.expand_less_rounded
@@ -456,7 +458,7 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
           // 倒序：按一下從第一話開始顯示，再按一下從最後一話開始顯示
           Tooltip(
             message: (reverse ? "Oldest first" : "Newest first").tl,
-            child: IconButton(
+            child: LiquidIconButton(
               icon: Icon(
                 reverse
                     ? Icons.arrow_upward_rounded
@@ -793,6 +795,12 @@ class _NormalComicChaptersState extends State<_NormalComicChapters>
                   epKey,
                 );
                 bool isSelected = selected.contains(epKey) || _locatedChapter == i;
+                if(SystemGlass.enabled)return Padding(padding:const EdgeInsets.all(4),
+                  child:LiquidChapterButton(key:ValueKey('chapter:$epKey'),title:value,
+                    date:metadata.displayDate,likes:metadata.displayLikes,
+                    selected:isSelected,visited:visited,
+                    onTap:()=>selectMode?toggleSelect(epKey):state.read(i+1),
+                    onHold:selectMode?null:(){enterSelectMode();toggleSelect(epKey);}));
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
                   child: Material(
@@ -834,7 +842,7 @@ class _NormalComicChaptersState extends State<_NormalComicChapters>
               SliverToBoxAdapter(
                 child: Align(
                   alignment: Alignment.center,
-                  child: TextButton.icon(
+                  child: SystemGlass.enabled ? SystemGlass.button(context,"${"Show all".tl} (${visible.length})",()=>setState(()=>showAll=true),symbol:'chevron.down') : LiquidTextButton.icon(
                     icon: const Icon(Icons.arrow_drop_down),
                     onPressed: () {
                       setState(() {
@@ -1224,6 +1232,11 @@ class _GroupedComicChaptersState extends State<_GroupedComicChapters>
                       _history!.readEpisode.contains(rawIndex);
                 }
                 bool isSelected = selected.contains(groupedIndex) || _locatedChapter == i;
+                if(SystemGlass.enabled)return Padding(padding:const EdgeInsets.all(4),
+                  child:LiquidChapterButton(key:ValueKey('chapter:$groupedIndex'),title:value,
+                    selected:isSelected,visited:visited,
+                    onTap:()=>selectMode?toggleSelect(groupedIndex):state.read(chapterIndex+1),
+                    onHold:selectMode?null:(){enterSelectMode();toggleSelect(groupedIndex);}));
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
                   child: Material(
@@ -1273,7 +1286,7 @@ class _GroupedComicChaptersState extends State<_GroupedComicChapters>
               SliverToBoxAdapter(
                 child: Align(
                   alignment: Alignment.center,
-                  child: TextButton.icon(
+                  child: SystemGlass.enabled ? SystemGlass.button(context,"${"Show all".tl} (${visible.length})",()=>setState(()=>showAll=true),symbol:'chevron.down') : LiquidTextButton.icon(
                     icon: const Icon(Icons.arrow_drop_down),
                     onPressed: () {
                       setState(() {

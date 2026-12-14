@@ -392,14 +392,14 @@ class _ShelfFavTabState extends State<_ShelfFavTab> {
             ),
             actions: [
               if (_folder != null)
-                TextButton(
+                LiquidTextButton(
                   onPressed: () {
                     setState(() => _applySortToAllFolders(current));
                     Navigator.pop(dialogContext);
                   },
                   child: const Text('应用到全部文件夹'),
                 ),
-              FilledButton(
+              LiquidFilledButton(
                 onPressed: () {
                   setState(() => _sortType = current);
                   Navigator.pop(dialogContext);
@@ -441,6 +441,15 @@ class _ShelfFavTabState extends State<_ShelfFavTab> {
           child: Row(
             children: [
               const SizedBox(width: 16),
+              if(SystemGlass.enabled) ...[
+                Flexible(child:SystemGlass.button(context,_folder??'全部漫画',()=>_pickFolder(folders),symbol:'chevron.down')),
+                const Spacer(),
+                LiquidIconButton(icon:const Icon(Icons.sort),tooltip:'排序',onPressed:showSortDialog),
+                const SizedBox(width:4),
+                SystemGlass.button(context,_editMode?'完成':'编辑',()=>setState((){
+                  _editMode=!_editMode;_selected.clear();
+                }),active:_editMode),
+              ] else ...[
               // 資料夾選擇（保留原收藏夾功能）——
               // PopupMenu 在這個頁面層級點不動，改用底部彈層
               SizedBox(
@@ -497,6 +506,7 @@ class _ShelfFavTabState extends State<_ShelfFavTab> {
                   ),
                 ),
               ),
+              ],
               const SizedBox(width: 16),
             ],
           ),
@@ -544,7 +554,7 @@ class _ShelfFavTabState extends State<_ShelfFavTab> {
               child: Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(
+                    child: LiquidOutlinedButton(
                       onPressed: () {
                         setState(() {
                           final all = {
@@ -567,7 +577,7 @@ class _ShelfFavTabState extends State<_ShelfFavTab> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: FilledButton(
+                    child: LiquidFilledButton(
                       onPressed:
                           _selected.isEmpty ? null : _deleteSelected,
                       child: Text('取消收藏（${_selected.length}）'),
@@ -796,10 +806,10 @@ class _ShelfHistoryTabState extends State<_ShelfHistoryTab> {
         title: const Text('清除足跡？'),
         content: const Text('會刪除所有閱讀記錄（收藏不受影響），此操作不可復原。'),
         actions: [
-          TextButton(
+          LiquidTextButton(
               onPressed: () => Navigator.pop(context, false),
               child: Text('Cancel'.tl)),
-          FilledButton(
+          LiquidFilledButton(
               onPressed: () => Navigator.pop(context, true),
               child: Text('Clear'.tl)),
         ],
@@ -896,12 +906,12 @@ class _ShelfHistoryTabState extends State<_ShelfHistoryTab> {
                             ),
                             Column(
                               children: [
-                                OutlinedButton(
+                                LiquidOutlinedButton(
                                   onPressed: () => _continue(h),
                                   child: const Text('繼續觀看'),
                                 ),
                                 const SizedBox(height: 6),
-                                OutlinedButton(
+                                LiquidOutlinedButton(
                                   onPressed: () => _removeOne(h),
                                   child: const Text('刪除記錄'),
                                 ),
