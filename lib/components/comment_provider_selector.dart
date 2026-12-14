@@ -26,7 +26,8 @@ class _CommentProviderSelectorState extends State<CommentProviderSelector> {
     super.dispose();
   }
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context)=>PlainUiScope(child:Builder(builder:_buildPlain));
+  Widget _buildPlain(BuildContext context) {
     final options = widget.source.commentProviderOptions;
     if (options.isEmpty) return const SizedBox.shrink();
     final value = widget.comicId == null ? widget.source.commentProviderValue : widget.source.commentProviderFor(widget.comicId!);

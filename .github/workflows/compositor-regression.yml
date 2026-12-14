@@ -19,18 +19,14 @@ jobs:
           flutter-version-file: pubspec.yaml
           architecture: x64
           cache: true
-      - name: Verify production source matches the shipped IPA
-        if: github.ref == 'refs/heads/test/compositor-3013'
-        run: git diff --exit-code ac192982 HEAD -- lib ios pubspec.yaml
       - run: flutter pub get
       - name: Exercise single-compositor pages, focus, plain sources and avatar routing
         run: |
           set -o pipefail
-          flutter test test/compositor_3013_test.dart test/merged_search_test.dart test/liquid_scope_3014_test.dart --reporter expanded 2>&1 | tee compositor-test.log
+          flutter test test/native_liquid_scope_3015_test.dart test/merged_search_test.dart --reporter expanded 2>&1 | tee compositor-test.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: liquid-scope-3014
+          name: native-scope-3015
           path: |
             compositor-test.log
-            build/liquid-scope-3014/

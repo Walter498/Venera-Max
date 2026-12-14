@@ -722,7 +722,8 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
   // Natural chapter content; old persisted height multipliers are inert.
   static const previewLimit = 4;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context)=>PlainUiScope(child:Builder(builder:_buildPlain));
+  Widget _buildPlain(BuildContext context) {
     final hasSelector = widget.source.commentProviderOptions.isNotEmpty;
     if (!widget.source.hasChapterComments && !hasSelector) return const SizedBox.shrink();
     return AnimatedBuilder(animation: Listenable.merge([feed, appdata.settings]),

@@ -14,7 +14,8 @@ class CommentSortSelector extends StatelessWidget {
   }[sort] ?? sort;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context)=>PlainUiScope(child:Builder(builder:_buildPlain));
+  Widget _buildPlain(BuildContext context) {
     if (sorts.length < 2) return const SizedBox.shrink();
     final current = sorts.contains(value) ? value! : sorts.first;
     if(false) {

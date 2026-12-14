@@ -1,95 +1,170 @@
 part of 'components.dart';
 
-/// Reuses the 3012 layout/data contract. All surfaces now share Flutter's
-/// compositor, so restoring the home layout never restores platform overlays.
+/// The controller and storage remain in Dart. One native host owns the entire
+/// scrolling viewport, including all gestures and the cover grid.
 class NativeCatalog extends StatefulWidget {
-  const NativeCatalog({super.key,required this.data,required this.books,
+  const NativeCatalog({super.key, required this.data, required this.books,
     required this.command,this.inset=0,this.fitContent=false});
   final bool fitContent;
   final double inset;
-  final Map<String,Object?> data;
+  final Map<String, Object?> data;
   final List<Comic> books;
-  final void Function(String operation,int row,int index,String key) command;
+  final void Function(String operation, int row, int index, String key) command;
+
   @override
-  State<NativeCatalog> createState()=>_NativeCatalogState();
+  State<NativeCatalog> createState() => _NativeCatalogState();
 }
+
 class _NativeCatalogState extends State<NativeCatalog> {
-  final _expanded=<String>{};
-  final _scroll=ScrollController();
+  MethodChannel? _bridge;
+  double _contentHeight = 64;
+  bool _pending = false;
+  final _covers = <ValueNotifier<int>>{};
+  final _changes = <Listenable>[HistoryManager(), LocalFavoritesManager(),
+    ReadLaterManager(), ComicCollectionStore.changes, appdata.settings];
+  List<int> _visibleIndices = const [];
+  List<Comic> _visible = const [];
+  List<String> _keys = const [];
+
   @override
-  void dispose(){_scroll.dispose();super.dispose();}
+  void initState() {
+    super.initState();
+    for (final state in _changes) { state.addListener(_update); }
+  }
+
   @override
-  void didUpdateWidget(NativeCatalog old){
-    super.didUpdateWidget(old);
-    if(old.data['source']!=widget.data['source']&&_scroll.hasClients)_scroll.jumpTo(0);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _update();
   }
-  void _send(String op,{int row=-1,int index=0,String key=''})=>widget.command(op,row,index,key);
-  Widget _grid(List<int> indices){
-    final books=[for(final index in indices)if(index>=0&&index<widget.books.length&&isBlocked(widget.books[index])==null)widget.books[index]];
-    if(books.isEmpty)return const SizedBox.shrink();
-    return CustomScrollView(shrinkWrap:true,primary:false,physics:const NeverScrollableScrollPhysics(),slivers:[
-      SliverGridComics(comics:books,forceBriefMode:true,forceColumns:4),
-    ]);
-  }
-  Widget _section(Map<String,Object?> group,int row){
-    final id=group['id'] as String? ?? '';
-    final title=group['title'] as String? ?? '';
-    final launch=group['launch']==true;
-    final indices=List<int>.from(group['indices'] as List? ?? const []);
-    final weeks=List<String>.from(group['weekdays'] as List? ?? const []);
-    final expanded=_expanded.contains(id);
-    return Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Column(
-      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        if(launch)SystemGlass.button(context,title,(){
-          if(indices.isEmpty){_send('launch',row:row,key:id);}
-          else {setState((){if(!_expanded.remove(id))_expanded.add(id);});}
-        },symbol:indices.isEmpty?'chevron.right':expanded?'chevron.up':'chevron.down',width:double.infinity)
-        else Padding(padding:const EdgeInsets.symmetric(vertical:5),child:Text(title,
-          style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.w600))),
-        if(weeks.isNotEmpty)Padding(padding:const EdgeInsets.symmetric(vertical:5),
-          child:SystemGlass.strip(weeks,group['weekday'] as int? ?? 0,
-            (i)=>_send('weekday',row:row,index:i,key:id))),
-        if(!launch||expanded)...[
-          const SizedBox(height:6),_grid(indices),
-          if(launch)Align(alignment:Alignment.centerRight,child:LiquidTextButton(
-            onPressed:()=>_send('launch',row:row,key:id),child:Text(widget.data['moreLabel'] as String? ?? 'View more'.tl))),
-        ],
-        if(group['actions']==true)Padding(padding:const EdgeInsets.only(top:6),child:Row(children:[
-          Expanded(child:SystemGlass.button(context,widget.data['shuffleLabel'] as String? ?? 'Shuffle'.tl,
-            ()=>_send('shuffle',row:row,key:id),symbol:'arrow.clockwise',width:double.infinity)),
-          const SizedBox(width:8),
-          Expanded(child:SystemGlass.button(context,widget.data['moreLabel'] as String? ?? 'View more'.tl,
-            ()=>_send('sectionMore',row:row,key:id),symbol:'chevron.right',width:double.infinity)),
-        ])),
-      ]));
-  }
-  Widget _home(){
-    final sources=List<String>.from(widget.data['sources'] as List? ?? const []);
-    final sections=[for(final item in widget.data['sections'] as List? ?? const [])Map<String,Object?>.from(item as Map)];
-    return ListView(controller:_scroll,padding:EdgeInsets.only(top:8,bottom:16+widget.inset),children:[
-      Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Row(children:[
-        Expanded(child:SystemGlass.button(context,widget.data['searchLabel'] as String? ?? 'Search'.tl,
-          ()=>_send('search'),symbol:'magnifyingglass',width:double.infinity)),
-        if(widget.data['hasSync']==true)...[const SizedBox(width:6),SystemGlass.button(context,'',()=>_send('sync'),symbol:'arrow.triangle.2.circlepath',loading:widget.data['syncBusy']==true,hint:'Sync Data'.tl)],
-        const SizedBox(width:6),SystemGlass.button(context,'',()=>_send('edit'),symbol:'slider.horizontal.3',hint:'Edit Home'.tl),
-      ])),
-      if(widget.data['showSources']!=false)Padding(padding:const EdgeInsets.fromLTRB(0,6,14,0),child:Row(children:[
-        Expanded(child:SystemGlass.strip(sources,widget.data['source'] as int? ?? 0,
-          (i)=>_send('source',index:i,key:sources[i]))),
-        SystemGlass.button(context,'',()=>_send('refresh'),symbol:'arrow.clockwise',hint:'Refresh'.tl),
-      ])),
-      if(widget.data['loading']==true)const Padding(padding:EdgeInsets.all(20),child:Center(child:CircularProgressIndicator())),
-      if(widget.data['error'] case final String error)Padding(padding:const EdgeInsets.all(14),
-        child:Column(children:[Text(error),LiquidTextButton(onPressed:()=>_send('refresh'),child:Text('Retry'.tl))])),
-      for(var i=0;i<sections.length;i++)Padding(padding:const EdgeInsets.only(top:8),child:_section(sections[i],i)),
-      if(sections.isEmpty&&widget.data['loading']!=true)Padding(padding:const EdgeInsets.all(24),
-        child:Text(widget.data['emptyLabel'] as String? ?? 'No items'.tl)),
-    ]);
-  }
+
   @override
-  Widget build(BuildContext context){
-    if(widget.data['screen']=='home')return _home();
-    // Existing category/library pages render their own original widgets.
-    return _grid(List.generate(widget.books.length,(i)=>i));
+  void didUpdateWidget(NativeCatalog oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _update();
+  }
+
+  @override
+  void dispose() {
+    _bridge?.setMethodCallHandler(null);
+    _bridge = null;
+    for (final state in [..._changes, ..._covers]) { state.removeListener(_update); }
+    super.dispose();
+  }
+
+  void _update() {
+    if (_pending || !mounted || _bridge == null) return;
+    _pending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pending = false;
+      if (mounted && _bridge != null) _publish();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  String _key(Comic book) => jsonEncode([book.sourceKey, book.id, book.cover,
+      _coverRevision(book).value]);
+
+  Map<String,Object?> _item(Comic book, String key, int sourceIndex) {
+    final type = ComicType.fromKey(book.sourceKey);
+    final settings = appdata.settings;
+    final history = settings['showHistoryStatusOnTile'] == true
+        ? HistoryManager().find(book.id, type) : null;
+    final count = settings['showPageCountOnTile'] == true
+        ? const ComicStateRepository().quickPageCountFor(book) : null;
+    final text = book.description.isNotEmpty ? book.description : book.subtitle ?? '';
+    return {
+      'title':book.title, 'key':key,
+      'sourceIndex':sourceIndex,
+      'favorite':settings['showFavoriteStatusOnTile'] == true && LocalFavoritesManager().isExist(book.id,type),
+      'later':settings['showReadLaterStatusOnTile'] == true && ReadLaterManager().isExist(book.id,type),
+      'collection':settings['showCollectionStatusOnTile'] == true && ComicCollectionStore.isMember(book.sourceKey,book.id),
+      'note':[
+        if (history != null) '${history.ep} · ${math.max(1,history.page)}/${history.maxPage}',
+        if (count != null) '${count}P',
+        if (text.isNotEmpty) text.replaceAll('|','\n'),
+      ].join('\n'),
+    };
+  }
+
+  Future<void> _publish() async {
+    final channel = _bridge;
+    if (channel == null || !mounted) return;
+    final rows=widget.books.indexed.where((row)=>isBlocked(row.$2)==null).toList();
+    _visible=[for(final row in rows)row.$2];
+    _visibleIndices=[for(final row in rows)row.$1];
+    final revisions = _visible.map(_coverRevision).toSet();
+    for (final item in _covers.difference(revisions)) { item.removeListener(_update); }
+    for (final item in revisions.difference(_covers)) { item.addListener(_update); }
+    _covers..clear()..addAll(revisions);
+    _keys = _visible.map(_key).toList();
+    final payload = <String,Object?>{
+      ...widget.data,...AppTypeface.native,
+      'paper':Theme.of(context).scaffoldBackgroundColor.toARGB32(),
+      'accent':Theme.of(context).colorScheme.primary.toARGB32(),
+      'dark':Theme.of(context).brightness == Brightness.dark,
+      'maxControlHeight':MediaQuery.sizeOf(context).height * .34,
+      'inset':MediaQuery.viewPaddingOf(context).bottom + widget.inset,
+      'books':[for (var i=0;i<_visible.length;i++) _item(_visible[i],_keys[i],_visibleIndices[i])],
+    };
+    try {
+      await channel.invokeMethod<void>('snapshot',payload);
+    } on MissingPluginException {
+      if (mounted && _bridge == channel) rethrow;
+    }
+  }
+
+  void _created(int id) {
+    if (!mounted) return;
+    _bridge?.setMethodCallHandler(null);
+    final channel = MethodChannel('venera/catalog/$id');
+    _bridge = channel;
+    channel.setMethodCallHandler((call) async {
+      if (!mounted || channel != _bridge || call.arguments is! Map) return null;
+      final args = call.arguments as Map;
+      if (args['epoch'] != widget.data['epoch']) return null;
+      if(call.method=='height' && widget.fitContent) {
+        final raw=args['height'];
+        if(raw is num && raw.isFinite && raw>0) {
+          final next=raw.toDouble().clamp(44.0,MediaQuery.sizeOf(context).height * .34).ceilToDouble();
+          if((next-_contentHeight).abs() > .5) setState(()=>_contentHeight=next);
+        }
+        return null;
+      }
+      final i = args['i'] as int? ?? -1;
+      final key = args['key'] as String? ?? '';
+      if (i < 0) return null;
+      if (const ['cover','menu','open'].contains(call.method)) {
+        if (i >= _visible.length || _keys[i] != key) return null;
+        final book = _visible[i];
+        if (_key(book) != key) return null;
+        if (call.method == 'cover') {
+          final provider = findImageProvider(book);
+          if (provider == null) return null;
+          return _sheetPreview(context,provider,timeout:const Duration(seconds:25));
+        }
+        if (ModalRoute.of(context)?.isCurrent == false) return null;
+        final tile = ComicTile(comic:book,forceBriefMode:true);
+        if (call.method == 'open') { tile._onTap(); } else { tile.onLongPress(context); }
+      } else {
+        if(ModalRoute.of(context)?.isCurrent == false) return null;
+        widget.command(call.method,args['row'] as int? ?? -1,i,key);
+      }
+      return null;
+    });
+    _update();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final view = UiKitView(
+    viewType:'venera/glass',creationParams:const {'kind':'catalog'},
+    creationParamsCodec:const StandardMessageCodec(),onPlatformViewCreated:_created,
+    gestureRecognizers:<Factory<OneSequenceGestureRecognizer>>{
+      Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
+    },
+    );
+    final content=GlassRouteSnapshot(child:view);
+    return widget.fitContent ? SizedBox(height:_contentHeight,child:content) : content;
   }
 }

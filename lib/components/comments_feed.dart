@@ -17,7 +17,8 @@ class CommentsFeed extends StatelessWidget {
   final String totalLabel;
   final ValueChanged<String>? onSortSelected;
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(animation: controller,
+  Widget build(BuildContext context)=>PlainUiScope(child:Builder(builder:_buildPlain));
+  Widget _buildPlain(BuildContext context) => AnimatedBuilder(animation: controller,
     builder: (context, _) => Column(children: [
       if (sorts.length > 1 && parent == null) Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),

@@ -31,7 +31,8 @@ class _CommentsPartState extends State<_CommentsPart> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context)=>PlainUiScope(child:Builder(builder:_buildPlain));
+  Widget _buildPlain(BuildContext context) {
     if (comments.isEmpty) {
       return const SliverPadding(padding: EdgeInsets.zero);
     }
