@@ -209,7 +209,7 @@ class NativeGlassTools extends StatelessWidget {
   Widget build(BuildContext context) {
     final tools=List<NativeGlassAction>.unmodifiable(actions);
     return LayoutBuilder(builder:(context,constraints){
-      final slots=(constraints.maxWidth/48).floor().clamp(1,math.max(1,tools.length));
+      final slots=(constraints.maxWidth/48).floor().clamp(1,math.max(1,tools.length)).toInt();
       final overflow=tools.length>slots;
       final shown=tools.take(overflow?slots-1:slots).toList();
       return SizedBox(height:44,child:GlassNode({
