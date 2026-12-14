@@ -59,7 +59,7 @@ class DebugPageState extends State<DebugPage> {
                   ),
                 ),
               ),
-              LiquidTextButton(
+              TextButton(
                 onPressed: () {
                   try {
                     var res = JsEngine().runCode(controller.text, "<debug>");

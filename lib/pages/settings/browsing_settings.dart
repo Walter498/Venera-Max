@@ -276,7 +276,7 @@ class _ManageBlockListViewState extends State<_ManageBlockListView> {
     return PopUpWidgetScaffold(
       title: widget.title,
       tailing: [
-        LiquidTextButton.icon(
+        TextButton.icon(
           icon: const Icon(Icons.add),
           label: Text("Add".tl),
           onPressed: add,
@@ -292,9 +292,9 @@ class _ManageBlockListViewState extends State<_ManageBlockListView> {
             ).paddingHorizontal(16).paddingVertical(12);
           }
           var entryIndex = index - 1;
-          return LiquidListTile(
+          return ListTile(
             title: Text(_entries[entryIndex].toString()),
-            trailing: LiquidIconButton(
+            trailing: IconButton(
               icon: const Icon(Icons.delete_outline),
               onPressed: () {
                 _entries.removeAt(entryIndex);

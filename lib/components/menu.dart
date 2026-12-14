@@ -23,7 +23,7 @@ Future<void> showMenuX(
         actions[entry.action!]!,
   ];
   if (resolved.isEmpty) return;
-  if (SystemGlass.enabled) {
+  if (SystemGlass.forContext(context)) {
     final route = ModalRoute.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final cover = coverProvider == null ? null : await _sheetPreview(context, coverProvider);

@@ -157,14 +157,10 @@ class _NativeCatalogState extends State<NativeCatalog> {
 
   @override
   Widget build(BuildContext context) {
-    final view = UiKitView(
-    viewType:'venera/glass',creationParams:const {'kind':'catalog'},
-    creationParamsCodec:const StandardMessageCodec(),onPlatformViewCreated:_created,
-    gestureRecognizers:<Factory<OneSequenceGestureRecognizer>>{
-      Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
-    },
-    );
-    final content=GlassRouteSnapshot(child:view);
-    return widget.fitContent ? SizedBox(height:_contentHeight,child:content) : content;
+    // Retained data contract only: all production callers select their
+    // established Flutter route while platformViewsEnabled is false.
+    return GridView.builder(itemCount:widget.books.length,
+      gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:4,childAspectRatio:.56),
+      itemBuilder:(context,index)=>SimpleComicTile(comic:widget.books[index],withTitle:true));
   }
 }

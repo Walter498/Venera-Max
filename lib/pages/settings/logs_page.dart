@@ -260,7 +260,7 @@ class _LogsPageState extends State<LogsPage> {
       appBar: Appbar(
         title: Text(_title.tl),
         actions: [
-          LiquidIconButton(
+          IconButton(
             tooltip: 'Export'.tl,
             icon: const Icon(Icons.save_alt_outlined),
             onPressed: _export,
@@ -304,7 +304,7 @@ class _LogsPageState extends State<LogsPage> {
               ),
             ),
           ),
-          LiquidTextButton(
+          TextButton(
             onPressed: () => _setVerboseNetwork(false),
             child: Text('Turn off'.tl),
           ),
@@ -630,14 +630,14 @@ class _LogEntryCard extends StatelessWidget {
           ),
         ),
         if (long)
-          LiquidIconButton(
+          IconButton(
             tooltip: (expanded ? 'Collapse' : 'Expand').tl,
             visualDensity: VisualDensity.compact,
             iconSize: 18,
             icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
             onPressed: onToggle,
           ),
-        LiquidIconButton(
+        IconButton(
           tooltip: 'Copy'.tl,
           visualDensity: VisualDensity.compact,
           iconSize: 16,

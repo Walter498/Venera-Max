@@ -76,7 +76,8 @@ class _ChapterCommentsPageState extends State<ChapterCommentsPage> {
   void dispose() { ComicSource.settingsChanges.removeListener(_settingsChanged); feed.dispose(); controller.dispose(); super.dispose(); }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context)=>PlainUiScope(child:Builder(builder:_buildPlain));
+  Widget _buildPlain(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: Appbar(
@@ -144,7 +145,7 @@ class _ChapterCommentsPageState extends State<ChapterCommentsPage> {
         child: Row(
           children: [
             Expanded(
-              child: LiquidTextField(
+              child: TextField(
                 controller: controller,
                 decoration: InputDecoration(
                   border: InputBorder.none,
@@ -165,7 +166,7 @@ class _ChapterCommentsPageState extends State<ChapterCommentsPage> {
                 ),
               )
             else
-              LiquidIconButton(
+              IconButton(
                 onPressed: () async {
                   if (controller.text.isEmpty) {
                     return;
@@ -827,11 +828,11 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
                 CommentProviderSelector(source: widget.source, comicId: widget.comicId),
               ]),
               preview(widget.chapterTitle),
-              LiquidTextButton(onPressed:_openAll,child:Text('View all comments'.tl)),
+              TextButton(onPressed:_openAll,child:Text('View all comments'.tl)),
             ]),
             panel([
               if (sorts.length > 1) sortSelector,
-              LiquidIconButton(
+              IconButton(
                 key: const ValueKey('refresh-chapter-comments'),
                 tooltip: 'Refresh comments'.tl,
                 icon: feed.loading
@@ -845,7 +846,7 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
             if(feed.loading) panel([const Center(child:CircularProgressIndicator())]),
             if(feed.error!=null) panel([
               preview(feed.error!),
-              LiquidTextButton(onPressed:feed.refresh,child:Text('Retry'.tl)),
+              TextButton(onPressed:feed.refresh,child:Text('Retry'.tl)),
             ]),
             if(!feed.loading && feed.error==null)
               for(final comment in feed.comments.take(previewLimit)) ...[
@@ -863,7 +864,7 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
                   ...textPanels(reply.content),
                 ],
               ],
-            panel([LiquidOutlinedButton(onPressed:_openAll,child:Text('View all comments'.tl))]),
+            panel([OutlinedButton(onPressed:_openAll,child:Text('View all comments'.tl))]),
             SizedBox(height: 132 + MediaQuery.paddingOf(context).bottom),
           ]);
           }));
@@ -875,13 +876,13 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
               alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center,
               children: [Text('Chapter Comments'.tl, style: ts.s18),
                 CommentProviderSelector(source: widget.source, comicId: widget.comicId),
-                LiquidTextButton(onPressed: _openAll, child: Text('View all comments'.tl))])),
+                TextButton(onPressed: _openAll, child: Text('View all comments'.tl))])),
             if (widget.chapterTitle.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal:16),
               child: Text(widget.chapterTitle,style: ts.s12)),
             Align(alignment: Alignment.centerLeft,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (sorts.length > 1) sortSelector,
-                LiquidIconButton(
+                IconButton(
                   key: const ValueKey('refresh-chapter-comments'),
                   tooltip: 'Refresh comments'.tl,
                   icon: feed.loading
@@ -896,13 +897,13 @@ class ChapterCommentsPreviewState extends State<ChapterCommentsPreview> {
               child: Center(child: CircularProgressIndicator()))
             else if (feed.error != null) Padding(padding: const EdgeInsets.all(16),
               child: Column(children:[Text(feed.error!),
-                LiquidTextButton(onPressed:feed.refresh,child:Text('Retry'.tl))]))
+                TextButton(onPressed:feed.refresh,child:Text('Retry'.tl))]))
             else for (final comment in feed.comments.take(previewLimit))
               CommentPresentation(key: ValueKey('${feed.sort}:${comment.id}:${comment.content}'),
                 comment:comment,sourceKey:widget.source.key,fontSize:commentsFontSize,
                 selectable:false,
                 onReply:widget.source.canReadReplies(comment,chapter:true,provider:feed.effectiveProvider,comicId:widget.comicId) ? () => _openReply(comment) : null),
-            Padding(padding: const EdgeInsets.fromLTRB(16,0,16,12), child: LiquidOutlinedButton(
+            Padding(padding: const EdgeInsets.fromLTRB(16,0,16,12), child: OutlinedButton(
               onPressed:_openAll,child:Text('View all comments'.tl))),
             SizedBox(height: 132 + MediaQuery.paddingOf(context).bottom),
           ]));

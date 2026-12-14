@@ -105,7 +105,7 @@ class VeneraDesignTokens extends ThemeExtension<VeneraDesignTokens> {
           : const Color(0xFFD70015),
       success: isDark ? const Color(0xFF30D158) : const Color(0xFF248A3D),
       warning: isDark ? const Color(0xFFFFD60A) : const Color(0xFFB25000),
-      controlRadius: SystemGlass.enabled ? 20 : 14,
+      controlRadius: SystemGlass.forContext(context) ? 20 : 14,
       cardRadius: 12,
       sectionRadius: 18,
       pillRadius: 999,
@@ -219,7 +219,7 @@ class VeneraSegmentedControl extends StatelessWidget {
     final tokens = VeneraDesignTokens.of(context);
     final scheme = Theme.of(context).colorScheme;
     final selected = selectedIndex.clamp(0, labels.length - 1);
-    if (SystemGlass.enabled) {
+    if (SystemGlass.forContext(context)) {
       return SystemGlass.strip(labels,selected,onChanged,stretch:true);
     }
     return DecoratedBox(
@@ -302,7 +302,7 @@ class VeneraIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
-    if(SystemGlass.enabled)return LiquidIconButton(icon:icon,onPressed:onPressed,tooltip:tooltip);
+    if(SystemGlass.forContext(context))return LiquidIconButton(icon:icon,onPressed:onPressed,tooltip:tooltip);
     return Tooltip(
       message: tooltip ?? '',
       child: Material(
@@ -512,7 +512,7 @@ class VeneraChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final scheme = Theme.of(context).colorScheme;
-    if (SystemGlass.enabled) return SystemGlass.button(context,label,onTap,
+    if (SystemGlass.forContext(context)) return SystemGlass.button(context,label,onTap,
       active:selected,symbol:SystemGlass.symbol(leading));
     return Semantics(
       button: true,

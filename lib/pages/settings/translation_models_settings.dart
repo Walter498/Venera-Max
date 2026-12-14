@@ -71,7 +71,7 @@ class _TranslationModelsPageState extends State<TranslationModelsPage> {
               'https://hf-mirror.com': "hf-mirror.com",
             },
           ).toSliver(),
-          LiquidListTile(
+          ListTile(
             title: Text("Storage used by models".tl),
             subtitle: Text(
               _formatSize(TranslationModelStore.instance.installedSizeBytes),
@@ -126,7 +126,7 @@ class _TranslationModelsPageState extends State<TranslationModelsPage> {
           ),
           const SizedBox(width: 8),
           Text("${(state.progress * 100).toStringAsFixed(0)}%"),
-          LiquidIconButton(
+          IconButton(
             icon: const Icon(Icons.close),
             onPressed: () => store.cancelDownload(component),
           ),
@@ -137,7 +137,7 @@ class _TranslationModelsPageState extends State<TranslationModelsPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.check_circle, color: context.colorScheme.primary),
-          LiquidIconButton(
+          IconButton(
             icon: const Icon(Icons.delete_outline),
             onPressed: () {
               showConfirmDialog(
@@ -166,7 +166,7 @@ class _TranslationModelsPageState extends State<TranslationModelsPage> {
     if (state.error != null) {
       subtitle += "\n${"Download failed".tl}: ${state.error}";
     }
-    return LiquidListTile(
+    return ListTile(
       title: Text(_componentName(component.id)),
       subtitle: Text(subtitle),
       isThreeLine: state.error != null,

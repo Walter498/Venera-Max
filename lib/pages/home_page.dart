@@ -343,7 +343,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    if(SystemGlass.enabled && !editMode && homeTab==0) {
+    if(SystemGlass.platformViewsEnabled && !editMode && homeTab==0) {
       return Column(children:[_buildHomeTabs(),Expanded(child:_nativeHome())]);
     }
     Widget withTabs(Widget content) => !SystemGlass.enabled ? content : Column(children:[

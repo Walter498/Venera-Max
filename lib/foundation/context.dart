@@ -15,8 +15,9 @@ extension Navigation on BuildContext {
   }
 
   Future<T?> to<T>(Widget Function() builder,) {
+    final plain=PlainUiScope.active(this);
     return Navigator.of(this).push<T>(AppPageRoute(
-        builder: (context) => builder()));
+        builder: (context) => plain?PlainUiScope(child:builder()):builder()));
   }
 
   Future<void> toReplacement<T>(Widget Function() builder) {

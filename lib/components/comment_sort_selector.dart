@@ -17,8 +17,8 @@ class CommentSortSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     if (sorts.length < 2) return const SizedBox.shrink();
     final current = sorts.contains(value) ? value! : sorts.first;
-    if(SystemGlass.enabled) {
-      return LiquidTextButton.icon(icon:const Icon(Icons.sort_rounded,size:18),label:Text(label(current)),
+    if(false) {
+      return TextButton.icon(icon:const Icon(Icons.sort_rounded,size:18),label:Text(label(current)),
         onPressed:()async {
           final available=List<String>.of(sorts);
           final i=await SystemGlass.choose(context,'评论排序',available.map(label).toList(),selected:available.indexOf(current));

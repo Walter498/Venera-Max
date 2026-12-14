@@ -78,7 +78,7 @@ class _AboutSettingsState extends State<AboutSettings> {
           title: 'Version and updates',
           common: true,
           children: [
-            LiquidListTile(
+            ListTile(
               title: Text("Check for updates".tl),
               trailing: Button.filled(
                 isLoading: isCheckingUpdate,
@@ -101,13 +101,13 @@ class _AboutSettingsState extends State<AboutSettings> {
           title: 'Help',
           common: true,
           children: [
-            LiquidListTile(
+            ListTile(
               title: Text("Guide".tl),
               subtitle: Text("How to use the main features".tl),
               trailing: const Icon(Icons.menu_book_outlined),
               onTap: () => GuidePage.open(context),
             ),
-            LiquidListTile(
+            ListTile(
               title: Text("Repository".tl),
               subtitle: const Text("$kUpdateRepoOwner/$kUpdateRepoName"),
               trailing: const Icon(Icons.open_in_new),
@@ -117,7 +117,7 @@ class _AboutSettingsState extends State<AboutSettings> {
                 );
               },
             ),
-            LiquidListTile(
+            ListTile(
               title: Text("User Agreement & Disclaimer".tl),
               trailing: const Icon(Icons.info_outline),
               onTap: () => showDisclaimerDialog(context),

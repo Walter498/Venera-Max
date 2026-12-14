@@ -30,7 +30,7 @@ class CommentsFeed extends StatelessWidget {
       Expanded(child: controller.loading ? const Center(child: CircularProgressIndicator()) :
         controller.error != null ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(controller.error!, textAlign: TextAlign.center),
-          LiquidTextButton(onPressed: controller.refresh, child: Text('Retry'.tl)),
+          TextButton(onPressed: controller.refresh, child: Text('Retry'.tl)),
         ])) : RefreshIndicator(onRefresh: controller.refresh,
           child: NotificationListener<ScrollNotification>(onNotification: (notification) {
             if (notification is ScrollUpdateNotification && notification.metrics.extentAfter < 180 &&
@@ -50,14 +50,14 @@ class CommentsFeed extends StatelessWidget {
               if (controller.pageError != null) {
                 return Padding(padding: const EdgeInsets.all(16),
                   child: Column(children: [Text(controller.pageError!),
-                    LiquidTextButton(onPressed: controller.loadMore, child: Text('Retry next page'.tl))]));
+                    TextButton(onPressed: controller.loadMore, child: Text('Retry next page'.tl))]));
               }
               if (controller.loadingMore) {
                 return const Padding(padding: EdgeInsets.all(16),
                   child: Center(child: CircularProgressIndicator()));
               }
               if (controller.hasMore) {
-                return LiquidTextButton(onPressed: controller.loadMore,
+                return TextButton(onPressed: controller.loadMore,
                   child: Text('Load more comments'.tl));
               }
               if (controller.comments.isEmpty) {

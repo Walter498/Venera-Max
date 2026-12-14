@@ -48,7 +48,7 @@ class _HomeLayoutSettingsState extends State<HomeLayoutSettings> {
         actions: [
           Tooltip(
             message: "Reset to Default".tl,
-            child: LiquidIconButton(
+            child: IconButton(
               icon: const Icon(Icons.restart_alt),
               onPressed: _reset,
             ),
@@ -57,14 +57,14 @@ class _HomeLayoutSettingsState extends State<HomeLayoutSettings> {
       ),
       body: Column(
         children: [
-          LiquidListTile(
+          ListTile(
             key: const ValueKey('home-source-settings'),
             leading: const Icon(Icons.home_outlined),
             title: Text('Home sources'.tl),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.to(() => const SourceDisplaySettings()),
           ),
-          LiquidListTile(
+          ListTile(
             key: const ValueKey('category-source-settings'),
             leading: const Icon(Icons.category_outlined),
             title: Text('Category sources'.tl),
@@ -212,7 +212,7 @@ class _ImageFavoritesTabsSettingsState
         actions: [
           Tooltip(
             message: "Reset to Default".tl,
-            child: LiquidIconButton(
+            child: IconButton(
               icon: const Icon(Icons.restart_alt),
               onPressed: _reset,
             ),

@@ -173,7 +173,7 @@ class _SearchPageState extends State<SearchPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || searchSources.isEmpty) return;
       focusNode.requestFocus();
-      if(!SystemGlass.enabled)SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+      // EditableText owns the sole platform keyboard connection.
     });
   }
 
@@ -213,7 +213,8 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   void manageSearchSources() {
-    showPopUpWidget(App.rootContext, setSearchSourcesWidget());
+    focusNode.unfocus();
+    context.to(()=>setSearchSourcesWidget());
   }
 
   Widget buildEmpty() {

@@ -289,7 +289,7 @@ class _ReaderSettingsState extends State<ReaderSettings> {
           child: Text(error ?? "こんにちは / ありがとう →\n$result", style: ts.s14),
         ),
         actions: [
-          LiquidFilledButton(onPressed: () => context.pop(), child: Text("OK".tl)),
+          FilledButton(onPressed: () => context.pop(), child: Text("OK".tl)),
         ],
       ),
     );
@@ -324,7 +324,7 @@ class _ReaderSettingsState extends State<ReaderSettings> {
         Appbar(
           title: Text('Reading settings'.tl),
           leading: panel != null
-              ? LiquidIconButton(
+              ? IconButton(
                   tooltip: 'Back'.tl,
                   icon: const Icon(Icons.arrow_back),
                   onPressed: panel.close,
@@ -481,7 +481,7 @@ class _ReaderSettingsState extends State<ReaderSettings> {
             ),
             if (isEnabledSpecificSettings ||
                 (comicId == null && useDeviceSpecificSettings))
-              LiquidTextButton.icon(
+              TextButton.icon(
                 icon: const Icon(Icons.restart_alt, size: 16),
                 label: Text(
                   (isEnabledSpecificSettings
@@ -1477,7 +1477,7 @@ class _ReaderSettingsState extends State<ReaderSettings> {
               // switch only appears when a specific comic is in context (opened
               // from the reader / detail page), and toggles that comic alone.
               if (widget.comicId != null && widget.comicSource != null)
-                LiquidListTile(
+                ListTile(
                   title: Text("Translate pages while reading".tl),
                   subtitle: Text(
                     "Applies to this comic only. The original shows until a page finishes translating."
@@ -1501,7 +1501,7 @@ class _ReaderSettingsState extends State<ReaderSettings> {
                   ),
                 )
               else
-                LiquidListTile(
+                ListTile(
                   title: Text("Translate pages while reading".tl),
                   subtitle: Text(
                     "Enable this per comic from its detail page or the in-reader settings."
@@ -1927,7 +1927,7 @@ class __CustomImageProcessingState extends State<_CustomImageProcessing> {
       appBar: Appbar(
         title: Text("Custom Image Processing".tl),
         actions: [
-          LiquidTextButton(
+          TextButton(
             onPressed: () {
               current = defaultCustomImageProcessing;
               appdata.settings['customImageProcessing'] = current;

@@ -30,19 +30,19 @@ class _TypefaceSettingsPageState extends State<TypefaceSettingsPage> {
     appBar:Appbar(title:const Text('字体与字号')),
     body:ListenableBuilder(listenable:AppTypeface.changes,builder:(context,_)=>ListView(
       padding:const EdgeInsets.all(16),children:[
-        VeneraGlass(borderRadius:BorderRadius.circular(16),child:Padding(padding:const EdgeInsets.all(16),
+        Card(child:Padding(padding:const EdgeInsets.all(16),
           child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('清风徐来，水波不兴',style:Theme.of(context).textTheme.titleLarge),
             const SizedBox(height:10),const Text('漫画 · 阅读 · 评论 · 收藏'),
             const SizedBox(height:6),const Text('Venera 0123456789 — Aa Bb Cc'),
           ]))),
         const SizedBox(height:12),
-        LiquidListTile(title:const Text('导入字体'),subtitle:const Text('TTF、OTF、TTC · 最大64 MB'),
+        ListTile(title:const Text('导入字体'),subtitle:const Text('TTF、OTF、TTC · 最大64 MB'),
           trailing:_busy?const CircularProgressIndicator():const Icon(Icons.file_open_outlined),
           onTap:_busy?null:()=>_run(_import)),
-        LiquidListTile(title:const Text('系统字体'),trailing:Icon(AppTypeface.selected.isEmpty?Icons.check:Icons.chevron_right),
+        ListTile(title:const Text('系统字体'),trailing:Icon(AppTypeface.selected.isEmpty?Icons.check:Icons.chevron_right),
           onTap:_busy?null:()=>_run(()=>AppTypeface.select(''))),
-        for(final font in AppTypeface.inventory)LiquidListTile(
+        for(final font in AppTypeface.inventory)ListTile(
           title:Text(font['name']!),subtitle:Text(AppTypeface.selected==font['id']?'正在使用':'已导入此设备'),
           trailing:Icon(AppTypeface.selected==font['id']?Icons.check:Icons.chevron_right),
           onTap:_busy?null:()=>_run(()=>AppTypeface.select(font['id']!))),

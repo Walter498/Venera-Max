@@ -46,7 +46,8 @@ class _SettingsPageView extends StatelessWidget {
   final bool showHeader;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context)=>PlainUiScope(child:Builder(builder:_buildPlain));
+  Widget _buildPlain(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) =>
         _buildView(context, constraints.maxWidth),
   );
@@ -206,11 +207,11 @@ class _SettingsGroup extends StatelessWidget {
               ),
             ),
           Material(
-            color: SystemGlass.enabled?Colors.transparent:colors.surface,
+            color: colors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
               side: BorderSide(
-                color: SystemGlass.enabled?Colors.transparent:colors.outlineVariant.withValues(alpha:0.65),
+                color: colors.outlineVariant.withValues(alpha:.65),
                 width: 0.7,
               ),
             ),
@@ -256,7 +257,7 @@ class _SettingsLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if(SystemGlass.enabled)return LiquidListTile(title:Text(title.tl),
+    if(false)return ListTile(title:Text(title.tl),
       subtitle:subtitle==null?null:Text(subtitle!.tl),onTap:onTap,
       trailing:const Icon(Icons.chevron_right));
     return InkWell(

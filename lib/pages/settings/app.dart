@@ -80,7 +80,7 @@ class _AppSettingsState extends State<AppSettings> {
                 Expanded(
                   child: Semantics(
                     selected: appdata.settings['theme_mode'] == mode.key,
-                    child: LiquidOutlinedButton(
+                    child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.all(10),
                         foregroundColor: colors.onSurface,
@@ -162,7 +162,7 @@ class _AppSettingsState extends State<AppSettings> {
                 common: true,
                 icon: Icons.color_lens,
                 children: [
-                  LiquidListTile(title:const Text('字体与字号'),subtitle:Text(AppTypeface.displayName),
+                  ListTile(title:const Text('字体与字号'),subtitle:Text(AppTypeface.displayName),
                     trailing:const Icon(Icons.text_fields),onTap:()async{
                       await context.to(()=>const TypefaceSettingsPage());if(mounted)setState((){});
                     }),
@@ -225,7 +225,7 @@ class _AppSettingsState extends State<AppSettings> {
                         App.forceRebuild();
                       },
                     ),
-                  LiquidListTile(
+                  ListTile(
                     title: Text("Home Page Layout".tl),
                     subtitle: Text("Reorder or hide home sections".tl),
                     leading: const Icon(Icons.dashboard_customize_outlined),
@@ -234,7 +234,7 @@ class _AppSettingsState extends State<AppSettings> {
                       context.to(() => const HomeLayoutSettings());
                     },
                   ),
-                  LiquidListTile(
+                  ListTile(
                     title: Text("Image Favorites Tabs".tl),
                     subtitle: Text(
                       "Reorder or hide the Tags / Authors / Comics tabs".tl,
@@ -246,7 +246,7 @@ class _AppSettingsState extends State<AppSettings> {
                     },
                   ),
                   if (LauncherIconService.isSupported)
-                    LiquidListTile(
+                    ListTile(
                       title: Text("App Icon".tl),
                       subtitle: Text(
                         LauncherIconService.isWindowIconOnly
@@ -323,7 +323,7 @@ class _AppSettingsState extends State<AppSettings> {
                 },
               ),
             if (App.isDesktop)
-              LiquidListTile(
+              ListTile(
                 title: Text("Keyboard shortcuts".tl),
                 subtitle: Text(
                   "Fullscreen, page turning and showing the window".tl,
@@ -392,7 +392,7 @@ class _BatteryOptimizationSettingState
               ? "Battery optimization disabled".tl
               : "Battery optimization enabled, background tasks may be frozen"
                     .tl);
-    return LiquidListTile(
+    return ListTile(
       title: Text("Ignore Battery Optimization".tl),
       subtitle: Text(subtitle),
       isThreeLine: ignoring == false,
@@ -973,7 +973,7 @@ class _WebdavSyncOptionsState extends State<_WebdavSyncOptions> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.showCommon)
-          LiquidListTile(
+          ListTile(
             title: Text("Sync Mode".tl),
             subtitle: Text(
               _syncModeDescription(syncMode),
@@ -987,7 +987,7 @@ class _WebdavSyncOptionsState extends State<_WebdavSyncOptions> {
             ),
           ),
         if (widget.showCommon)
-          LiquidListTile(
+          ListTile(
             title: Text("Backups to keep per platform".tl),
             subtitle: Text(
               "Older backups on the server are removed after each upload".tl,
@@ -1014,7 +1014,7 @@ class _WebdavSyncOptionsState extends State<_WebdavSyncOptions> {
             ),
           ),
         if (widget.showAdvanced)
-          LiquidListTile(
+          ListTile(
             title: Text("Sync Local Comics".tl),
             subtitle: Text(
               "Include this device's local comic library in sync. Turn off to read or download comics online instead of receiving the whole library from other devices."
@@ -1027,7 +1027,7 @@ class _WebdavSyncOptionsState extends State<_WebdavSyncOptions> {
             ),
           ),
         if (widget.showAdvanced)
-          LiquidListTile(
+          ListTile(
             title: Text("Skip Sync Items".tl),
             subtitle: Text(
               _skipSyncSummary(),
@@ -1040,7 +1040,7 @@ class _WebdavSyncOptionsState extends State<_WebdavSyncOptions> {
                 showPopUpWidget(App.rootContext, const _SkipSyncPage()),
           ),
         if (widget.showAdvanced)
-          LiquidListTile(
+          ListTile(
             title: Text("Use Proxy for Sync".tl),
             subtitle: Text(
               "Route WebDAV sync through the app proxy. Turn off if an unstable proxy makes sync fail."
@@ -1081,7 +1081,7 @@ class _SkipSyncPageState extends State<_SkipSyncPage> {
     return PopUpWidgetScaffold(
       title: "Skip Sync Items".tl,
       tailing: [
-        LiquidTextButton(
+        TextButton(
           onPressed: () => _update(selection.withAll(!allSelected)),
           child: Text(allSelected ? "Deselect All".tl : "Select All".tl),
         ),
@@ -1116,13 +1116,13 @@ class _SkipSyncPageState extends State<_SkipSyncPage> {
               ),
             ),
           if (otherFields.isNotEmpty)
-            LiquidListTile(
+            ListTile(
               title: Text("Other fields".tl),
               subtitle: Text(
                 otherFields.join(', '),
                 style: const TextStyle(fontSize: 12),
               ),
-              trailing: LiquidTextButton(
+              trailing: TextButton(
                 onPressed: () => _update(selection.withoutOtherFields()),
                 child: Text("Clear".tl),
               ),
@@ -1167,7 +1167,7 @@ class _RemoteBackupListDialog extends StatelessWidget {
             var dateStr =
                 "${d.year}-${two(d.month)}-${two(d.day)}"
                 " ${two(d.hour)}:${two(d.minute)}:${two(d.second)}";
-            return LiquidListTile(
+            return ListTile(
               title: Text("v${b.version}  ${_platformLabel(b.platform)}"),
               subtitle: Text(dateStr),
               trailing: const Icon(Icons.download),

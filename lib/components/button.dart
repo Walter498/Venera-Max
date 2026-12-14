@@ -169,7 +169,7 @@ class _ButtonState extends State<Button> {
 
   @override
   Widget build(BuildContext context) {
-    if(SystemGlass.enabled && widget.child is Text && (widget.child as Text).data!=null) {
+    if(SystemGlass.forContext(context) && widget.child is Text && (widget.child as Text).data!=null) {
       return SystemGlass.button(context,(widget.child as Text).data!,(){
         if(isLoading)return;
         widget.onPressed();
@@ -357,7 +357,7 @@ class _IconButtonState extends State<_IconButton> {
 
   @override
   Widget build(BuildContext context) {
-    if(SystemGlass.enabled && widget.icon is Icon) {
+    if(SystemGlass.forContext(context) && widget.icon is Icon) {
       return LiquidIconButton(icon:widget.icon,onPressed:widget.isLoading?null:widget.onPressed,
         tooltip:widget.tooltip,color:widget.color);
     }

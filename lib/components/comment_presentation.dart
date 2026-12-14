@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:venera/components/components.dart';
 import 'package:venera/foundation/comic_source/comic_source.dart';
-import 'package:venera/foundation/image_provider/cached_image.dart';
+import 'package:venera/foundation/image_provider/comment_avatar.dart';
 import 'package:venera/components/rich_comment_content.dart';
 import 'package:venera/components/comment_context_stats.dart';
 
@@ -13,8 +13,9 @@ class CommentAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final fallback = ColoredBox(color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: Icon(Icons.person_outline, color: Theme.of(context).colorScheme.onSurfaceVariant));
+    final normalized=normalizeCommentAvatar(url);
     return SizedBox(width: 40, height: 40, child: ClipOval(child:
-      url == null ? fallback : Image(image: CachedImageProvider(url!, sourceKey: sourceKey),
+      normalized == null ? fallback : Image(image: CommentAvatarProvider(normalized),
         fit: BoxFit.cover, errorBuilder: (_, __, ___) => fallback)));
   }
 }
@@ -34,18 +35,18 @@ class CommentPresentation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    Widget preview(Comment reply) => Padding(padding:const EdgeInsets.only(top:8),
-      child:VeneraGlass(borderRadius:BorderRadius.circular(12),child:Padding(padding:const EdgeInsets.all(12),
-        child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(reply.userName,style:TextStyle(fontSize:fontSize-1,fontWeight:FontWeight.w600)),
-          CommentMetadata(comment:reply,fontSize:fontSize-2),
-          if(reply.time!=null)Text(reply.time!,style:TextStyle(fontSize:12,color:colors.onSurfaceVariant)),
-          const SizedBox(height:4),CommentContent(text:reply.content,fontSize:fontSize,selectable:selectable),
-          if(onReply!=null)Align(alignment:Alignment.centerRight,
-            child:LiquidTextButton(onPressed:onReply,child:const Text('查看回复详情'))),
-        ]))));
+    Widget preview(Comment reply)=>Container(width:double.infinity,
+      margin:const EdgeInsets.only(top:8),padding:const EdgeInsets.all(12),
+      decoration:BoxDecoration(color:colors.surfaceContainerHighest,borderRadius:BorderRadius.circular(8)),
+      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(reply.userName,style:TextStyle(fontSize:fontSize-1,fontWeight:FontWeight.w600)),
+        CommentMetadata(comment:reply,fontSize:fontSize-2),
+        if(reply.time!=null)Text(reply.time!,style:TextStyle(fontSize:12,color:colors.onSurfaceVariant)),
+        const SizedBox(height:4),CommentContent(text:reply.content,fontSize:fontSize,selectable:selectable),
+        if(onReply!=null)Align(alignment:Alignment.centerRight,child:TextButton(onPressed:onReply,child:const Text('查看回复详情'))),
+      ]));
     return Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child:VeneraGlass(borderRadius:BorderRadius.circular(16),child:Padding(padding:const EdgeInsets.all(12),child:Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child:Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         CommentAvatar(url: comment.avatar, sourceKey: sourceKey),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -59,7 +60,7 @@ class CommentPresentation extends StatelessWidget {
           for (final reply in comment.effectiveReplyPreviews) preview(reply),
           if (actions != null) actions! else CommentReadOnlyStats(comment: comment, onReply: onReply),
         ])),
-      ]))));
+      ]));
   }
 }
 
@@ -111,7 +112,7 @@ class CommentReadOnlyStats extends StatelessWidget {
       spacing: 16, crossAxisAlignment: WrapCrossAlignment.center, children: [
         if (comment.score != null) stat(Icons.favorite_border, '${comment.score}'),
         if (comment.replyCount != null)
-          if (onReply != null) LiquidTextButton.icon(onPressed:onReply,icon:const Icon(Icons.chat_bubble_outline),label:Text('${comment.replyCount}'))
+          if (onReply != null) TextButton.icon(onPressed:onReply,icon:const Icon(Icons.chat_bubble_outline),label:Text('${comment.replyCount}'))
           else stat(Icons.chat_bubble_outline, '${comment.replyCount}'),
       ]));
   }

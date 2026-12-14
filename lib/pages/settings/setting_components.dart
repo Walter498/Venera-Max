@@ -57,7 +57,7 @@ class _SwitchSettingState extends State<_SwitchSetting> {
       value = false;
     }
 
-    return LiquidListTile(
+    return ListTile(
       title: _SettingLabel(
         title: widget.title,
         keys: [widget.settingKey],
@@ -181,7 +181,7 @@ class _PageTurnModeSettingState extends State<_PageTurnModeSetting> {
       });
     }
 
-    return LiquidListTile(
+    return ListTile(
       title: _SettingLabel(
         title: "Page turn mode".tl,
         keys: const ['enableTapToTurnPages', 'reverseTapToTurnPages'],
@@ -314,7 +314,7 @@ class _DoubleLineSelectSettingsState extends State<_DoubleLineSelectSettings> {
         ? appdata.settings.getDeviceReaderSetting(widget.settingKey)
         : appdata.settings[widget.settingKey];
 
-    return LiquidListTile(
+    return ListTile(
       title: Row(
         children: [
           Expanded(
@@ -364,7 +364,7 @@ class _DoubleLineSelectSettingsState extends State<_DoubleLineSelectSettings> {
         var offset = renderBox.localToGlobal(Offset.zero);
         var size = renderBox.size;
         var rect = offset & size;
-        final selection = SystemGlass.enabled
+        final selection = false
             ? SystemGlass.choose(context, widget.title, widget.optionTranslation.values.toList(),
                 selected: widget.optionTranslation.keys.toList().indexOf(value))
                 .then((i) => i == null ? null : widget.optionTranslation.keys.elementAt(i))
@@ -395,7 +395,7 @@ class _DoubleLineSelectSettingsState extends State<_DoubleLineSelectSettings> {
                             ),
                           ),
                           for (final entry in widget.optionTranslation.entries)
-                            LiquidListTile(
+                            ListTile(
                               title: Text(entry.value),
                               selected: entry.key == value,
                               trailing: entry.key == value
@@ -504,7 +504,7 @@ class _EndSelectorSelectSettingState extends State<_EndSelectorSelectSetting> {
         : widget.useDeviceSettings
         ? appdata.settings.getDeviceReaderSetting(widget.settingKey)
         : appdata.settings[widget.settingKey];
-    return LiquidListTile(
+    return ListTile(
       title: Row(
         children: [
           Expanded(
@@ -656,7 +656,7 @@ class _SliderSettingState extends State<_SliderSetting> {
     final fractionDigits = widget.interval >= 1
         ? 0
         : widget.interval.toString().split('.').last.length;
-    return LiquidListTile(
+    return ListTile(
       title: _SettingLabel(
         title: widget.title,
         keys: [widget.settingsIndex],
@@ -682,7 +682,7 @@ class _SliderSettingState extends State<_SliderSetting> {
               widget.description!,
               style: Theme.of(context).textTheme.bodySmall,
             ),
-          SystemGlass.slider(
+          Slider(
             value: value,
             onChanged: (value) {
               final steps = ((value - widget.min) / widget.interval).round();
@@ -740,7 +740,7 @@ class _PopupWindowSetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LiquidListTile(
+    return ListTile(
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: const Icon(Icons.arrow_right),
@@ -787,18 +787,17 @@ class SourceOrderSettingsState extends State<SourceOrderSettings> {
     });
   }
 
-  var reorderWidgetKey = UniqueKey();
-  var scrollController = ScrollController();
-  final _key = GlobalKey();
+  final scrollController = ScrollController();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context)=>PlainUiScope(child:Builder(builder:_buildPlain));
+  Widget _buildPlain(BuildContext context) {
     final view=ReorderableListView.builder(
       scrollController:scrollController,
       buildDefaultDragHandles:false,
       itemCount:keys.length,
       onReorder:(from,to){setState((){if(to>from)to--;final key=keys.removeAt(from);keys.insert(to,key);});updateSetting();},
-      itemBuilder:(context,index)=>SizedBox(key:ValueKey(keys[index]),height:64,
+      itemBuilder:(context,index)=>SizedBox(key:ValueKey('source-row:${keys[index]}'),height:64,
         child:Row(children:[Expanded(child:buildItem(keys[index])),
           ReorderableDragStartListener(index:index,child:const SizedBox(width:48,height:48,child:Icon(Icons.drag_handle)))])),
     );
@@ -807,7 +806,7 @@ class SourceOrderSettingsState extends State<SourceOrderSettings> {
       title: widget.title,
       tailing: [
         if (canAddMore)
-          LiquidTextButton.icon(
+          TextButton.icon(
             label: Text("Add".tl),
             icon: const Icon(Icons.add),
             onPressed: showAddDialog,
@@ -834,7 +833,7 @@ class SourceOrderSettingsState extends State<SourceOrderSettings> {
           Text("No items".tl, style: ts.s16),
           if (canAddMore) ...[
             const SizedBox(height: 24),
-            LiquidFilledButton.icon(
+            FilledButton.icon(
               icon: const Icon(Icons.add),
               label: Text("Add".tl),
               onPressed: showAddDialog,
@@ -848,7 +847,8 @@ class SourceOrderSettingsState extends State<SourceOrderSettings> {
   Widget buildItem(String key) {
     Widget removeButton = Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: LiquidIconButton(
+      child: IconButton(
+        tooltip:'删除 ${widget.pages[key]??key}',
         onPressed: () {
           setState(() {
             keys.remove(key);
@@ -910,7 +910,7 @@ class SourceOrderSettingsState extends State<SourceOrderSettings> {
               ),
               actions: [
                 if (selected.length < canAdd.length)
-                  LiquidTextButton(
+                  TextButton(
                     child: Text("Select All".tl),
                     onPressed: () {
                       setState(() {
@@ -919,7 +919,7 @@ class SourceOrderSettingsState extends State<SourceOrderSettings> {
                     },
                   )
                 else
-                  LiquidTextButton(
+                  TextButton(
                     child: Text("Deselect All".tl),
                     onPressed: () {
                       setState(() {
@@ -928,7 +928,7 @@ class SourceOrderSettingsState extends State<SourceOrderSettings> {
                     },
                   ),
                 const SizedBox(width: 8),
-                LiquidFilledButton(
+                FilledButton(
                   onPressed: selected.isNotEmpty
                       ? () {
                           this.setState(() {
@@ -972,10 +972,10 @@ class _CallbackSetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LiquidListTile(
+    return ListTile(
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle!),
-      trailing: LiquidTextButton(onPressed: callback, child: Text(actionTitle)),
+      trailing: TextButton(onPressed: callback, child: Text(actionTitle)),
       onTap: callback,
     );
   }

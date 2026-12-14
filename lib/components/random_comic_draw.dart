@@ -43,6 +43,7 @@ class RandomComicDrawStage extends StatelessWidget {
           child: ColoredBox(
             color: dark ? const Color(0xFF111D31) : const Color(0xFFF0F4FA),
             child: SizedBox(
+              width:constraints.maxWidth,
               height: height,
               child: Stack(
                 alignment: Alignment.center,

@@ -18,22 +18,14 @@ class NativeGlassActions extends StatelessWidget {
   final String identity;
   @override
   Widget build(BuildContext context) {
-    final snapshot=List<NativeGlassAction>.unmodifiable(actions);
-    return NativeCatalog(key:ValueKey(identity),books:const [],fitContent:true,inset:0,
-      data:{'screen':'detailControls','epoch':identity.hashCode,
-        'tools':[for(final action in snapshot)action.toNative()]},
-      command:(op,row,index,key){
-        if(index<0||index>=snapshot.length||snapshot[index].id!=key)return;
-        final item=snapshot[index];
-        if(!item.enabled||item.loading)return;
-        if(op=='tool')item.onTap();
-        if(op=='toolHold')item.onHold?.call();
-      });
+    return Wrap(spacing:6,runSpacing:6,children:[for(final action in actions)
+      SystemGlass.button(context,action.title,action.enabled?action.onTap:null,symbol:action.symbol,
+        hold:action.onHold,primary:action.primary,active:action.selected,loading:action.loading)]);
   }
 }
 
-/// Complete UIKit controls, not decorative platform views behind Flutter buttons.
-/// Keep the caller's position, callbacks and sizing on every existing page.
+/// Keep glass-looking controls in Flutter's render tree. No platform overlay
+/// may cover a scrolling or transformed Flutter surface.
 class LiquidIconButton extends IconButton {
   const LiquidIconButton({super.key, required super.icon, required super.onPressed,
     super.tooltip, super.color, super.iconSize, super.padding, super.constraints,
@@ -44,53 +36,12 @@ class LiquidIconButton extends IconButton {
   @override
   Widget build(BuildContext context) {
     final glyph = isSelected == true ? selectedIcon ?? icon : icon;
-    if (!SystemGlass.enabled || GlassControlScope.isolated(context) || glyph is! Icon) return super.build(context);
-    return _LiquidGlyphButton(icon:glyph, onTap:onPressed, hint:tooltip,
-      selected:isSelected == true, tint:color);
+    if (!SystemGlass.forContext(context) || GlassControlScope.isolated(context) || glyph is! Icon) return super.build(context);
+    return SizedBox(width:44,height:44,child:CompositedGlassButton(
+      onTap:onPressed,hint:tooltip,active:isSelected==true,child:Icon(glyph.icon,size:iconSize??22,color:color)));
   }
 }
 
-class _LiquidGlyphButton extends StatefulWidget {
-  const _LiquidGlyphButton({required this.icon, this.onTap, this.hint,
-    this.selected=false, this.tint});
-  final Icon icon;
-  final VoidCallback? onTap;
-  final String? hint;
-  final bool selected;
-  final Color? tint;
-  @override
-  State<_LiquidGlyphButton> createState()=>_LiquidGlyphButtonState();
-}
-class _LiquidGlyphButtonState extends State<_LiquidGlyphButton> {
-  static final _cache=<IconData,Future<Uint8List?>>{};
-  Future<Uint8List?> _render(IconData icon) => _cache.putIfAbsent(icon,()async{
-    final recorder=ui.PictureRecorder();
-    final canvas=Canvas(recorder)..scale(3);
-    final painter=TextPainter(text:TextSpan(text:String.fromCharCode(icon.codePoint),
-      style:TextStyle(fontSize:22,color:Colors.white,fontFamily:icon.fontFamily,
-        package:icon.fontPackage)),textDirection:TextDirection.ltr)..layout();
-    painter.paint(canvas,Offset((24-painter.width)/2,(24-painter.height)/2));
-    painter.dispose();
-    final picture=recorder.endRecording();
-    try {
-      final image=await picture.toImage(72,72);
-      try {return (await image.toByteData(format:ui.ImageByteFormat.png))?.buffer.asUint8List();}
-      finally {image.dispose();}
-    } finally {picture.dispose();}
-  });
-  @override
-  Widget build(BuildContext context) {
-    final symbol=SystemGlass.symbol(widget.icon);
-    Widget buildButton(Uint8List? image)=>SizedBox(width:44,height:44,child:GlassNode({
-      'kind':'button','title':'','symbol':symbol,'iconPng':image,'hint':widget.hint??'',
-      'enabled':widget.onTap!=null,'primary':widget.selected,'active':widget.selected,
-      'tint':widget.selected?0xFF0066CC:widget.tint?.toARGB32(),
-    },tap:widget.onTap));
-    if(symbol!=null||widget.icon.icon==null)return buildButton(null);
-    return FutureBuilder<Uint8List?>(future:_render(widget.icon.icon!),
-      builder:(context,snapshot)=>buildButton(snapshot.data));
-  }
-}
 
 enum _LiquidButtonKind { text,filled,tonal,outlined }
 class _LiquidStyledButton extends StatelessWidget {
@@ -109,7 +60,7 @@ class _LiquidStyledButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label=child;
-    if(SystemGlass.enabled&&!GlassControlScope.isolated(context)&&label is Text&&label.data!=null) {
+    if(SystemGlass.forContext(context)&&!GlassControlScope.isolated(context)&&label is Text&&label.data!=null) {
       return SystemGlass.button(context,label.data!,onPressed,hold:onLongPress,
         symbol:SystemGlass.symbol(leading),
         height:style?.minimumSize?.resolve(const <WidgetState>{})?.height??44,
@@ -251,43 +202,16 @@ class LiquidTextField extends StatefulWidget {
   State<LiquidTextField> createState()=>_LiquidTextFieldState();
 }
 class _LiquidTextFieldState extends State<LiquidTextField> {
-  TextEditingController? _owned;
-  TextEditingController get _controller=>widget.controller??(_owned??=TextEditingController());
-  bool _nativeFocus=false;
-  @override
-  void initState(){super.initState();_controller.addListener(_changed);widget.focusNode?.addListener(_changed);}
-  @override
-  void didUpdateWidget(LiquidTextField old){
-    super.didUpdateWidget(old);
-    if(old.controller!=widget.controller){(old.controller??_owned)?.removeListener(_changed);_controller.addListener(_changed);}
-    if(old.focusNode!=widget.focusNode){old.focusNode?.removeListener(_changed);widget.focusNode?.addListener(_changed);}
-  }
-  void _changed(){if(mounted)setState((){});}
-  void _text(String text){
-    if(_controller.text!=text)_controller.value=TextEditingValue(text:text,selection:TextSelection.collapsed(offset:text.length));
-    widget.onChanged?.call(text);
-  }
-  @override
-  void dispose(){_controller.removeListener(_changed);widget.focusNode?.removeListener(_changed);_owned?.dispose();super.dispose();}
   @override
   Widget build(BuildContext context){
-    if(!SystemGlass.enabled)return TextField(controller:_controller,focusNode:widget.focusNode,
+    final field=TextField(controller:widget.controller,focusNode:widget.focusNode,
       autofocus:widget.autofocus,decoration:widget.decoration,onChanged:widget.onChanged,
       onSubmitted:widget.onSubmitted,minLines:widget.minLines,maxLines:widget.maxLines,
       obscureText:widget.obscureText,enabled:widget.enabled,keyboardType:widget.keyboardType,
       textInputAction:widget.textInputAction,contextMenuBuilder:widget.contextMenuBuilder);
-    final multiline=(widget.maxLines??2)>1;
-    return SizedBox(height:multiline?76:44,child:GlassNode({
-      'kind':'input','text':_controller.text,'hint':widget.decoration.hintText??widget.decoration.labelText??'',
-      'autofocus':widget.autofocus,'enabled':widget.enabled??true,'obscure':widget.obscureText,
-      'search':widget.textInputAction==TextInputAction.search,'multiline':multiline,
-      'requestFocus':widget.focusNode?.hasFocus==true,
-      'dismissFocus':widget.focusNode!=null&&!widget.focusNode!.hasFocus&&_nativeFocus,
-    },text:_text,submit:widget.onSubmitted,focus:(value){
-      _nativeFocus=value;
-      if(value&&widget.focusNode?.hasFocus==false){widget.focusNode?.requestFocus();}
-      if(!value){widget.focusNode?.unfocus();}
-    }));
+    if(!SystemGlass.forContext(context))return field;
+    return VeneraGlass(borderRadius:BorderRadius.circular(22),child:Padding(
+      padding:const EdgeInsets.symmetric(horizontal:14),child:field));
   }
 }
 
@@ -350,47 +274,8 @@ class LiquidListTile extends ListTile {
     _=>null,
   };
   @override
-  Widget build(BuildContext context){
-    final name=_text(title);
-    final control=trailing;
-    final selector=control is Select?control:null;
-    final switchControl=control is Switch?control:null;
-    final descriptor=_descriptor(title);
-    final extra=_text(subtitle);
-    final detail=[if(extra!=null)extra,if(descriptor?.liquidSubtitle(context) case final String value)value].join('\n');
-    VoidCallback? action=onTap;
-    if(action==null&&switchControl!=null&&switchControl.onChanged!=null){
-      action=()=>switchControl.onChanged!(!switchControl.value);
-    }
-    if(action==null&&selector!=null&&selector.onTap!=null){
-      action=()async{
-        final i=await SystemGlass.choose(context,name??'',selector.values,selected:selector.values.indexOf(selector.current??''));
-        if(i!=null&&context.mounted)selector.onTap?.call(i);
-      };
-    }
-    final help=_help(title);
-    final simpleLabel=title is Text||title is LiquidSettingDescriptor||descriptor!=null;
-    final supported=simpleLabel&&(subtitle==null||subtitle is Text)&&(control==null||control is Icon||control is Text||selector!=null||switchControl!=null);
-    if(!SystemGlass.enabled)return super.build(context);
-    if(name==null||!supported)return Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:3),
-      child:VeneraGlass(borderRadius:BorderRadius.circular(14),child:super.build(context)));
+  Widget build(BuildContext context)=>super.build(context);
 
-    return LayoutBuilder(builder:(context,constraints){
-      final width=constraints.hasBoundedWidth?constraints.maxWidth:MediaQuery.sizeOf(context).width;
-      final textWidth=math.max(80.0,width-140);
-      double measure(String value,double size){final p=TextPainter(text:TextSpan(text:value,style:TextStyle(fontSize:size)),
-        textDirection:Directionality.of(context),textScaler:MediaQuery.textScalerOf(context))..layout(maxWidth:textWidth);
-        final h=p.height;p.dispose();return h;}
-      final height=math.max(minTileHeight??52,measure(name,16)+(detail.isEmpty?0:measure(detail,12)+3)+22);
-      final reset=descriptor?.liquidReset(context);
-      return Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:3),child:SizedBox(height:height,
-        child:GlassNode({'kind':'setting','title':name,'subtitle':detail.isEmpty?null:detail,
-          'value':selector?.current??(control is Text?control.data:null),
-          if(switchControl!=null)'toggle':switchControl.value,
-          'enabled':enabled&&(switchControl==null||switchControl.onChanged!=null),'chevron':action!=null&&switchControl==null,
-          'long':onLongPress!=null,'reset':reset!=null,'help':help!=null},tap:action,hold:onLongPress,reset:reset,help:help)));
-    });
-  }
 }
 
 abstract final class SystemGlass {
@@ -398,6 +283,10 @@ abstract final class SystemGlass {
   static const bridge = MethodChannel('venera/method_channel');
   static bool _available = false;
   static bool get enabled => _available && App.isIOS;
+  // Inline UIKit views create independent compositor overlays. Interactive
+  // Flutter transforms/backdrops must stay in one render tree.
+  static bool get platformViewsEnabled=>false;
+  static bool forContext(BuildContext context)=>enabled&&!PlainUiScope.active(context);
   static Future<void> initialize() async {
     if (!App.isIOS) return;
     try {
@@ -429,6 +318,20 @@ abstract final class SystemGlass {
   static Future<int?> choose(BuildContext context, String title, List<String> labels,
       {int? selected, String? confirm, String? secondary, bool immediate = true}) async {
     if (labels.isEmpty || !context.mounted) return null;
+    if(PlainUiScope.active(context)){
+      var current=selected??-1;
+      return showDialog<int>(context:context,builder:(dialog)=>PlainUiScope(child:StatefulBuilder(
+        builder:(context,setDialog)=>AlertDialog(title:Text(title),content:ConstrainedBox(
+          constraints:BoxConstraints(maxHeight:MediaQuery.sizeOf(context).height*.55),
+          child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+            for(var i=0;i<labels.length;i++)ListTile(title:Text(labels[i]),
+              leading:Icon(current==i?Icons.radio_button_checked:Icons.radio_button_off),
+              onTap:(){if(immediate){Navigator.pop(context,i);}else{setDialog(()=>current=i);}}),
+          ]))),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:Text('Cancel'.tl)),
+          if(!immediate)TextButton(onPressed:current<0?null:()=>Navigator.pop(context,current),child:Text(confirm??'Confirm'.tl)),
+          if(secondary!=null)TextButton(onPressed:current<0?null:()=>Navigator.pop(context,current+labels.length),child:Text(secondary)),
+        ])))));
+    }
     final route = ModalRoute.of(context);
     int? value;
     try { value = await bridge.invokeMethod<int>('glassChoice', {
@@ -455,7 +358,7 @@ abstract final class SystemGlass {
     List<String>? labels, int index = -1, ValueChanged<int>? pick, Color? tint,
   }) {
     final theme = Theme.of(context);
-    if(GlassControlScope.isolated(context)){
+    if(GlassControlScope.isolated(context)||PlainUiScope.active(context)){
       final action=tap??(pick==null?null:()async{
         final selected=await choose(context,hint??title,labels??const [],selected:index);
         if(selected!=null&&context.mounted)pick(selected);
@@ -495,14 +398,8 @@ abstract final class SystemGlass {
       return Slider(value:value,min:min,max:max,divisions:divisions > 0 ? divisions : null,
         onChanged:onChanged,onChangeEnd:onChangeEnd);
     }
-    final index = ((value-min)/(max-min)*divisions).round().clamp(0,divisions);
-    var current = value;
-    return SizedBox(height:44,child:GlassNode({'kind':'slider','index':index,
-      'steps':divisions,'reversed':reversed,'title':label},pick:(i){
-        final next = min + i * (max - min) / divisions;
-        if (current != next) { current = next; onChanged(next); }
-      },text:(raw){final i=int.tryParse(raw);if(i!=null){current=min+i*(max-min)/divisions;}},
-        hold:()=>onChangeEnd?.call(current)));
+    return Slider(value:value,min:min,max:max,divisions:divisions,
+      onChanged:onChanged,onChangeEnd:onChangeEnd,label:label.isEmpty?null:label);
   }
 
   static Widget settingSwitch(bool value,ValueChanged<bool>? changed) => enabled
@@ -516,8 +413,7 @@ abstract final class SystemGlass {
 
 }
 
-/// Single owner for a platform view's event channel. State updates do not recreate
-/// a pressed button or change the mapping of an open menu to its actions.
+/// Shared control payload rendered without platform views or method-channel focus.
 class GlassNode extends StatefulWidget {
   const GlassNode(this.params,{this.tap,this.hold,this.pick,this.text,this.submit,this.focus,this.reset,this.help,super.key});
   final Map<String,Object?> params;
@@ -531,64 +427,86 @@ class GlassNode extends StatefulWidget {
 }
 
 class _GlassNodeState extends State<GlassNode> {
-  MethodChannel? _channel;
-  Map<String,Object?> _current = const {};
-  String? _sent;
-  void _sync() {
-    final channel = _channel;
-    if (channel == null) return;
-    final next = jsonEncode(_current);
-    if (_sent == next) return;
-    _sent = next;
-    channel.invokeMethod<void>('update',_current).catchError((Object e) {
-      if(mounted&&_channel==channel)debugPrint('Glass update: $e');
-    });
-  }
-  void _created(int id) {
-    if (!mounted) return;
-    _channel?.setMethodCallHandler(null);
-    final channel = MethodChannel('venera/glass/$id');
-    _channel = channel;
-    channel.setMethodCallHandler((call) async {
-      if (!mounted || _channel != channel || _current['enabled'] == false) return;
-      if (call.method == 'text' && call.arguments is String)widget.text?.call(call.arguments as String);
-      if (call.method == 'submit' && call.arguments is String)widget.submit?.call(call.arguments as String);
-      if (call.method == 'focus')widget.focus?.call(call.arguments=='true');
-      if (call.method == 'reset')widget.reset?.call();
-      if (call.method == 'help')widget.help?.call();
-      if (call.method == 'toggle')widget.tap?.call();
-      if (call.method == 'tap') widget.tap?.call();
-      if (call.method == 'hold' || call.method == 'end') widget.hold?.call();
-      if (call.method == 'pick' && call.arguments is int) {
-        final i = call.arguments as int;
-        final count = (_current['labels'] as List?)?.length ?? ((_current['steps'] as int? ?? 1) + 1);
-        if (i >= 0 && i < count) widget.pick?.call(i);
-      }
-    });
-    _sent = null;
-    _sync();
-  }
   @override
-  void dispose(){ _channel?.setMethodCallHandler(null); _channel = null; super.dispose(); }
-  @override
-  Widget build(BuildContext context) {
-    final p = widget.params;
-    final kind = p['kind'];
-    _current = {...p,...AppTypeface.native, 'dark':p['dark'] ?? (Theme.of(context).brightness == Brightness.dark)};
-    _sync();
+  Widget build(BuildContext context){
+    final p=widget.params;
+    final kind=p['kind'];
+    final title=p['title'] as String? ?? '';
+    final enabled=p['enabled']!=false;
+    final primary=p['primary']==true;
+    if(kind=='slider'){
+      final steps=(p['steps'] as num? ?? 1).toInt();
+      return Slider(value:(p['index'] as num? ?? 0).toDouble().clamp(0,steps.toDouble()).toDouble(),
+        max:steps.toDouble(),divisions:steps,onChanged:enabled?(v)=>widget.pick?.call(v.round()):null,
+        onChangeEnd:(v){widget.text?.call('${v.round()}');widget.hold?.call();});
+    }
+    if(kind=='tools'||kind=='strip'||kind=='segments'){
+      final labels=List<String>.from(p['labels'] as List? ?? const []);
+      final symbols=List<String>.from(p['symbols'] as List? ?? const []);
+      final selected=p['index'] as int? ?? -1;
+      final disabled=List<int>.from(p['disabledIndices'] as List? ?? const []);
+      final active=List<int>.from(p['activeIndices'] as List? ?? const []);
+      final tools=kind=='tools';
+      Widget item(int i)=>Padding(padding:const EdgeInsets.symmetric(horizontal:2),child:CompositedGlassButton(
+        onTap:!enabled||disabled.contains(i)?null:()=>widget.pick?.call(i),hint:labels[i],active:selected==i||active.contains(i),
+        child:Row(mainAxisSize:MainAxisSize.min,mainAxisAlignment:MainAxisAlignment.center,children:[
+          if(i<symbols.length&&_glassIcon(symbols[i])!=null)Icon(_glassIcon(symbols[i]),size:tools?20:18),
+          if(!tools||i>=symbols.length) ...[if(i<symbols.length)const SizedBox(width:6),Text(labels[i],maxLines:1,overflow:TextOverflow.ellipsis)],
+        ])));
+      if(p['stretch']==true)return Row(children:[for(var i=0;i<labels.length;i++)Expanded(child:item(i))]);
+      return SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:[for(var i=0;i<labels.length;i++)SizedBox(width:tools?44:null,child:item(i))]));
+    }
+    final labels=List<String>.from(p['labels'] as List? ?? const []);
+    VoidCallback? action=enabled?widget.tap:null;
+    if(enabled&&labels.isNotEmpty)action=()async{
+      final i=await SystemGlass.choose(context,p['hint'] as String? ?? title,labels,selected:p['index'] as int?);
+      if(i!=null&&mounted)widget.pick?.call(i);
+    };
+    final icon=_glassIcon(p['symbol'] as String?);
+    final subtitle=p['subtitle'] as String?;
+    return CompositedGlassButton(onTap:action,onHold:enabled?widget.hold:null,
+      hint:p['hint'] as String?,active:primary||p['active']==true,chapter:kind=='chapter',
+      child:p['loading']==true?const SizedBox(width:20,height:20,child:CircularProgressIndicator(strokeWidth:2)):
+        Row(mainAxisSize:MainAxisSize.min,mainAxisAlignment:MainAxisAlignment.center,children:[
+          if(icon!=null)Icon(icon,size:21),if(icon!=null&&title.isNotEmpty)const SizedBox(width:6),
+          if(title.isNotEmpty)Flexible(child:Column(mainAxisSize:MainAxisSize.min,children:[
+            Text(title,maxLines:1,overflow:TextOverflow.ellipsis,textAlign:TextAlign.center),
+            if(subtitle!=null&&subtitle.isNotEmpty)Text(subtitle,maxLines:1,overflow:TextOverflow.ellipsis,
+              style:TextStyle(fontSize:11,color:primary?Colors.white70:Theme.of(context).colorScheme.onSurfaceVariant)),
+          ])),
+        ]));
+  }
+}
 
-    return GlassRouteSnapshot(child:UiKitView(key:ValueKey(jsonEncode([kind,p['labels'],p['long']])),
-      viewType:'venera/glass', creationParams:_current,
-      creationParamsCodec: const StandardMessageCodec(), onPlatformViewCreated:_created,
-      hitTestBehavior:PlatformViewHitTestBehavior.opaque,
-      gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
-        if(kind=='input')Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new)
-        else Factory<TapGestureRecognizer>(() => TapGestureRecognizer()..onTap = () {}),
-        if (p['long'] == true) Factory<LongPressGestureRecognizer>(() => LongPressGestureRecognizer()..onLongPress = () {}),
-        if (kind == 'tools' || kind == 'strip' || kind == 'segments' || kind == 'slider')
-          Factory<HorizontalDragGestureRecognizer>(() => HorizontalDragGestureRecognizer()..onUpdate = (_) {}),
-      }));
+/// One Flutter layer owns material, text, hit testing, clipping and animation.
+class CompositedGlassButton extends StatelessWidget {
+  const CompositedGlassButton({super.key,required this.child,this.onTap,this.onHold,this.hint,this.active=false,this.chapter=false});
+  final Widget child;
+  final VoidCallback? onTap,onHold;
+  final String? hint;
+  final bool active,chapter;
+  @override
+  Widget build(BuildContext context){
+    final radius=BorderRadius.circular(chapter?12:24);
+    final colors=Theme.of(context).colorScheme;
+    final foreground=active?Colors.white:colors.onSurface;
+    final content=Material(color:Colors.transparent,child:InkWell(onTap:onTap,onLongPress:onHold,borderRadius:radius,
+      child:ConstrainedBox(constraints:const BoxConstraints(minHeight:44),child:Padding(
+        padding:EdgeInsets.symmetric(horizontal:chapter?8:8,vertical:4),child:Center(widthFactor:1,heightFactor:1,child:IconTheme.merge(
+          data:IconThemeData(color:foreground),child:DefaultTextStyle.merge(style:TextStyle(color:foreground,fontSize:16,fontWeight:FontWeight.w600),child:child)))))));
+    final surface=active?DecoratedBox(decoration:BoxDecoration(borderRadius:radius,
+      gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xff087bdd),Color(0xff0058b6)]),
+      border:Border.all(color:Colors.white24,width:.7)),child:content):VeneraGlass(borderRadius:radius,child:content);
+    return Semantics(button:true,enabled:onTap!=null,selected:active,label:hint,child:Tooltip(message:hint??'',child:surface));
   }
+}
+
+/// Pages explicitly requested to use the original UI, inherited by pushed routes.
+class PlainUiScope extends InheritedWidget {
+  const PlainUiScope({super.key,required super.child});
+  static bool active(BuildContext context)=>context.dependOnInheritedWidgetOfExactType<PlainUiScope>()!=null;
+  @override
+  bool updateShouldNotify(PlainUiScope oldWidget)=>false;
 }
 
 String? _glassSymbol(IconData? glyph) => switch(glyph) {
@@ -637,8 +555,18 @@ Future<Object?> _sheetPreview(BuildContext context, ImageProvider provider, {Dur
 }
 
 IconData? _glassIcon(String? symbol)=>switch(symbol){
-  'arrow.clockwise'=>Icons.refresh,'bubble.left'=>Icons.chat_bubble_outline,
-  'line.3.horizontal.decrease'=>Icons.sort,'magnifyingglass'=>Icons.search,
-  'calendar'=>Icons.calendar_month,'book.fill'=>Icons.menu_book,
-  'chevron.down'=>Icons.expand_more,'ellipsis'=>Icons.more_horiz,_=>null,
+  'arrow.clockwise'=>Icons.refresh,'bubble.left'=>Icons.chat_bubble_outline,'line.3.horizontal.decrease'=>Icons.sort,
+  'magnifyingglass'=>Icons.search,'calendar'=>Icons.calendar_month,'book.fill'||'book'=>Icons.menu_book,
+  'chevron.down'=>Icons.expand_more,'chevron.up'=>Icons.expand_less,'chevron.backward'=>Icons.arrow_back_ios_new,
+  'ellipsis'=>Icons.more_horiz,'bookmark'=>Icons.bookmark_border,'bookmark.fill'=>Icons.bookmark,
+  'clock'||'clock.fill'=>Icons.schedule,'scope'=>Icons.my_location,'translate'=>Icons.translate,
+  'square.and.arrow.up'=>Icons.ios_share,'arrow.counterclockwise'=>Icons.restart_alt,
+  'square.grid.2x2'=>Icons.grid_view,'list.number'=>Icons.format_list_numbered,
+  'arrow.up.arrow.down'=>Icons.swap_vert,'checkmark.circle'=>Icons.check_circle_outline,
+  'arrow.up'=>Icons.arrow_upward,'slider.horizontal.3'=>Icons.tune,'plus'=>Icons.add,
+  'square.and.pencil'||'pencil'=>Icons.edit,'gearshape'=>Icons.settings,'folder'=>Icons.folder_outlined,
+  'rectangle.on.rectangle.angled'=>Icons.style,'rectangle.split.3x1'=>Icons.view_carousel_outlined,
+  'arrow.down.circle'=>Icons.download_outlined,'paperplane'=>Icons.send,'heart'=>Icons.favorite_border,
+  'heart.fill'=>Icons.favorite,'xmark'=>Icons.close,'info.circle'=>Icons.info_outline,
+  _=>symbol==null?null:Icons.circle_outlined,
 };

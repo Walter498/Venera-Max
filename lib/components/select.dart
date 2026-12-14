@@ -20,7 +20,7 @@ class Select extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
-    if(SystemGlass.enabled)return SystemGlass.button(context,current??'',null,
+    if(SystemGlass.forContext(context))return SystemGlass.button(context,current??'',null,
       symbol:'chevron.down',labels:values,index:values.indexOf(current??''),pick:onTap);
     return Container(
       decoration: BoxDecoration(
@@ -34,7 +34,7 @@ class Select extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(tokens.controlRadius),
         onTap: () {
-          if (SystemGlass.enabled) {
+          if (SystemGlass.forContext(context)) {
             SystemGlass.choose(context, current ?? '', values,
               selected: values.indexOf(current ?? '')).then((i) {
                 if (i != null && context.mounted) onTap?.call(i);
@@ -281,7 +281,7 @@ class OptionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final scheme = context.colorScheme;
-    if (SystemGlass.enabled) return SystemGlass.button(context,text,onTap,active:isSelected);
+    if (SystemGlass.forContext(context)) return SystemGlass.button(context,text,onTap,active:isSelected);
     return AnimatedContainer(
       duration: _fastAnimationDuration,
       decoration: BoxDecoration(

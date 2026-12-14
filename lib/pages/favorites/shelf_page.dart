@@ -442,8 +442,7 @@ class _ShelfFavTabState extends State<_ShelfFavTab> {
             children: [
               const SizedBox(width: 16),
               if(SystemGlass.enabled) ...[
-                Flexible(child:SystemGlass.button(context,_folder??'全部漫画',()=>_pickFolder(folders),symbol:'chevron.down')),
-                const Spacer(),
+                Expanded(child:Align(alignment:Alignment.centerLeft,child:SystemGlass.button(context,_folder??'全部漫画',()=>_pickFolder(folders),symbol:'chevron.down'))),
                 LiquidIconButton(icon:const Icon(Icons.sort),tooltip:'排序',onPressed:showSortDialog),
                 const SizedBox(width:4),
                 SystemGlass.button(context,_editMode?'完成':'编辑',()=>setState((){

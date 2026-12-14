@@ -46,9 +46,9 @@ class _CommentProviderSelectorState extends State<CommentProviderSelector> {
           }
         }
     }
-    if(SystemGlass.enabled) {
+    if(false) {
       final choices={...options,if(options.containsKey('qingman')) '\u0000profile':'青漫连接配置'};
-      return LiquidTextButton.icon(icon:const Icon(Icons.forum_outlined,size:18),label:Text(options[value]??'评论接口'),
+      return TextButton.icon(icon:const Icon(Icons.forum_outlined,size:18),label:Text(options[value]??'评论接口'),
         onPressed:()async {
           final i=await SystemGlass.choose(context,'评论接口',choices.values.toList(),
             selected:value==null?null:choices.keys.toList().indexOf(value));

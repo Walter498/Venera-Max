@@ -477,7 +477,7 @@ class _SourceLibrariesPageState extends State<SourceLibrariesPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (SystemGlass.enabled) {
+    if (SystemGlass.platformViewsEnabled) {
       return Scaffold(body:SafeArea(top:false,bottom:false,child:NativeCatalog(
         books:const [],data:{'screen':'libraries','epoch':_libraryEpoch,
           'title':'Source Libraries'.tl,'back':'Back'.tl,'refresh':'Check updates'.tl,

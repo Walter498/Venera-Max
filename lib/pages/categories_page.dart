@@ -355,7 +355,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (SystemGlass.enabled) return _nativePage();
+    if (SystemGlass.platformViewsEnabled) return _nativePage();
     return Material(
       child: SmoothCustomScrollView(
         controller: _scroll,

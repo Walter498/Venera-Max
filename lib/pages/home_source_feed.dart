@@ -310,7 +310,7 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
 
   @override
   Widget build(BuildContext context) {
-    if (SystemGlass.enabled && widget.nativeViewport) return _nativeFeed();
+    if (SystemGlass.platformViewsEnabled && widget.nativeViewport) return _nativeFeed();
     final sources = _sources;
     if (sources.isEmpty) {
       return const SliverToBoxAdapter(child: SizedBox.shrink());

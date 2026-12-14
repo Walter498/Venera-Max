@@ -113,7 +113,7 @@ Future<T> showPopUpWidget<T>(BuildContext context, Widget widget) async {
   return await Navigator.of(
     context,
     rootNavigator: true,
-  ).push(PopUpWidget(widget));
+  ).push(PopUpWidget(PlainUiScope.active(context)?PlainUiScope(child:widget):widget));
 }
 
 class PopUpWidgetScaffold extends StatefulWidget {
@@ -194,7 +194,7 @@ class _PopUpWidgetScaffoldState extends State<PopUpWidgetScaffold> {
               ],
             ),
           ),
-          NotificationListener<ScrollNotification>(
+          Expanded(child:NotificationListener<ScrollNotification>(
             onNotification: (notifications) {
               if (notifications.metrics.axisDirection != AxisDirection.down) {
                 return false;
@@ -217,14 +217,10 @@ class _PopUpWidgetScaffoldState extends State<PopUpWidgetScaffold> {
             child: MediaQuery.removePadding(
               removeTop: true,
               context: context,
-              child: Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: _bottomPadding(context)),
-                  child: widget.body,
-                ),
-              ),
+              child: Padding(
+                padding: EdgeInsets.only(bottom: _bottomPadding(context)),child:widget.body),
             ),
-          ),
+          )),
           SizedBox(
             height:
                 MediaQuery.viewInsetsOf(context).bottom -

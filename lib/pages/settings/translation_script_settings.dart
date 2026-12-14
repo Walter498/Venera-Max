@@ -91,7 +91,7 @@ class _TranslationScriptEditorState extends State<_TranslationScriptEditor> {
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                 ),
-                LiquidIconButton(
+                IconButton(
                   tooltip: "Restore example".tl,
                   onPressed: _testing ? null : _reset,
                   icon: const Icon(Icons.restore, size: 20),
@@ -139,7 +139,7 @@ class _TranslationScriptEditorState extends State<_TranslationScriptEditor> {
                 ),
               ),
               if (compact)
-                LiquidFilledButton.tonal(
+                FilledButton.tonal(
                   onPressed: _testing ? null : _test,
                   child: Text((_testing ? "Testing" : "Test script").tl),
                 ),
@@ -158,7 +158,7 @@ class _TranslationScriptEditorState extends State<_TranslationScriptEditor> {
               style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
-            LiquidFilledButton.icon(
+            FilledButton.icon(
               onPressed: _testing ? null : _test,
               icon: const Icon(Icons.play_arrow_rounded, size: 20),
               label: Text((_testing ? "Testing" : "Test script").tl),
@@ -204,7 +204,7 @@ class _TranslationScriptEditorState extends State<_TranslationScriptEditor> {
               "Save the provider afterwards to apply this script.".tl,
               style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
             ),
-            LiquidTextButton.icon(
+            TextButton.icon(
               onPressed: () => GuidePage.open(
                 context,
                 anchor: GuideAnchor.translationScript,
@@ -224,7 +224,7 @@ class _TranslationScriptEditorState extends State<_TranslationScriptEditor> {
       appBar: Appbar(
         title: Text("Custom translation script".tl),
         actions: [
-          LiquidIconButton(
+          IconButton(
             tooltip: "Usage guide".tl,
             onPressed: () =>
                 GuidePage.open(context, anchor: GuideAnchor.translationScript),
@@ -232,7 +232,7 @@ class _TranslationScriptEditorState extends State<_TranslationScriptEditor> {
           ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: LiquidFilledButton(
+            child: FilledButton(
               onPressed: () => Navigator.pop(context, _script),
               child: Text("Save".tl),
             ),

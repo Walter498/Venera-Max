@@ -169,7 +169,8 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context)=>PlainUiScope(child:Builder(builder:_buildPlain));
+  Widget _buildPlain(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       // Use the pane width for foldables and constrained windows.
       enableTwoViews = constraints.maxWidth > 600;
@@ -238,8 +239,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget buildSearchField() {
     final tokens = VeneraDesignTokens.of(context);
-    if(SystemGlass.enabled)return Padding(padding:EdgeInsets.fromLTRB(enableTwoViews?12:20,4,enableTwoViews?12:20,0),
-      child:LiquidTextField(controller:_searchController,focusNode:_searchFocus,
+    if(false)return Padding(padding:EdgeInsets.fromLTRB(enableTwoViews?12:20,4,enableTwoViews?12:20,0),
+      child:TextField(controller:_searchController,focusNode:_searchFocus,
         textInputAction:TextInputAction.search,decoration:InputDecoration(hintText:'Search settings'.tl),
         onChanged:(value)=>setState(()=>_searchQuery=value)));
     final radius = BorderRadius.circular(tokens.controlRadius);
@@ -252,7 +253,7 @@ class _SettingsPageState extends State<SettingsPage> {
         hintText: 'Search settings'.tl,
         prefixIcon: const Icon(Icons.search, size: 20),
         filled: true,
-        fillColor: App.isIOS ? tokens.glassSurface : tokens.controlSurface,
+        fillColor: tokens.controlSurface,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
@@ -275,7 +276,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         suffixIcon: _searchQuery.isEmpty
             ? null
-            : LiquidIconButton(
+            : IconButton(
                 tooltip: 'Clear'.tl,
                 icon: const Icon(Icons.close, size: 18),
                 onPressed: () {
@@ -295,12 +296,7 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
       child: ClipRRect(
         borderRadius: radius,
-        child: App.isIOS
-            ? BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: tokens.blurSigma, sigmaY: tokens.blurSigma),
-                child: field,
-              )
-            : field,
+        child:field,
       ),
     );
   }
@@ -321,7 +317,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             child: Row(
               children: [
-                LiquidIconButton(
+                IconButton(
                   tooltip: 'Back'.tl,
                   icon: const Icon(Icons.arrow_back),
                   onPressed: context.pop,
@@ -413,7 +409,7 @@ class _SettingsPageState extends State<SettingsPage> {
         enableTwoViews && id == (currentPage == 6 ? 7 : currentPage);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: enableTwoViews ? 2 : 0),
-      child: LiquidListTile(
+      child: ListTile(
         key: ValueKey('settings-category-$id'),
         dense: enableTwoViews,
         minTileHeight: enableTwoViews ? 44 : 68,

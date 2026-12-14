@@ -150,12 +150,12 @@ class _TranslationPromptPageState extends State<TranslationPromptPage> {
       appBar: Appbar(
         title: Text("Translation prompt".tl),
         actions: [
-          LiquidIconButton(
+          IconButton(
             icon: const Icon(Icons.help_outline),
             tooltip: "Prompt format".tl,
             onPressed: _showFormatHelp,
           ),
-          LiquidTextButton(onPressed: _reset, child: Text("Reset".tl)),
+          TextButton(onPressed: _reset, child: Text("Reset".tl)),
         ],
       ),
       body: Column(
@@ -224,14 +224,14 @@ class _TranslationPromptPageState extends State<TranslationPromptPage> {
             child: Row(
               children: [
                 Expanded(
-                  child: LiquidOutlinedButton(
+                  child: OutlinedButton(
                     onPressed: () => context.pop(),
                     child: Text("Cancel".tl),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: LiquidFilledButton(
+                  child: FilledButton(
                     onPressed: _changed ? _save : null,
                     child: Text("Save".tl),
                   ),

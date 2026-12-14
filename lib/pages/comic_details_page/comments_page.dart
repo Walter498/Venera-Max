@@ -142,7 +142,8 @@ class _CommentsPageState extends State<CommentsPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context)=>PlainUiScope(child:Builder(builder:_buildPlain));
+  Widget _buildPlain(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: Appbar(
@@ -209,7 +210,7 @@ class _CommentsPageState extends State<CommentsPage> {
         child: Row(
           children: [
             Expanded(
-              child: LiquidTextField(
+              child: TextField(
                 controller: controller,
                 decoration: InputDecoration(
                     border: InputBorder.none,
@@ -231,7 +232,7 @@ class _CommentsPageState extends State<CommentsPage> {
                 ),
               )
             else
-              LiquidIconButton(
+              IconButton(
                 onPressed: () async {
                   if (controller.text.isEmpty) {
                     return;
