@@ -50,7 +50,7 @@ jobs:
           curl --retry 3 -fsSL https://github.com/cameroncooke/AXe/releases/download/v2.3.0/AXe-macOS-homebrew-v2.3.0.tar.gz -o "$RUNNER_TEMP/axe.tgz"
           echo "557bdd7b2b97e1f84ec316e45ab5614f00f37b43f20283a23a50173d039d6c8e  $RUNNER_TEMP/axe.tgz" | shasum -a 256 -c -
           tar -xzf "$RUNNER_TEMP/axe.tgz" -C "$RUNNER_TEMP/axetools"
-          export AXE="$(rg --files -uu "$RUNNER_TEMP/axetools" | rg '/axe$' | head -n 1)"
+          shopt -s globstar nocaseglob
           test -x "$AXE"
           node tool/glass_touch.cjs
       - uses: actions/upload-artifact@v4

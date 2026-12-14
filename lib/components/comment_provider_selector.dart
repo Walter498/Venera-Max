@@ -49,7 +49,7 @@ class _CommentProviderSelectorState extends State<CommentProviderSelector> {
     if (SystemGlass.enabled) {
       final choices = {...options, if (options.containsKey('qingman')) '\u0000profile':'青漫连接配置'};
       return SystemGlass.button(context,options[value] ?? '评论接口',null,
-        symbol:'chevron.down',labels:choices.values.toList(),index:choices.keys.toList().indexOf(value),
+        symbol:'chevron.down',labels:choices.values.toList(),index:value == null ? -1 : choices.keys.toList().indexOf(value),
         pick:(i)=>selectProvider(choices.keys.elementAt(i)));
     }
     return PopupMenuButton<String>(
