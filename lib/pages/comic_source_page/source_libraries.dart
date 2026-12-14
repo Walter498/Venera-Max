@@ -97,7 +97,7 @@ class _ComicSourceListState extends State<_ComicSourceList> {
               style: ts.s14.copyWith(color: context.colorScheme.outline),
             ),
             const SizedBox(height: 16),
-            FilledButton.tonal(
+            LiquidFilledButton.tonal(
               onPressed: load,
               child: Text("Refresh".tl),
             ),
@@ -334,7 +334,7 @@ class _SourceLibrariesPageState extends State<SourceLibrariesPage> {
             ],
           ).paddingHorizontal(16),
           actions: [
-            FilledButton(
+            LiquidFilledButton(
               onPressed: () {
                 url = url.trim();
                 if (!isValidSourceUrl(url)) {
@@ -385,7 +385,7 @@ class _SourceLibrariesPageState extends State<SourceLibrariesPage> {
             ],
           ).paddingHorizontal(16),
           actions: [
-            FilledButton(
+            LiquidFilledButton(
               onPressed: () {
                 url = url.trim();
                 if (!isValidSourceUrl(url)) {
@@ -515,14 +515,14 @@ class _SourceLibrariesPageState extends State<SourceLibrariesPage> {
         actions: [
           Tooltip(
             message: "Check updates".tl,
-            child: IconButton(
+            child: LiquidIconButton(
               icon: const Icon(Icons.update),
               onPressed: _refreshLibrary,
             ),
           ),
           Tooltip(
             message: "Add library".tl,
-            child: IconButton(
+            child: LiquidIconButton(
               icon: const Icon(Icons.add),
               onPressed: _addLibrary,
             ),
@@ -713,7 +713,7 @@ class _SourceLibrariesPageState extends State<SourceLibrariesPage> {
             textAlign: TextAlign.center,
           ).paddingHorizontal(32),
           const SizedBox(height: 24),
-          FilledButton.icon(
+          LiquidFilledButton.icon(
             icon: const Icon(Icons.add),
             label: Text("Add library".tl),
             onPressed: _addLibrary,

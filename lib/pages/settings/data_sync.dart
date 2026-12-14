@@ -53,7 +53,7 @@ class _DataSyncSettingsState extends State<DataSyncSettings> {
                     final success = log['success'] as bool? ?? false;
                     final error = log['error'] as String?;
                     final fileName = log['fileName'] as String?;
-                    return ListTile(
+                    return LiquidListTile(
                       dense: true,
                       leading: Icon(
                         success ? Icons.check_circle : Icons.error,
@@ -77,7 +77,7 @@ class _DataSyncSettingsState extends State<DataSyncSettings> {
                 ),
         ),
         actions: [
-          TextButton(
+          LiquidTextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text("Close".tl),
           ),
@@ -148,10 +148,10 @@ class _DataSyncSettingsState extends State<DataSyncSettings> {
             subtitle: LocalManager().path,
             icon: Icons.storage,
             children: [
-              ListTile(
+              LiquidListTile(
                 title: Text("Storage Path for local comics".tl),
                 subtitle: Text(LocalManager().path, softWrap: false),
-                trailing: IconButton(
+                trailing: LiquidIconButton(
                   icon: const Icon(Icons.copy),
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: LocalManager().path));
@@ -213,7 +213,7 @@ class _DataSyncSettingsState extends State<DataSyncSettings> {
             common: true,
             icon: Icons.cached,
             children: [
-              ListTile(
+              LiquidListTile(
                 title: Text("Cache Size".tl),
                 subtitle: Text(
                   bytesToReadableString(CacheManager().currentSize),

@@ -210,7 +210,7 @@ class _LiquidTextFieldState extends State<LiquidTextField> {
       obscureText:widget.obscureText,enabled:widget.enabled,keyboardType:widget.keyboardType,
       textInputAction:widget.textInputAction,contextMenuBuilder:widget.contextMenuBuilder);
     if(!SystemGlass.forContext(context))return field;
-    return VeneraGlass(borderRadius:BorderRadius.circular(22),child:Padding(
+    return ControlGlassSurface(borderRadius:BorderRadius.circular(22),child:Padding(
       padding:const EdgeInsets.symmetric(horizontal:14),child:field));
   }
 }
@@ -228,10 +228,11 @@ class GlassRouteSnapshot extends StatelessWidget {
 /// Reader chrome already owns a continuous glass surface. Its children use
 /// ordinary targets so no nested UIKit plane can occlude the HUD blur.
 class GlassControlScope extends InheritedWidget {
-  const GlassControlScope({super.key,required super.child});
-  static bool isolated(BuildContext context)=>context.dependOnInheritedWidgetOfExactType<GlassControlScope>()!=null;
+  const GlassControlScope({super.key,required super.child,this.enabled=true});
+  final bool enabled;
+  static bool isolated(BuildContext context)=>context.dependOnInheritedWidgetOfExactType<GlassControlScope>()?.enabled==true;
   @override
-  bool updateShouldNotify(GlassControlScope oldWidget)=>false;
+  bool updateShouldNotify(GlassControlScope oldWidget)=>oldWidget.enabled!=enabled;
 }
 
 /// Metadata bridge for settings labels that retain their reset/inheritance rules.
@@ -274,7 +275,11 @@ class LiquidListTile extends ListTile {
     _=>null,
   };
   @override
-  Widget build(BuildContext context)=>super.build(context);
+  Widget build(BuildContext context){
+    if(!SystemGlass.forContext(context))return super.build(context);
+    return Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:3),
+      child:VeneraGlass(borderRadius:BorderRadius.circular(14),child:super.build(context)));
+  }
 
 }
 
@@ -496,7 +501,7 @@ class CompositedGlassButton extends StatelessWidget {
           data:IconThemeData(color:foreground),child:DefaultTextStyle.merge(style:TextStyle(color:foreground,fontSize:16,fontWeight:FontWeight.w600),child:child)))))));
     final surface=active?DecoratedBox(decoration:BoxDecoration(borderRadius:radius,
       gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xff087bdd),Color(0xff0058b6)]),
-      border:Border.all(color:Colors.white24,width:.7)),child:content):VeneraGlass(borderRadius:radius,child:content);
+      border:Border.all(color:Colors.white24,width:.7)),child:content):ControlGlassSurface(borderRadius:radius,child:content);
     return Semantics(button:true,enabled:onTap!=null,selected:active,label:hint,child:Tooltip(message:hint??'',child:surface));
   }
 }
@@ -568,5 +573,33 @@ IconData? _glassIcon(String? symbol)=>switch(symbol){
   'rectangle.on.rectangle.angled'=>Icons.style,'rectangle.split.3x1'=>Icons.view_carousel_outlined,
   'arrow.down.circle'=>Icons.download_outlined,'paperplane'=>Icons.send,'heart'=>Icons.favorite_border,
   'heart.fill'=>Icons.favorite,'xmark'=>Icons.close,'info.circle'=>Icons.info_outline,
+  'shuffle'=>Icons.shuffle,'checklist'=>Icons.checklist,
+  'arrow.triangle.2.circlepath'=>Icons.sync,'chevron.right'=>Icons.chevron_right,
+  'square'=>Icons.check_box_outline_blank,'checkmark.square.fill'=>Icons.check_box,
+  'list.bullet'=>Icons.list,'checkmark'=>Icons.check,'minus.circle'=>Icons.remove_circle_outline,
+  'doc.on.doc'=>Icons.copy,'arrow.down'=>Icons.arrow_downward,
   _=>symbol==null?null:Icons.circle_outlined,
 };
+
+/// Neutral liquid material matching the original control pills. It shares the
+/// route's own canvas, so clipping and interactive return cannot split layers.
+class ControlGlassSurface extends StatelessWidget {
+  const ControlGlassSurface({super.key,required this.child,required this.borderRadius});
+  final Widget child;
+  final BorderRadius borderRadius;
+  @override
+  Widget build(BuildContext context){
+    if(!SystemGlass.forContext(context))return child;
+    final dark=Theme.of(context).brightness==Brightness.dark;
+    return ClipRRect(borderRadius:borderRadius,child:BackdropFilter(
+      filter:ui.ImageFilter.blur(sigmaX:18,sigmaY:18),
+      child:DecoratedBox(decoration:BoxDecoration(borderRadius:borderRadius,
+        gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:dark
+          ?[const Color(0xff454751).withValues(alpha:.80),const Color(0xff2a2c35).withValues(alpha:.84)]
+          :[Colors.white.withValues(alpha:.88),const Color(0xffe8ebf2).withValues(alpha:.74)]),
+        border:Border.all(color:dark?Colors.white.withValues(alpha:.20):Colors.white.withValues(alpha:.9),width:.7)),
+        child:DecoratedBox(decoration:BoxDecoration(borderRadius:borderRadius,
+          gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+            colors:[Colors.white.withValues(alpha:dark ? .055 : .30),Colors.transparent],stops:const [0,.32])),child:child))));
+  }
+}

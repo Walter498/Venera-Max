@@ -584,6 +584,7 @@ class VeneraGlass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if(PlainUiScope.active(context))return child;
     final tokens = VeneraDesignTokens.of(context);
     final radius =
         borderRadius ?? BorderRadius.circular(tokens.controlRadius);

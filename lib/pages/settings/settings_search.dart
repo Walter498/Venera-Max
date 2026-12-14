@@ -726,7 +726,7 @@ Widget _buildSettingsSearchResults(
     itemCount: results.length,
     itemBuilder: (context, index) {
       final e = results[index];
-      return ListTile(
+      return LiquidListTile(
         key: ValueKey('settings-result-${e.title}'),
         leading: Icon(_settingsCategoryIcons[e.category]),
         title: Text(e.title.tl),

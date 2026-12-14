@@ -46,8 +46,7 @@ class _SettingsPageView extends StatelessWidget {
   final bool showHeader;
 
   @override
-  Widget build(BuildContext context)=>PlainUiScope(child:Builder(builder:_buildPlain));
-  Widget _buildPlain(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) =>
         _buildView(context, constraints.maxWidth),
   );
@@ -257,7 +256,7 @@ class _SettingsLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if(false)return ListTile(title:Text(title.tl),
+    if(SystemGlass.forContext(context))return LiquidListTile(title:Text(title.tl),
       subtitle:subtitle==null?null:Text(subtitle!.tl),onTap:onTap,
       trailing:const Icon(Icons.chevron_right));
     return InkWell(

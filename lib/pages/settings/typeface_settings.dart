@@ -37,12 +37,12 @@ class _TypefaceSettingsPageState extends State<TypefaceSettingsPage> {
             const SizedBox(height:6),const Text('Venera 0123456789 — Aa Bb Cc'),
           ]))),
         const SizedBox(height:12),
-        ListTile(title:const Text('导入字体'),subtitle:const Text('TTF、OTF、TTC · 最大64 MB'),
+        LiquidListTile(title:const Text('导入字体'),subtitle:const Text('TTF、OTF、TTC · 最大64 MB'),
           trailing:_busy?const CircularProgressIndicator():const Icon(Icons.file_open_outlined),
           onTap:_busy?null:()=>_run(_import)),
-        ListTile(title:const Text('系统字体'),trailing:Icon(AppTypeface.selected.isEmpty?Icons.check:Icons.chevron_right),
+        LiquidListTile(title:const Text('系统字体'),trailing:Icon(AppTypeface.selected.isEmpty?Icons.check:Icons.chevron_right),
           onTap:_busy?null:()=>_run(()=>AppTypeface.select(''))),
-        for(final font in AppTypeface.inventory)ListTile(
+        for(final font in AppTypeface.inventory)LiquidListTile(
           title:Text(font['name']!),subtitle:Text(AppTypeface.selected==font['id']?'正在使用':'已导入此设备'),
           trailing:Icon(AppTypeface.selected==font['id']?Icons.check:Icons.chevron_right),
           onTap:_busy?null:()=>_run(()=>AppTypeface.select(font['id']!))),

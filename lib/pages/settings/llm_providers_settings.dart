@@ -67,7 +67,7 @@ class _LlmProvidersPageState extends State<LlmProvidersPage> {
           SliverAppbar(
             title: Text("LLM providers".tl),
             actions: [
-              IconButton(
+              LiquidIconButton(
                 icon: const Icon(Icons.help_outline),
                 tooltip: "Usage guide".tl,
                 onPressed: () => GuidePage.open(
@@ -75,7 +75,7 @@ class _LlmProvidersPageState extends State<LlmProvidersPage> {
                   anchor: GuideAnchor.translationScript,
                 ),
               ),
-              IconButton(
+              LiquidIconButton(
                 icon: const Icon(Icons.add),
                 tooltip: "Add provider".tl,
                 onPressed: _addProvider,
@@ -133,7 +133,7 @@ class _LlmProvidersPageState extends State<LlmProvidersPage> {
               : context.colorScheme.outlineVariant,
         ),
       ),
-      child: ListTile(
+      child: LiquidListTile(
         leading: RadioGroup<String>(
           groupValue: activeId,
           onChanged: (v) {
@@ -151,7 +151,7 @@ class _LlmProvidersPageState extends State<LlmProvidersPage> {
             : Text(subtitleParts.join('\n')),
         isThreeLine: subtitleParts.length > 1,
         onTap: () => _editExisting(provider),
-        trailing: IconButton(
+        trailing: LiquidIconButton(
           icon: const Icon(Icons.delete_outline),
           tooltip: "Delete".tl,
           onPressed: () => _deleteProvider(provider),
@@ -288,7 +288,7 @@ class _LlmProviderEditorState extends State<_LlmProviderEditor> {
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
                           var model = filtered[index];
-                          return ListTile(
+                          return LiquidListTile(
                             title: Text(
                               model,
                               maxLines: 2,
@@ -312,7 +312,7 @@ class _LlmProviderEditorState extends State<_LlmProviderEditor> {
                 ),
               ),
               actions: [
-                TextButton(
+                LiquidTextButton(
                   onPressed: () {
                     context.pop();
                     _enterModelManually();
@@ -480,7 +480,7 @@ class _LlmProviderEditorState extends State<_LlmProviderEditor> {
                         Wrap(
                           spacing: 8,
                           children: [
-                            TextButton.icon(
+                            LiquidTextButton.icon(
                               icon: const Icon(Icons.code),
                               label: Text("Edit translation script".tl),
                               onPressed: () async {
@@ -507,7 +507,7 @@ class _LlmProviderEditorState extends State<_LlmProviderEditor> {
                                 }
                               },
                             ),
-                            TextButton.icon(
+                            LiquidTextButton.icon(
                               onPressed: () => GuidePage.open(
                                 context,
                                 anchor: GuideAnchor.translationScript,
@@ -540,7 +540,7 @@ class _LlmProviderEditorState extends State<_LlmProviderEditor> {
                   decoration: InputDecoration(
                     labelText: "LLM API Key".tl,
                     border: const OutlineInputBorder(),
-                    suffixIcon: IconButton(
+                    suffixIcon: LiquidIconButton(
                       tooltip: _showKey ? "Hide".tl : "Show".tl,
                       icon: Icon(
                         _showKey ? Icons.visibility_off : Icons.visibility,
@@ -550,7 +550,7 @@ class _LlmProviderEditorState extends State<_LlmProviderEditor> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                ListTile(
+                LiquidListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text("LLM Model".tl),
                   subtitle: Text(_model.isEmpty ? "Not configured".tl : _model),
@@ -575,7 +575,7 @@ class _LlmProviderEditorState extends State<_LlmProviderEditor> {
                 ),
                 Align(
                   alignment: Alignment.centerRight,
-                  child: TextButton(
+                  child: LiquidTextButton(
                     onPressed: _enterModelManually,
                     child: Text("Enter model manually".tl),
                   ),
@@ -586,7 +586,7 @@ class _LlmProviderEditorState extends State<_LlmProviderEditor> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => context.pop(), child: Text("Cancel".tl)),
+        LiquidTextButton(onPressed: () => context.pop(), child: Text("Cancel".tl)),
         Button.filled(onPressed: _confirm, child: Text("Save".tl)),
       ],
     );

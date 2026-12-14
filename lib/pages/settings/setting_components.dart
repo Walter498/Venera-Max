@@ -57,7 +57,7 @@ class _SwitchSettingState extends State<_SwitchSetting> {
       value = false;
     }
 
-    return ListTile(
+    return LiquidListTile(
       title: _SettingLabel(
         title: widget.title,
         keys: [widget.settingKey],
@@ -181,7 +181,7 @@ class _PageTurnModeSettingState extends State<_PageTurnModeSetting> {
       });
     }
 
-    return ListTile(
+    return LiquidListTile(
       title: _SettingLabel(
         title: "Page turn mode".tl,
         keys: const ['enableTapToTurnPages', 'reverseTapToTurnPages'],
@@ -314,7 +314,7 @@ class _DoubleLineSelectSettingsState extends State<_DoubleLineSelectSettings> {
         ? appdata.settings.getDeviceReaderSetting(widget.settingKey)
         : appdata.settings[widget.settingKey];
 
-    return ListTile(
+    return LiquidListTile(
       title: Row(
         children: [
           Expanded(
@@ -364,7 +364,7 @@ class _DoubleLineSelectSettingsState extends State<_DoubleLineSelectSettings> {
         var offset = renderBox.localToGlobal(Offset.zero);
         var size = renderBox.size;
         var rect = offset & size;
-        final selection = false
+        final selection = SystemGlass.forContext(context)
             ? SystemGlass.choose(context, widget.title, widget.optionTranslation.values.toList(),
                 selected: widget.optionTranslation.keys.toList().indexOf(value))
                 .then((i) => i == null ? null : widget.optionTranslation.keys.elementAt(i))
@@ -395,7 +395,7 @@ class _DoubleLineSelectSettingsState extends State<_DoubleLineSelectSettings> {
                             ),
                           ),
                           for (final entry in widget.optionTranslation.entries)
-                            ListTile(
+                            LiquidListTile(
                               title: Text(entry.value),
                               selected: entry.key == value,
                               trailing: entry.key == value
@@ -504,7 +504,7 @@ class _EndSelectorSelectSettingState extends State<_EndSelectorSelectSetting> {
         : widget.useDeviceSettings
         ? appdata.settings.getDeviceReaderSetting(widget.settingKey)
         : appdata.settings[widget.settingKey];
-    return ListTile(
+    return LiquidListTile(
       title: Row(
         children: [
           Expanded(
@@ -656,7 +656,7 @@ class _SliderSettingState extends State<_SliderSetting> {
     final fractionDigits = widget.interval >= 1
         ? 0
         : widget.interval.toString().split('.').last.length;
-    return ListTile(
+    return LiquidListTile(
       title: _SettingLabel(
         title: widget.title,
         keys: [widget.settingsIndex],
@@ -740,7 +740,7 @@ class _PopupWindowSetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return LiquidListTile(
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: const Icon(Icons.arrow_right),

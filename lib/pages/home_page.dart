@@ -343,7 +343,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    if(SystemGlass.platformViewsEnabled && !editMode && homeTab==0) {
+    if(SystemGlass.forContext(context) && !editMode && homeTab==0) {
       return Column(children:[_buildHomeTabs(),Expanded(child:_nativeHome())]);
     }
     Widget withTabs(Widget content) => !SystemGlass.enabled ? content : Column(children:[
@@ -461,8 +461,8 @@ class _HomeEditBanner extends StatelessWidget {
             const Icon(Icons.edit_outlined, size: 20),
             const SizedBox(width: 12),
             Expanded(child: Text('Edit Home'.tl, style: ts.s16)),
-            TextButton(onPressed: onReset, child: Text('Reset to Default'.tl)),
-            FilledButton(onPressed: onDone, child: Text('Done'.tl)),
+            LiquidTextButton(onPressed: onReset, child: Text('Reset to Default'.tl)),
+            LiquidFilledButton(onPressed: onDone, child: Text('Done'.tl)),
           ],
         ),
       ),
@@ -503,7 +503,7 @@ class _HomeEditTile extends StatelessWidget {
             Icon(meta.icon, size: 22),
             const SizedBox(width: 16),
             Expanded(child: Text(meta.titleKey.tl, style: ts.s16)),
-            IconButton(
+            LiquidIconButton(
               tooltip: visible ? 'Hide'.tl : 'Show'.tl,
               icon: Icon(
                 visible ? Icons.visibility : Icons.visibility_off_outlined,
@@ -535,7 +535,7 @@ class _AllHiddenHint extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 24),
         child: Center(
-          child: TextButton.icon(
+          child: LiquidTextButton.icon(
             onPressed: onEdit,
             icon: const Icon(Icons.dashboard_customize_outlined),
             label: Text('All sections hidden'.tl),
@@ -1234,7 +1234,7 @@ class _LocalImportButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return LiquidIconButton(
       onPressed: onPressed,
       tooltip: "Import".tl,
       iconSize: 22,
@@ -1255,7 +1255,7 @@ class _LocalExportButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return LiquidIconButton(
       onPressed: onPressed,
       tooltip: "Export".tl,
       iconSize: 22,

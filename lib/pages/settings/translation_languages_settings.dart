@@ -169,7 +169,7 @@ class _TranslationLanguagesPageState extends State<TranslationLanguagesPage> {
               value: state.progress <= 0 ? null : state.progress,
             ),
           ),
-          IconButton(
+          LiquidIconButton(
             icon: const Icon(Icons.close),
             tooltip: "Cancel".tl,
             onPressed: () => store.cancelDownload(component),
@@ -180,7 +180,7 @@ class _TranslationLanguagesPageState extends State<TranslationLanguagesPage> {
     if (component.isInstalled) {
       return Icon(Icons.check_circle, color: context.colorScheme.primary);
     }
-    return IconButton(
+    return LiquidIconButton(
       icon: const Icon(Icons.download_outlined),
       tooltip: "Download".tl,
       onPressed: onDownload,
@@ -215,13 +215,13 @@ class _TranslationLanguagesPageState extends State<TranslationLanguagesPage> {
               ),
             ),
           ),
-          IconButton(
+          LiquidIconButton(
             icon: const Icon(Icons.help_outline),
             tooltip: "Usage guide".tl,
             onPressed: () => GuidePage.open(context, anchor: anchor),
           ),
           if (onAdd != null)
-            IconButton(
+            LiquidIconButton(
               icon: const Icon(Icons.add),
               tooltip: addTooltip,
               onPressed: onAdd,
@@ -263,11 +263,11 @@ class _TranslationLanguagesPageState extends State<TranslationLanguagesPage> {
                   .tl,
             ).toSliver(),
           for (var language in targets)
-            ListTile(
+            LiquidListTile(
               title: Text(language.name),
               subtitle: Text(language.code),
               onTap: () => _editTarget(language),
-              trailing: IconButton(
+              trailing: LiquidIconButton(
                 icon: const Icon(Icons.delete_outline),
                 tooltip: "Delete".tl,
                 onPressed: () => _deleteTarget(language),
@@ -284,7 +284,7 @@ class _TranslationLanguagesPageState extends State<TranslationLanguagesPage> {
                 .tl,
           ).toSliver(),
           for (var language in sources)
-            ListTile(
+            LiquidListTile(
               title: Text(language.name),
               subtitle: Text(
                 "${language.code} · ${_modelStatus(language.component, language.sizeBytes)}",
@@ -302,7 +302,7 @@ class _TranslationLanguagesPageState extends State<TranslationLanguagesPage> {
                     language.component,
                     () => _confirmSource(language),
                   ),
-                  IconButton(
+                  LiquidIconButton(
                     icon: const Icon(Icons.delete_outline),
                     tooltip: "Delete".tl,
                     onPressed: () => _deleteSource(language),
@@ -315,13 +315,13 @@ class _TranslationLanguagesPageState extends State<TranslationLanguagesPage> {
             GuideAnchor.translationSource,
           ).toSliver(),
           if (detector == null)
-            ListTile(
+            LiquidListTile(
               title: Text("Built-in (PP-OCRv4 mobile)".tl),
               subtitle: Text("Tap to use a detection model of your own".tl),
               onTap: _editDetector,
             ).toSliver()
           else
-            ListTile(
+            LiquidListTile(
               title: Text(detector.url, maxLines: 2),
               subtitle: Text(
                 detector.component.isInstalled
@@ -337,7 +337,7 @@ class _TranslationLanguagesPageState extends State<TranslationLanguagesPage> {
                     detector.component,
                     () => _confirmDetector(detector),
                   ),
-                  IconButton(
+                  LiquidIconButton(
                     icon: const Icon(Icons.restore),
                     tooltip: "Use built-in detector".tl,
                     onPressed: _resetDetector,
@@ -442,7 +442,7 @@ class _TargetLanguageEditorState extends State<_TargetLanguageEditor> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => context.pop(), child: Text("Cancel".tl)),
+        LiquidTextButton(onPressed: () => context.pop(), child: Text("Cancel".tl)),
         Button.filled(onPressed: _submit, child: Text("Save".tl)),
       ],
     );
@@ -631,7 +631,7 @@ class _SourceLanguageEditorState extends State<_SourceLanguageEditor> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => context.pop(), child: Text("Cancel".tl)),
+        LiquidTextButton(onPressed: () => context.pop(), child: Text("Cancel".tl)),
         Button.filled(
           isLoading: _checking,
           onPressed: _submit,
@@ -722,7 +722,7 @@ class _DetectorEditorState extends State<_DetectorEditor> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => context.pop(), child: Text("Cancel".tl)),
+        LiquidTextButton(onPressed: () => context.pop(), child: Text("Cancel".tl)),
         Button.filled(
           isLoading: _checking,
           onPressed: _submit,

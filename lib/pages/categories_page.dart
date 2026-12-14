@@ -484,7 +484,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
         child: Column(children: [
           Text('載入失敗：$_error'),
           const SizedBox(height: 12),
-          FilledButton(onPressed: _reload, child: const Text('重試')),
+          LiquidFilledButton(onPressed: _reload, child: const Text('重試')),
         ]),
       );
     }
@@ -499,7 +499,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
         padding: const EdgeInsets.all(32),
         child: Center(
           child: _hasMore
-              ? TextButton(onPressed: _loadMore, child: const Text('本頁未命中，繼續篩選下一頁'))
+              ? LiquidTextButton(onPressed: _loadMore, child: const Text('本頁未命中，繼續篩選下一頁'))
               : Text('沒有結果', style: TextStyle(color: context.colorScheme.outline)),
         ),
       );
@@ -510,7 +510,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
         child: _hasMore
             ? (_loading
                 ? const CircularProgressIndicator()
-                : TextButton(onPressed: _loadMore, child: const Text('載入更多')))
+                : LiquidTextButton(onPressed: _loadMore, child: const Text('載入更多')))
             : Text('沒有更多了',
                 style: TextStyle(
                     fontSize: 12, color: context.colorScheme.outline)),

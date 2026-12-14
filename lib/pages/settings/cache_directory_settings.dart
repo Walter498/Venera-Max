@@ -22,7 +22,7 @@ class _ComicCacheDirectorySettingState
   Widget build(BuildContext context) {
     CacheManager();
     final pending = CacheManager.cachePath != CacheManager.configuredPath;
-    return ListTile(
+    return LiquidListTile(
       title: Row(
         children: [
           Flexible(child: Text("Comic cache directory".tl)),
@@ -165,12 +165,12 @@ class _CacheDirectoryEditorState extends State<_CacheDirectoryEditor> {
               Wrap(
                 spacing: 8,
                 children: [
-                  TextButton.icon(
+                  LiquidTextButton.icon(
                     onPressed: _saving ? null : _choose,
                     icon: const Icon(Icons.folder_open_outlined, size: 18),
                     label: Text("Choose folder".tl),
                   ),
-                  TextButton(
+                  LiquidTextButton(
                     onPressed: _saving
                         ? null
                         : () => setState(() {
@@ -186,11 +186,11 @@ class _CacheDirectoryEditorState extends State<_CacheDirectoryEditor> {
         ),
       ),
       actions: [
-        TextButton(
+        LiquidTextButton(
           onPressed: _saving ? null : () => Navigator.pop(context),
           child: Text("Cancel".tl),
         ),
-        FilledButton(
+        LiquidFilledButton(
           onPressed: _saving ? null : _save,
           child: Text((_saving ? "Saving" : "Save").tl),
         ),

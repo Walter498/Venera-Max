@@ -83,7 +83,7 @@ class _SettingLabel extends StatelessWidget implements LiquidSettingDescriptor {
           ),
         ),
         if (ownValue)
-          IconButton(
+          LiquidIconButton(
             icon: const Icon(Icons.settings_backup_restore, size: 18),
             tooltip: 'Use inherited value'.tl,
             visualDensity: VisualDensity.compact,

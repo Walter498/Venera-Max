@@ -310,7 +310,7 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
 
   @override
   Widget build(BuildContext context) {
-    if (SystemGlass.platformViewsEnabled && widget.nativeViewport) return _nativeFeed();
+    if (SystemGlass.forContext(context) && widget.nativeViewport) return _nativeFeed();
     final sources = _sources;
     if (sources.isEmpty) {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
@@ -415,7 +415,7 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
           Expanded(
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               itemCount: sources.length,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, i) {
@@ -434,7 +434,7 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
             ),
           ),
           // 排行/更新入口已改到首頁頂部 Tab 條（用戶指定位置）
-          IconButton(
+          LiquidIconButton(
             // 刷新首頁：清掉快取並重新抓這個源的推薦 + 周期更新
             icon: const Icon(Icons.refresh),
             tooltip: "Refresh".tl,
@@ -478,7 +478,7 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
   /// 周期更新的星期分頁。
   Widget _buildWeekdayChips(List<(int, ExplorePagePart)> weeks) {
     return SizedBox(
-      height: 46,
+      height: 52,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -508,7 +508,7 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
       child: Row(
         children: [
           Expanded(
-            child: OutlinedButton.icon(
+            child: LiquidOutlinedButton.icon(
               // 换一换：只換【這個分區】的一批（各分區種子獨立，互不連動）
               onPressed: () => setState(() =>
                   _seeds[part.title] = (_seeds[part.title] ?? 0) + 1),
@@ -518,7 +518,7 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: OutlinedButton.icon(
+            child: LiquidOutlinedButton.icon(
               // 查看更多：用 App 的漫畫列表樣式直直列出（最多 10 本）
               onPressed: () => context.to(
                 () => HomeSectionListPage(

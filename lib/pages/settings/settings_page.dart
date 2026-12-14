@@ -523,7 +523,8 @@ class _SettingsDetailPage extends StatelessWidget {
   final String? fallbackTitle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context)=>PlainUiScope(child:Builder(builder:_buildPlain));
+  Widget _buildPlain(BuildContext context) {
     final page = _buildPage();
     return Material(
       child: focusTitle == null
