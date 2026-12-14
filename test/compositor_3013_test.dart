@@ -18,7 +18,9 @@ import 'package:venera/utils/translations.dart';
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(()async{await AppTranslation.init();});
+  tearDown((){debugDefaultTargetPlatformOverride=null;});
   setUp(()async{
+    debugDefaultTargetPlatformOverride=TargetPlatform.iOS;
     appdata.settings['language']='en-US';
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemGlass.bridge,(call)async=>call.method=='supportsGlass'?true:null);
@@ -73,7 +75,7 @@ void main(){
     final row=find.ancestor(of:find.text('First source'),matching:find.byKey(const ValueKey('source-row:a')));
     await tester.tap(find.descendant(of:row,matching:find.byIcon(Icons.delete_outline)));await tester.pumpAndSettle();
     expect(appdata.settings['searchSources'],['b','c']);
-    final reorder=tester.widget<ReorderableListView>(find.byType(ReorderableListView));reorder.onReorder(0,2);await tester.pumpAndSettle();
+    final reorder=tester.widget<ReorderableListView>(find.byType(ReorderableListView));reorder.onReorder!(0,2);await tester.pumpAndSettle();
     expect(appdata.settings['searchSources'],['c','b']);expect(tester.takeException(),isNull);
     await tester.pumpWidget(const SizedBox());await appdata.saveData(false);await temp.delete(recursive:true);
   });
@@ -88,8 +90,10 @@ void main(){
     final gesture=await tester.startGesture(const Offset(2,200));await gesture.moveBy(const Offset(180,0));await tester.pump(const Duration(milliseconds:80));
     expect(find.text('Retained control'),findsOneWidget);expect(find.byType(UiKitView),findsNothing);
     final render=boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image=await render.toImage(pixelRatio:1);final bytes=await image.toByteData(format:ui.ImageByteFormat.rawRgba);
-    expect(bytes!.lengthInBytes,greaterThan(100));image.dispose();
+    await tester.runAsync(()async{
+      final image=await render.toImage(pixelRatio:1);final bytes=await image.toByteData(format:ui.ImageByteFormat.rawRgba);
+      expect(bytes!.lengthInBytes,greaterThan(100));image.dispose();
+    });
     await gesture.cancel();await tester.pumpAndSettle();expect(tester.takeException(),isNull);
     await tester.pumpWidget(const SizedBox());debugDefaultTargetPlatformOverride=null;
   });
