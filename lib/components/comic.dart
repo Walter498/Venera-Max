@@ -811,7 +811,7 @@ class ComicTile extends StatelessWidget {
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Material(
+          child: VeneraGlass(borderRadius:BorderRadius.circular(tokens.cardRadius),child:Material(
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(tokens.cardRadius),
             clipBehavior: Clip.antiAlias,
@@ -865,7 +865,7 @@ class ComicTile extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          )),
         );
       },
     );

@@ -1,3 +1,4 @@
+import CoreText
 import Flutter
 import UIKit
 import SwiftUI
@@ -58,15 +59,7 @@ private final class GlassControl: NSObject, FlutterPlatformView {
     channel.setMethodCallHandler { [weak self] call, result in
       if call.method == "update", let data = call.arguments as? [String: Any] {
         self?.apply(data)
-        DispatchQueue.main.async { [weak self] in
-          guard let node=self?.node, node.bounds.width>0, node.bounds.height>0 else { result(nil);return }
-          node.layoutIfNeeded()
-          let format=UIGraphicsImageRendererFormat();format.scale=1.5
-          let image=UIGraphicsImageRenderer(bounds:node.bounds,format:format).image { _ in
-            node.drawHierarchy(in:node.bounds,afterScreenUpdates:false)
-          }
-          result(image.pngData().map { FlutterStandardTypedData(bytes:$0) })
-        }
+        result(nil)
       } else { result(FlutterMethodNotImplemented) }
     }
   }
@@ -74,6 +67,7 @@ private final class GlassControl: NSObject, FlutterPlatformView {
 
   private func apply(_ data: [String: Any]) {
     options = data
+    VeneraTypeface.update(data)
     node.overrideUserInterfaceStyle = (data["dark"] as? Bool == true) ? .dark : .light
     let selected = data["index"] as? Int ?? -1
     let enabled = data["enabled"] as? Bool ?? true
@@ -140,6 +134,11 @@ private final class GlassControl: NSObject, FlutterPlatformView {
       config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4)
       if strong { config.baseBackgroundColor = color ?? .systemBlue; config.baseForegroundColor = .white }
       else { config.baseForegroundColor = color ?? .label }
+      if !VeneraTypeface.name.isEmpty {
+        config.titleTextAttributesTransformer=UIConfigurationTextAttributesTransformer { input in
+          var output=input;output.font=VeneraTypeface.font(.body);return output
+        }
+      }
       button.configuration = config
       button.titleLabel?.adjustsFontForContentSizeCategory = true
       button.titleLabel?.adjustsFontSizeToFitWidth = true
@@ -223,12 +222,12 @@ private struct ActionSheetContent: View {
       VStack(alignment: .leading, spacing: 3) {
         Text(entry.title).fontWeight(.medium).fixedSize(horizontal: false, vertical: true)
         if let subtitle = entry.subtitle {
-          Text(subtitle).font(.caption).foregroundStyle(.secondary)
+          Text(subtitle).font(VeneraTypeface.swiftFont(.caption)).foregroundStyle(.secondary)
         }
       }
       Spacer(minLength: 0)
       if entry.selected { Image(systemName: "checkmark") }
-    }.font(.subheadline).frame(maxWidth: .infinity, minHeight: 28).multilineTextAlignment(.leading)
+    }.font(VeneraTypeface.swiftFont(.subheadline)).frame(maxWidth: .infinity, minHeight: 28).multilineTextAlignment(.leading)
   }
   private var groups: [String] {
     entries.filter { !$0.primary && !$0.destructive }.reduce(into: [String]()) { keys, row in
@@ -246,8 +245,8 @@ private struct ActionSheetContent: View {
                   .clipShape(RoundedRectangle(cornerRadius: 9)).accessibilityHidden(true)
               }
               VStack(alignment: .leading, spacing: 5) {
-                Text(title).font(.title3.bold()).fixedSize(horizontal: false, vertical: true)
-                if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
+                Text(title).font(VeneraTypeface.swiftFont(.title3).bold()).fixedSize(horizontal: false, vertical: true)
+                if let subtitle { Text(subtitle).font(VeneraTypeface.swiftFont(.subheadline)).foregroundStyle(.secondary) }
               }
             }
           }
@@ -257,7 +256,7 @@ private struct ActionSheetContent: View {
           }
           ForEach(groups, id: \.self) { group in
             let rows = entries.filter { !$0.primary && !$0.destructive && $0.group == group }
-            if !group.isEmpty { Text(group).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary) }
+            if !group.isEmpty { Text(group).font(VeneraTypeface.swiftFont(.subheadline).weight(.semibold)).foregroundStyle(.secondary) }
             GlassEffectContainer(spacing: 6) {
               LazyVGrid(columns: Array(repeating:GridItem(.flexible(minimum:0),spacing:8),count:typeSize.isAccessibilitySize ? 1:2), spacing: 8) {
                 ForEach(rows) { entry in
@@ -441,27 +440,28 @@ final class GlassTextInput: UIVisualEffectView, UITextFieldDelegate, UITextViewD
   private var activeInput:UIView { multiline ? textView:field }
   private var event: ((String,String)->Void)?
   private var focusedOnce = false
+  private var wantsFocus=false
   override init(effect: UIVisualEffect?) {
     let glass = UIGlassEffect(); glass.isInteractive = true
     super.init(effect: glass)
     clipsToBounds = true
     field.borderStyle = .none
     field.clearButtonMode = .whileEditing
-    field.font = .preferredFont(forTextStyle: .body)
+    field.font = VeneraTypeface.font(.body)
     field.adjustsFontForContentSizeCategory = true
     field.textColor = .label
     field.delegate = self
     field.addTarget(self, action:#selector(changed), for:.editingChanged)
     contentView.addSubview(field)
     textView.backgroundColor = .clear
-    textView.font = .preferredFont(forTextStyle:.body)
+    textView.font = VeneraTypeface.font(.body)
     textView.adjustsFontForContentSizeCategory=true
     textView.textColor = .label
     textView.textContainerInset=UIEdgeInsets(top:10,left:9,bottom:10,right:9)
     textView.delegate=self
     textView.isHidden=true
     contentView.addSubview(textView)
-    placeholder.font = .preferredFont(forTextStyle:.body)
+    placeholder.font = VeneraTypeface.font(.body)
     placeholder.textColor = .placeholderText
     placeholder.isUserInteractionEnabled=false
     contentView.addSubview(placeholder)
@@ -475,6 +475,7 @@ final class GlassTextInput: UIVisualEffectView, UITextFieldDelegate, UITextViewD
   }
   func configure(_ data:[String:Any], event:@escaping (String,String)->Void) {
     self.event=event
+    field.font=VeneraTypeface.font(.body);textView.font=VeneraTypeface.font(.body);placeholder.font=VeneraTypeface.font(.body)
     multiline=data["multiline"] as? Bool == true
     field.isHidden=multiline;textView.isHidden = !multiline
     placeholder.text=data["hint"] as? String
@@ -489,12 +490,19 @@ final class GlassTextInput: UIVisualEffectView, UITextFieldDelegate, UITextViewD
     field.returnKeyType=data["search"] as? Bool == true ? .search : .done
     field.autocorrectionType=data["search"] as? Bool == true ? .no : .default
     field.accessibilityLabel=data["hint"] as? String
-    if data["autofocus"] as? Bool == true && !focusedOnce {
-      focusedOnce=true
-      DispatchQueue.main.async { [weak self] in self?.activeInput.becomeFirstResponder() }
+    field.accessibilityIdentifier=data["hint"] as? String
+    if data["autofocus"] as? Bool == true && !focusedOnce { wantsFocus=true }
+    if data["requestFocus"] as? Bool == true { wantsFocus=true }
+    if data["dismissFocus"] as? Bool == true { wantsFocus=false;activeInput.resignFirstResponder() }
+    focusIfReady()
+  }
+  override func didMoveToWindow(){super.didMoveToWindow();focusIfReady()}
+  private func focusIfReady(){
+    guard wantsFocus,window != nil,!activeInput.isFirstResponder else{return}
+    DispatchQueue.main.async { [weak self] in
+      guard let self,self.window != nil,self.wantsFocus else{return}
+      self.focusedOnce=true;self.wantsFocus=false;self.activeInput.becomeFirstResponder()
     }
-    if data["requestFocus"] as? Bool == true && !activeInput.isFirstResponder { activeInput.becomeFirstResponder() }
-    if data["dismissFocus"] as? Bool == true { activeInput.resignFirstResponder() }
   }
   @objc private func changed(){ event?("text",field.text ?? "") }
   func textFieldShouldReturn(_ textField:UITextField)->Bool {
@@ -512,7 +520,7 @@ final class GlassSettingRow: UIVisualEffectView {
   private let button=UIButton(type:.system)
   private let title=UILabel(), detail=UILabel(), value=UILabel()
   private let toggle=UISwitch(), arrow=UIImageView(image:UIImage(systemName:"chevron.right"))
-  private let reset=UIButton(type:.system)
+  private let reset=UIButton(type:.system), help=UIButton(type:.system)
   private var event:((String)->Void)?
   override init(effect:UIVisualEffect?) {
     let glass=UIGlassEffect();glass.isInteractive=true
@@ -522,7 +530,7 @@ final class GlassSettingRow: UIVisualEffectView {
     value.font = .preferredFont(forTextStyle:.subheadline);value.textColor = .secondaryLabel;value.textAlignment = .right
     title.adjustsFontForContentSizeCategory=true;detail.adjustsFontForContentSizeCategory=true
     arrow.tintColor = .tertiaryLabel;arrow.contentMode = .scaleAspectFit
-    for view in [button,title,detail,value,toggle,arrow,reset] { contentView.addSubview(view) }
+    for view in [button,title,detail,value,toggle,arrow,reset,help] { contentView.addSubview(view) }
     title.isUserInteractionEnabled=false;detail.isUserInteractionEnabled=false;value.isUserInteractionEnabled=false
     button.addTarget(self,action:#selector(tap),for:.primaryActionTriggered)
     let hold=UILongPressGestureRecognizer(target:self,action:#selector(held(_:)))
@@ -531,14 +539,19 @@ final class GlassSettingRow: UIVisualEffectView {
     reset.setImage(UIImage(systemName:"arrow.uturn.backward"),for:.normal)
     reset.accessibilityLabel="Use inherited value"
     reset.addTarget(self,action:#selector(resetValue),for:.primaryActionTriggered)
+    help.setImage(UIImage(systemName:"questionmark.circle"),for:.normal)
+    help.accessibilityLabel="帮助"
+    help.addTarget(self,action:#selector(showHelp),for:.primaryActionTriggered)
   }
   required init?(coder:NSCoder){fatalError()}
   func configure(_ data:[String:Any],event:@escaping(String)->Void) {
     self.event=event;title.text=data["title"] as? String;detail.text=data["subtitle"] as? String
+    title.font=VeneraTypeface.font(.body);detail.font=VeneraTypeface.font(.caption1);value.font=VeneraTypeface.font(.subheadline)
     value.text=data["value"] as? String
     toggle.isHidden=data["toggle"] == nil
     if let on=data["toggle"] as? Bool, !toggle.isTracking { toggle.isOn=on }
     reset.isHidden=data["reset"] as? Bool != true
+    help.isHidden=data["help"] as? Bool != true
     arrow.isHidden=data["chevron"] as? Bool != true
     button.isEnabled=data["enabled"] as? Bool != false
     toggle.isEnabled=button.isEnabled
@@ -547,6 +560,7 @@ final class GlassSettingRow: UIVisualEffectView {
   override func layoutSubviews() {
     super.layoutSubviews();layer.cornerRadius=14;button.frame=bounds
     var right=bounds.width-14
+    if !help.isHidden {help.frame=CGRect(x:right-32,y:(bounds.height-36)/2,width:32,height:36);right-=36}
     if !toggle.isHidden {toggle.frame=CGRect(x:right-51,y:(bounds.height-31)/2,width:51,height:31);right-=61}
     if !arrow.isHidden {arrow.frame=CGRect(x:right-12,y:(bounds.height-16)/2,width:12,height:16);right-=22}
     if !reset.isHidden {reset.frame=CGRect(x:right-36,y:(bounds.height-36)/2,width:36,height:36);right-=40}
@@ -561,5 +575,48 @@ final class GlassSettingRow: UIVisualEffectView {
   @objc private func tap(){event?(toggle.isHidden ? "tap":"toggle")}
   @objc private func change(){event?("toggle")}
   @objc private func resetValue(){event?("reset")}
+  @objc private func showHelp(){event?("help")}
   @objc private func held(_ gesture:UILongPressGestureRecognizer){if gesture.state == .began {event?("hold")}}
+}
+
+/// Shared typography for UIKit controls and SwiftUI screens.
+enum VeneraTypeface {
+  static var name=""
+  static var scale:CGFloat=1
+  static func register(_ path:String)throws->[String]{
+    let url=URL(fileURLWithPath:path).standardizedFileURL
+    guard url.path.hasPrefix(NSHomeDirectory()+"/"),["ttf","otf","ttc"].contains(url.pathExtension.lowercased()) else {
+      throw NSError(domain:"font",code:1,userInfo:[NSLocalizedDescriptionKey:"无效的字体文件路径"])
+    }
+    let descriptors=CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor] ?? []
+    let names=descriptors.compactMap{CTFontDescriptorCopyAttribute($0,kCTFontNameAttribute) as? String}
+    guard !names.isEmpty else{throw NSError(domain:"font",code:2,userInfo:[NSLocalizedDescriptionKey:"字体不包含可用字形"])}
+    if !names.contains(where:{UIFont(name:$0,size:16) != nil}){
+      var error:Unmanaged<CFError>?
+      guard CTFontManagerRegisterFontsForURL(url as CFURL,.process,&error) else {
+        if let error {throw error.takeRetainedValue() as Error}
+        throw NSError(domain:"font",code:3)
+      }
+    }
+    return names.filter{UIFont(name:$0,size:16) != nil}
+  }
+  static func update(_ data:[String:Any]){
+    name=data["fontName"] as? String ?? data["name"] as? String ?? ""
+    scale=CGFloat(min(1.3,max(0.85,(data["fontScale"] as? NSNumber ?? data["scale"] as? NSNumber)?.doubleValue ?? 1)))
+  }
+  static func font(_ style:UIFont.TextStyle)->UIFont{
+    let size=UIFont.preferredFont(forTextStyle:style).pointSize*scale
+    return UIFont(name:name,size:size) ?? UIFont.systemFont(ofSize:size)
+  }
+  static func swiftFont(_ style:Font.TextStyle)->Font{
+    let sizes:[Font.TextStyle:CGFloat]=[.largeTitle:34,.title:28,.title2:22,.title3:20,.headline:17,.body:17,.callout:16,.subheadline:15,.footnote:13,.caption:12,.caption2:11]
+    return swiftFont(sizes[style] ?? 17)
+  }
+  static func swiftFont(_ size:CGFloat)->Font{
+    name.isEmpty ? .system(size:size*scale):.custom(name,size:size*scale)
+  }
+  static func apply(_ view:UIView){
+    if let label=view as? UILabel,let font=label.font,let chosen=UIFont(name:name,size:font.pointSize){label.font=chosen}
+    for child in view.subviews {apply(child)}
+  }
 }

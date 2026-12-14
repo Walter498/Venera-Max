@@ -69,7 +69,7 @@ private struct GlassChoice: View {
   let action: () -> Void
   @ViewBuilder var body: some View {
     let label = HStack(spacing: 4) {
-      if selected { Image(systemName: "checkmark").font(.caption.weight(.bold)) }
+      if selected { Image(systemName: "checkmark").font(VeneraTypeface.swiftFont(.caption).weight(.bold)) }
       Text(title).font(.system(size:14,weight:selected ? .semibold : .medium))
         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
     }.frame(minHeight:24)
@@ -110,15 +110,15 @@ private struct CatalogBook: View {
             if book["favorite"] as? Bool == true { Image(systemName:"bookmark.fill").foregroundStyle(.green) }
             if book["later"] as? Bool == true { Image(systemName:"clock.fill").foregroundStyle(.orange) }
             if book["collection"] as? Bool == true { Image(systemName:"folder.fill").foregroundStyle(.purple) }
-          }.font(.caption).padding(3).shadow(radius:1)
+          }.font(VeneraTypeface.swiftFont(.caption)).padding(3).shadow(radius:1)
         }
         .overlay(alignment:.bottomLeading) {
           if let note = book["note"] as? String, !note.isEmpty {
-            Text(note).font(.caption2.weight(.semibold)).lineLimit(2).foregroundStyle(.white)
+            Text(note).font(VeneraTypeface.swiftFont(.caption2).weight(.semibold)).lineLimit(2).foregroundStyle(.white)
               .padding(4).background(.black.opacity(0.65),in:RoundedRectangle(cornerRadius:5)).padding(3)
           }
         }
-      Text(title).font(.footnote.weight(.medium)).lineLimit(2,reservesSpace:true)
+      Text(title).font(VeneraTypeface.swiftFont(.footnote).weight(.medium)).lineLimit(2,reservesSpace:true)
         .frame(maxWidth:.infinity,alignment:.leading)
     }.contentShape(Rectangle()).accessibilityElement(children:.combine)
       .accessibilityAddTraits(.isButton)
@@ -147,12 +147,12 @@ private struct LibraryList: View {
       Button { model.send("browse",index,key) } label: {
         HStack {
           VStack(alignment:.leading,spacing:5) {
-            Text(name).font(.headline)
-            Text(item["host"] as? String ?? "").font(.subheadline).foregroundStyle(.secondary)
-            Text(item["detail"] as? String ?? "").font(.footnote).foregroundStyle(.secondary)
+            Text(name).font(VeneraTypeface.swiftFont(.headline))
+            Text(item["host"] as? String ?? "").font(VeneraTypeface.swiftFont(.subheadline)).foregroundStyle(.secondary)
+            Text(item["detail"] as? String ?? "").font(VeneraTypeface.swiftFont(.footnote)).foregroundStyle(.secondary)
           }.lineLimit(nil).multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
           Spacer(minLength:4)
-          Image(systemName:"chevron.forward").font(.footnote).foregroundStyle(.secondary)
+          Image(systemName:"chevron.forward").font(VeneraTypeface.swiftFont(.footnote)).foregroundStyle(.secondary)
         }.contentShape(Rectangle())
       }.buttonStyle(.plain)
       HStack(spacing:12) {
@@ -223,12 +223,12 @@ private struct CatalogScreen: View {
     let visible = labels.indices.filter { expanded || labels.count <= 10 || $0 < 9 || selected.contains($0) }
     VStack(alignment:.leading, spacing:6) {
       HStack {
-        Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+        Text(title).font(VeneraTypeface.swiftFont(.subheadline).weight(.semibold)).foregroundStyle(.secondary)
         Spacer()
         if labels.count > 10 {
           Button { model.send("expand",0,title,r) } label: {
             Label(expanded ? "收起" : "展开",systemImage: expanded ? "chevron.up" : "chevron.down")
-              .font(.subheadline).frame(minHeight:32)
+              .font(VeneraTypeface.swiftFont(.subheadline)).frame(minHeight:32)
           }.buttonStyle(.glass)
         }
       }
@@ -246,12 +246,12 @@ private struct CatalogScreen: View {
   @ViewBuilder private var footer: some View {
     if busy { ProgressView().padding() }
     else if let error = message {
-      Text(error).font(.footnote).foregroundStyle(.secondary).padding(.horizontal,16)
+      Text(error).font(VeneraTypeface.swiftFont(.footnote)).foregroundStyle(.secondary).padding(.horizontal,16)
       Button("重试") { model.send("retry") }.buttonStyle(.glass)
     } else if model.data["more"] as? Bool == true {
       Button("加载更多") { model.send("more") }.buttonStyle(.glass)
     } else if model.books.isEmpty { Text(sources.isEmpty ? "暂无可用漫画源" : "没有结果").foregroundStyle(.secondary) }
-    else { Text("没有更多了").font(.footnote).foregroundStyle(.secondary) }
+    else { Text("没有更多了").font(VeneraTypeface.swiftFont(.footnote)).foregroundStyle(.secondary) }
   }
   private var grid: some View {
     let books = model.books
@@ -288,7 +288,7 @@ private struct CatalogScreen: View {
           let groups = model.rows
           ForEach(groups.indices,id:\.self) { i in filters(groups[i],at:i) }
           if let text = model.data["summary"] as? String, !text.isEmpty {
-            Text(text).font(.footnote).foregroundStyle(.secondary).frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,16)
+            Text(text).font(VeneraTypeface.swiftFont(.footnote)).foregroundStyle(.secondary).frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,16)
           }
           grid
           footer
@@ -349,19 +349,12 @@ final class CatalogPlatformView: NSObject, FlutterPlatformView {
       self.root.overrideUserInterfaceStyle = data["dark"] as? Bool == true ? .dark : .light
       self.root.host.overrideUserInterfaceStyle = self.root.overrideUserInterfaceStyle
       self.root.host.safeAreaRegions = data["screen"] as? String == "detailControls" ? [] : .container
+      VeneraTypeface.update(data)
       self.model.data = data
       self.root.backgroundColor = self.model.paper
       self.root.host.view.backgroundColor = self.model.paper
       self.root.host.view.isOpaque = true
-      DispatchQueue.main.async { [weak self] in
-        guard let self,self.root.bounds.width>0,self.root.bounds.height>0 else{result(nil);return}
-        self.root.layoutIfNeeded()
-        let format=UIGraphicsImageRendererFormat();format.scale=1
-        let image=UIGraphicsImageRenderer(bounds:self.root.bounds,format:format).image { _ in
-          self.root.drawHierarchy(in:self.root.bounds,afterScreenUpdates:false)
-        }
-        result(image.pngData().map{FlutterStandardTypedData(bytes:$0)})
-      }
+      result(nil)
     }
   }
   func view() -> UIView { root }
@@ -403,10 +396,10 @@ private struct HomeFeedScreen: View {
         } label: {
           HStack { Text(data["title"] as? String ?? ""); Spacer();
             Image(systemName:(data["indices"] as? [Int] ?? []).isEmpty ? "chevron.right" : expandedSections.contains(id) ? "chevron.up" : "chevron.down") }
-            .font(.headline).foregroundStyle(.primary).frame(minHeight:34)
+            .font(VeneraTypeface.swiftFont(.headline)).foregroundStyle(.primary).frame(minHeight:34)
         }.buttonStyle(.glass)
       } else {
-        Text(data["title"] as? String ?? "").font(.title3.weight(.semibold))
+        Text(data["title"] as? String ?? "").font(VeneraTypeface.swiftFont(.title3).weight(.semibold))
       }
       if let labels = data["weekdays"] as? [String], !labels.isEmpty {
         ScrollView(.horizontal,showsIndicators:false) {
@@ -440,11 +433,11 @@ private struct HomeFeedScreen: View {
   @ViewBuilder private func sectionActions(_ id:String,_ index:Int) -> some View {
     Button { model.send("shuffle",0,id,index) } label: {
       Label(model.data["shuffleLabel"] as? String ?? "换一换",systemImage:"arrow.triangle.2.circlepath")
-        .font(.body.weight(.medium)).frame(maxWidth:.infinity,minHeight:34)
+        .font(VeneraTypeface.swiftFont(.body).weight(.medium)).frame(maxWidth:.infinity,minHeight:34)
     }.buttonStyle(.glass)
     Button { model.send("sectionMore",0,id,index) } label: {
       Label(model.data["moreLabel"] as? String ?? "查看更多",systemImage:"chevron.right")
-        .font(.body.weight(.medium)).frame(maxWidth:.infinity,minHeight:34)
+        .font(VeneraTypeface.swiftFont(.body).weight(.medium)).frame(maxWidth:.infinity,minHeight:34)
     }.buttonStyle(.glass)
   }
   var body: some View {
@@ -486,7 +479,7 @@ private struct HomeFeedScreen: View {
           }}
           if model.data["loading"] as? Bool == true { ProgressView().frame(maxWidth:.infinity).padding() }
           if let error = model.data["error"] as? String {
-            Text(error).font(.footnote).foregroundStyle(.secondary).padding(.horizontal,16)
+            Text(error).font(VeneraTypeface.swiftFont(.footnote)).foregroundStyle(.secondary).padding(.horizontal,16)
             Button("重试") { model.send("refresh") }.buttonStyle(.glass).padding(.horizontal,16)
           }
           let groups = self.sections
@@ -515,8 +508,8 @@ private struct NativeToolButton: View {
       if data["loading"] as? Bool == true { ProgressView().controlSize(.small) }
       else if let icon = data["icon"] as? String { Image(systemName:icon) }
       Text(data["title"] as? String ?? "").lineLimit(2).fixedSize(horizontal:false,vertical:true)
-      if selected && !primary { Image(systemName:"checkmark").font(.caption.weight(.bold)) }
-    }.font(.subheadline.weight(.medium)).frame(minHeight:32).padding(.horizontal,2)
+      if selected && !primary { Image(systemName:"checkmark").font(VeneraTypeface.swiftFont(.caption).weight(.bold)) }
+    }.font(VeneraTypeface.swiftFont(.subheadline).weight(.medium)).frame(minHeight:32).padding(.horizontal,2)
   }
   @ViewBuilder private var control: some View {
     if primary {

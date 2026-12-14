@@ -702,7 +702,7 @@ class _ReaderState extends State<Reader>
         initialEntries: [
           OverlayEntry(
             builder: (context) {
-              return _ReaderScaffold(
+              return GlassControlScope(child:_ReaderScaffold(
                 child: _ReaderGestureDetector(
                   child: _ReaderImages(
                     // Explicit chapter/mode changes remount once. Seamless
@@ -710,7 +710,7 @@ class _ReaderState extends State<Reader>
                     key: Key('reader_$chapterJumpNonce'),
                   ),
                 ),
-              );
+              ));
             },
           ),
         ],

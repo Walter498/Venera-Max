@@ -751,8 +751,8 @@ class _PopupWindowSetting extends StatelessWidget {
   }
 }
 
-class _MultiPagesFilter extends StatefulWidget {
-  const _MultiPagesFilter({
+class SourceOrderSettings extends StatefulWidget {
+  const SourceOrderSettings({
     required this.title,
     required this.settingsIndex,
     required this.pages,
@@ -766,21 +766,21 @@ class _MultiPagesFilter extends StatefulWidget {
   final Map<String, String> pages;
 
   @override
-  State<_MultiPagesFilter> createState() => _MultiPagesFilterState();
+  State<SourceOrderSettings> createState() => SourceOrderSettingsState();
 }
 
-class _MultiPagesFilterState extends State<_MultiPagesFilter> {
+class SourceOrderSettingsState extends State<SourceOrderSettings> {
   late List<String> keys;
 
   @override
   void initState() {
-    keys = List.from(appdata.settings[widget.settingsIndex]);
-    keys.remove("");
+    keys = (appdata.settings[widget.settingsIndex] as List? ?? const []).whereType<String>().where(widget.pages.containsKey).toSet().toList();
     super.initState();
   }
 
   @override
   void dispose() {
+    scrollController.dispose();
     super.dispose();
     Future.microtask(() {
       updateSetting();
@@ -793,42 +793,14 @@ class _MultiPagesFilterState extends State<_MultiPagesFilter> {
 
   @override
   Widget build(BuildContext context) {
-    var tiles = keys.map((e) => buildItem(e)).toList();
-
-    var view = ReorderableBuilder<String>(
-      key: reorderWidgetKey,
-      scrollController: scrollController,
-      longPressDelay: App.isDesktop
-          ? const Duration(milliseconds: 100)
-          : const Duration(milliseconds: 500),
-      dragChildBoxDecoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 5,
-            offset: Offset(0, 2),
-            spreadRadius: 2,
-          ),
-        ],
-      ),
-      onReorder: (reorderFunc) {
-        setState(() {
-          keys = List.from(reorderFunc(keys));
-        });
-      },
-      children: tiles,
-      builder: (children) {
-        return GridView(
-          key: _key,
-          controller: scrollController,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 1,
-            mainAxisExtent: 48,
-          ),
-          children: children,
-        );
-      },
+    final view=ReorderableListView.builder(
+      scrollController:scrollController,
+      buildDefaultDragHandles:false,
+      itemCount:keys.length,
+      onReorder:(from,to){setState((){if(to>from)to--;final key=keys.removeAt(from);keys.insert(to,key);});updateSetting();},
+      itemBuilder:(context,index)=>SizedBox(key:ValueKey(keys[index]),height:64,
+        child:Row(children:[Expanded(child:buildItem(keys[index])),
+          ReorderableDragStartListener(index:index,child:const SizedBox(width:48,height:48,child:Icon(Icons.drag_handle)))])),
     );
 
     return PopUpWidgetScaffold(
@@ -881,19 +853,15 @@ class _MultiPagesFilterState extends State<_MultiPagesFilter> {
           setState(() {
             keys.remove(key);
           });
+          updateSetting();
         },
         icon: const Icon(Icons.delete_outline),
       ),
     );
 
-    return LiquidListTile(
-      title: Text(widget.pages[key] ?? "(Invalid) $key"),
-      key: Key(key),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [removeButton, const Icon(Icons.drag_handle)],
-      ),
-    );
+    return Padding(padding:const EdgeInsets.symmetric(horizontal:12,vertical:4),
+      child:Row(children:[Expanded(child:Text(widget.pages[key]??'(Invalid) $key',maxLines:2,overflow:TextOverflow.ellipsis)),
+        removeButton]));
   }
 
   void showAddDialog() {
@@ -966,6 +934,7 @@ class _MultiPagesFilterState extends State<_MultiPagesFilter> {
                           this.setState(() {
                             keys.addAll(selected);
                           });
+                          updateSetting();
                           Navigator.pop(context);
                         }
                       : null,
@@ -980,7 +949,7 @@ class _MultiPagesFilterState extends State<_MultiPagesFilter> {
   }
 
   void updateSetting() {
-    appdata.settings[widget.settingsIndex] = keys;
+    appdata.settings[widget.settingsIndex] = List<String>.of(keys);
     appdata.saveData();
   }
 }

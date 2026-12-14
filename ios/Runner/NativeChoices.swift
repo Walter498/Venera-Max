@@ -38,7 +38,7 @@ private struct NativeChoiceSheet: View {
               if immediate { commit(index) }
             } label: {
               HStack(spacing: 12) {
-                Text(options[index]).font(.body).foregroundStyle(.primary)
+                Text(options[index]).font(VeneraTypeface.swiftFont(.body)).foregroundStyle(.primary)
                   .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Image(systemName: selection == index ? "checkmark.circle.fill" : "circle")

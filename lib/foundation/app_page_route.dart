@@ -58,7 +58,7 @@ class AppPageRoute<T> extends PageRoute<T> with _AppRouteTransitionMixin {
     super.settings,
     this.maintainState = true,
     super.fullscreenDialog,
-    super.allowSnapshotting = true,
+    super.allowSnapshotting = false,
     super.barrierDismissible = false,
     this.enableIOSGesture = true,
     this.preventRebuild = true,

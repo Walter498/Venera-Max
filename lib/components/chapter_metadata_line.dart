@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:venera/components/components.dart' show VeneraGlass,SystemGlass;
 import 'package:venera/foundation/chapter_metadata.dart';
 
 /// Dates and live likes stay outside artwork in both chapter layouts.
@@ -56,7 +57,7 @@ class ChapterMetadataLine extends StatelessWidget {
 class ChapterCardLayout {
   static int coverColumns(double width) => math.max(4, (width / 110).floor());
   static double coverExtent(BuildContext context, double width) =>
-      width * 0.82 + 8 + MediaQuery.textScalerOf(context).scale(66);
+      width * 0.82 + 8 + MediaQuery.textScalerOf(context).scale(72);
   static double textExtent(BuildContext context) =>
       24 + MediaQuery.textScalerOf(context).scale(40);
 }
@@ -90,7 +91,8 @@ class ChapterCoverCaption extends StatelessWidget {
   final Color? titleColor;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) {
+    final content=Column(
     crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SizedBox(height: MediaQuery.textScalerOf(context).scale(34),
         child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
@@ -100,4 +102,7 @@ class ChapterCoverCaption extends StatelessWidget {
       ChapterMetadataLine(metadata: metadata, stacked: true),
     ],
   );
+    return SystemGlass.enabled?VeneraGlass(borderRadius:BorderRadius.circular(10),
+      child:Padding(padding:const EdgeInsets.symmetric(horizontal:5,vertical:3),child:content)):content;
+  }
 }

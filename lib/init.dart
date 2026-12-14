@@ -1,3 +1,4 @@
+import 'package:venera/foundation/app_typeface.dart';
 import 'dart:async';
 
 import 'package:display_mode/display_mode.dart';
@@ -58,6 +59,7 @@ Future<void> init({bool interactive = true}) async {
     startAppLinkCapture();
   }
   await appdata.init().wait();
+  await AppTypeface.initialize().wait();
   await AppTranslation.init().wait();
   if (App.isWindows) {
     Timer.periodic(const Duration(seconds: 1), (_) {

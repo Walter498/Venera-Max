@@ -34,23 +34,18 @@ class CommentPresentation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    Widget preview(Comment reply) => Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(reply.userName, style: TextStyle(fontSize: fontSize - 1, fontWeight: FontWeight.w600)),
-        CommentMetadata(comment: reply, fontSize: fontSize - 2),
-        if (reply.time != null) Text(reply.time!, style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant)),
-        const SizedBox(height: 4),
-        CommentContent(text: reply.content, fontSize: fontSize, selectable: selectable),
-        if (onReply != null) Align(alignment: Alignment.centerRight,
-          child: LiquidTextButton(onPressed: onReply, child: const Text('查看回复详情'))),
-      ]));
-    return Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Widget preview(Comment reply) => Padding(padding:const EdgeInsets.only(top:8),
+      child:VeneraGlass(borderRadius:BorderRadius.circular(12),child:Padding(padding:const EdgeInsets.all(12),
+        child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(reply.userName,style:TextStyle(fontSize:fontSize-1,fontWeight:FontWeight.w600)),
+          CommentMetadata(comment:reply,fontSize:fontSize-2),
+          if(reply.time!=null)Text(reply.time!,style:TextStyle(fontSize:12,color:colors.onSurfaceVariant)),
+          const SizedBox(height:4),CommentContent(text:reply.content,fontSize:fontSize,selectable:selectable),
+          if(onReply!=null)Align(alignment:Alignment.centerRight,
+            child:LiquidTextButton(onPressed:onReply,child:const Text('查看回复详情'))),
+        ]))));
+    return Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child:VeneraGlass(borderRadius:BorderRadius.circular(16),child:Padding(padding:const EdgeInsets.all(12),child:Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         CommentAvatar(url: comment.avatar, sourceKey: sourceKey),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -64,7 +59,7 @@ class CommentPresentation extends StatelessWidget {
           for (final reply in comment.effectiveReplyPreviews) preview(reply),
           if (actions != null) actions! else CommentReadOnlyStats(comment: comment, onReply: onReply),
         ])),
-      ]));
+      ]))));
   }
 }
 

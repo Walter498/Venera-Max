@@ -47,7 +47,13 @@ import Foundation // 添加此行
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
     methodChannel.setMethodCallHandler { (call, result) in
-      if call.method == "supportsGlass" {
+      if call.method == "registerFont",let data=call.arguments as? [String:Any],let path=data["path"] as? String {
+        do{result(try VeneraTypeface.register(path))}catch{result(FlutterError(code:"font",message:error.localizedDescription,details:nil))}
+      } else if call.method == "setTypeface",let data=call.arguments as? [String:Any] {
+        VeneraTypeface.update(data)
+        if let view=self.flutterViewController?.view {VeneraTypeface.apply(view)}
+        result(nil)
+      } else if call.method == "supportsGlass" {
         if #available(iOS 26.0, *) { result(true) } else { result(false) }
       } else if call.method == "confirmAction", #available(iOS 26.0, *) {
         guard let parent = self.flutterViewController, parent.presentedViewController == nil,

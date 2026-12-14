@@ -59,6 +59,9 @@ import 'package:venera/utils/sync_config_transfer.dart';
 import 'package:venera/utils/sync_skip.dart';
 import 'package:venera/utils/translations.dart';
 
+import 'package:venera/foundation/app_typeface.dart';
+import 'package:venera/pages/settings/typeface_settings.dart';
+
 part 'reader.dart';
 part 'translation_languages_settings.dart';
 part 'translation_models_settings.dart';

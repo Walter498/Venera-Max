@@ -206,11 +206,11 @@ class _SettingsGroup extends StatelessWidget {
               ),
             ),
           Material(
-            color: colors.surface,
+            color: SystemGlass.enabled?Colors.transparent:colors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
               side: BorderSide(
-                color: colors.outlineVariant.withValues(alpha: 0.65),
+                color: SystemGlass.enabled?Colors.transparent:colors.outlineVariant.withValues(alpha:0.65),
                 width: 0.7,
               ),
             ),

@@ -162,6 +162,10 @@ class _AppSettingsState extends State<AppSettings> {
                 common: true,
                 icon: Icons.color_lens,
                 children: [
+                  LiquidListTile(title:const Text('字体与字号'),subtitle:Text(AppTypeface.displayName),
+                    trailing:const Icon(Icons.text_fields),onTap:()async{
+                      await context.to(()=>const TypefaceSettingsPage());if(mounted)setState((){});
+                    }),
                   SelectSetting(
                     title: "Theme Color".tl,
                     settingKey: "color",

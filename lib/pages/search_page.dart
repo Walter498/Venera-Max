@@ -173,7 +173,7 @@ class _SearchPageState extends State<SearchPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || searchSources.isEmpty) return;
       focusNode.requestFocus();
-      SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+      if(!SystemGlass.enabled)SystemChannels.textInput.invokeMethod<void>('TextInput.show');
     });
   }
 

@@ -29,7 +29,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: compatibility-checks-3011
+          name: compatibility-checks-3012
           path: checks.log
   native-tabs:
     if: github.event_name == 'workflow_dispatch'
@@ -58,10 +58,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-tabs-3011
+          name: native-tabs-3012
           path: |
             build/native-tab-evidence/*.png
             build/native-tab-evidence/*.json
+  glass-regression:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          architecture: arm64
+      - name: Exercise production glass input, route, source controls and font import
+        run: bash tool/run_glass_regression.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: glass-regression-3012
+          path: build/glass-regression/
   ipa:
     runs-on: macos-26
     timeout-minutes: 50
@@ -108,12 +125,12 @@ jobs:
           mkdir -p out/Payload
           cp -R build/ios/iphoneos/Runner.app out/Payload/
           cd out
-          zip -qry "VeneraX-ios-3.0.0+3011.ipa" Payload
-          shasum -a 256 "VeneraX-ios-3.0.0+3011.ipa" | tee SHA256.txt
+          zip -qry "VeneraX-ios-3.0.0+3012.ipa" Payload
+          shasum -a 256 "VeneraX-ios-3.0.0+3012.ipa" | tee SHA256.txt
           ls -lh
       - uses: actions/upload-artifact@v4
         with:
-          name: ipa-3011
+          name: ipa-3012
           path: |
             out/*.ipa
             out/SHA256.txt

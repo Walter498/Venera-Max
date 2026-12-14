@@ -420,6 +420,9 @@ class MenuButton extends StatefulWidget {
 class _MenuButtonState extends State<MenuButton> {
   @override
   Widget build(BuildContext context) {
+    if(GlassControlScope.isolated(context))return IconButton(
+      tooltip:'more'.tl,icon:const Icon(Icons.more_horiz),color:Colors.white,
+      onPressed:()=>showMenuX(context,Offset.zero,widget.entries));
     return LiquidIconButton(
       tooltip: 'more'.tl,
       icon: const Icon(Icons.more_horiz),

@@ -374,7 +374,7 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
         NativeGlassAction('select','Select'.tl,'checkmark.circle',enterSelectMode),
       ];
       return _ComicSectionHeader(icon:Icons.view_list_rounded,title:'Chapters'.tl,horizontalPadding:0,
-        trailing:SizedBox(width:MediaQuery.sizeOf(context).width*.55,child:NativeGlassTools(actions:actions)),
+        trailing:SizedBox(width:(MediaQuery.sizeOf(context).width-104).clamp(160.0,700.0),child:NativeGlassTools(actions:actions,showAll:true)),
         titleBadge:pageState.isDetailsLoading?const _ChaptersUpdatingIndicator():null);
     }
     return _ComicSectionHeader(

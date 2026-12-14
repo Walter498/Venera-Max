@@ -370,7 +370,7 @@ Widget setCategoryPagesWidget() {
       pages[c.categoryData!.key] = c.categoryData!.title;
     }
   }
-  return _MultiPagesFilter(
+  return SourceOrderSettings(
     title: "Category Pages".tl,
     settingsIndex: "categories",
     pages: pages,
@@ -384,7 +384,7 @@ Widget setFavoritesPagesWidget() {
       pages[c.favoriteData!.key] = c.favoriteData!.title;
     }
   }
-  return _MultiPagesFilter(
+  return SourceOrderSettings(
     title: "Network Favorite Pages".tl,
     settingsIndex: "favorites",
     pages: pages,
@@ -398,7 +398,7 @@ Widget setSearchSourcesWidget() {
       pages[c.key] = c.name;
     }
   }
-  return _MultiPagesFilter(
+  return SourceOrderSettings(
     title: "Search Sources".tl,
     settingsIndex: "searchSources",
     pages: pages,
@@ -412,7 +412,7 @@ Widget setLanguageFilterSourcesWidget() {
       pages[c.key] = c.name;
     }
   }
-  return _MultiPagesFilter(
+  return SourceOrderSettings(
     title: "Language Filter Sources".tl,
     settingsIndex: "languageFilterSources",
     pages: pages,

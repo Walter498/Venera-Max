@@ -589,9 +589,10 @@ class VeneraGlass extends StatelessWidget {
         borderRadius ?? BorderRadius.circular(tokens.controlRadius);
     final surface = DecoratedBox(
       decoration: BoxDecoration(
-        color: App.isIOS
-            ? (strong ? tokens.glassStrongSurface : tokens.glassSurface)
-            : (strong ? tokens.controlSurfacePressed : tokens.controlSurface),
+        color: App.isIOS?null:(strong?tokens.controlSurfacePressed:tokens.controlSurface),
+        gradient:App.isIOS?LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,
+          colors:[Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha:strong ? .82 : .62),
+            Theme.of(context).colorScheme.surfaceContainerHigh.withValues(alpha:strong ? .68 : .42)]):null,
         borderRadius: radius,
         border: border
             ? Border.all(

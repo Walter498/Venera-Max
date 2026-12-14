@@ -1,3 +1,4 @@
+import 'package:venera/foundation/app_typeface.dart';
 import 'dart:async';
 import 'package:desktop_webview_window/desktop_webview_window.dart';
 import 'package:dynamic_color/dynamic_color.dart';
@@ -556,7 +557,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         ),
         textStyle: const TextStyle(color: Colors.white, fontSize: 12),
       ),
-      fontFamily: font,
+      fontFamily: AppTypeface.family??font,
       fontFamilyFallback: fallback,
       sliderTheme: appSliderTheme(colors),
       // ExpansionTile shows top/bottom divider lines when expanded by default.
@@ -661,6 +662,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                   child: widget);
             }
 
+            widget=MediaQuery(data:MediaQuery.of(context).copyWith(
+              textScaler:TextScaler.linear(MediaQuery.textScalerOf(context).scale(1)*AppTypeface.scale)),child:widget);
             widget = OverlayWidget(widget);
             if (App.isDesktop) {
               widget = Shortcuts(
