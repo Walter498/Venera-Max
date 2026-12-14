@@ -10,6 +10,9 @@ function run(cmd,args,cwd=process.cwd()) {
 }
 run('flutter',['create','--platforms=ios','--org','local.venera','--project-name','glassprobe',root]);
 const dest = (name, text) => fs.writeFileSync(path.join(root,name),text);
+const project = 'ios/Runner.xcodeproj/project.pbxproj';
+dest(project, read(path.join(root,project)).replace(/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/g,
+  'IPHONEOS_DEPLOYMENT_TARGET = 15.1;'));
 const delegate = read('ios/Runner/AppDelegate.swift');
 const core = delegate.slice(delegate.indexOf('final class NativeTabBarFactory'), delegate.indexOf('/// Home-screen quick actions.'));
 const reg = delegate.slice(delegate.indexOf('    NativeTabBarFactory.register'),delegate.indexOf('    ReadingWidgetBridge.register'));
