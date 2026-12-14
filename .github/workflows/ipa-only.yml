@@ -79,6 +79,7 @@ jobs:
         run: |
           dart run tool/check_merged_search.dart
           flutter test test/merged_search_test.dart --reporter expanded
+          flutter analyze lib/components/native_glass.dart --no-fatal-infos --no-fatal-warnings
       - name: Swap the unreachable ONNX package for a local one
         run: python3 tool/fix_onnx_spm.py
       - name: Disable code signing

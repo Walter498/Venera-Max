@@ -99,7 +99,8 @@ class _LiquidStyledButton extends StatelessWidget {
     this.autofocus=false,this.clipBehavior=Clip.none,this.statesController});
   final _LiquidButtonKind kind;
   final VoidCallback? onPressed,onLongPress;
-  final Widget? child,leading;
+  final Widget child;
+  final Widget? leading;
   final ButtonStyle? style;
   final FocusNode? focusNode;
   final bool autofocus;
@@ -116,7 +117,7 @@ class _LiquidStyledButton extends StatelessWidget {
     if(kind==_LiquidButtonKind.text) {
       if(leading!=null)return TextButton.icon(onPressed:onPressed,onLongPress:onLongPress,
         style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
-        statesController:statesController,icon:leading,label:child!);
+        statesController:statesController,icon:leading,label:child);
       return TextButton(onPressed:onPressed,onLongPress:onLongPress,
         style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
         statesController:statesController,child:child);
@@ -124,7 +125,7 @@ class _LiquidStyledButton extends StatelessWidget {
     if(kind==_LiquidButtonKind.filled) {
       if(leading!=null)return FilledButton.icon(onPressed:onPressed,onLongPress:onLongPress,
         style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
-        statesController:statesController,icon:leading,label:child!);
+        statesController:statesController,icon:leading,label:child);
       return FilledButton(onPressed:onPressed,onLongPress:onLongPress,
         style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
         statesController:statesController,child:child);
@@ -132,7 +133,7 @@ class _LiquidStyledButton extends StatelessWidget {
     if(kind==_LiquidButtonKind.tonal) {
       if(leading!=null)return FilledButton.tonalIcon(onPressed:onPressed,onLongPress:onLongPress,
         style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
-        statesController:statesController,icon:leading,label:child!);
+        statesController:statesController,icon:leading,label:child);
       return FilledButton.tonal(onPressed:onPressed,onLongPress:onLongPress,
         style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
         statesController:statesController,child:child);
@@ -140,7 +141,7 @@ class _LiquidStyledButton extends StatelessWidget {
     if(kind==_LiquidButtonKind.outlined) {
       if(leading!=null)return OutlinedButton.icon(onPressed:onPressed,onLongPress:onLongPress,
         style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
-        statesController:statesController,icon:leading,label:child!);
+        statesController:statesController,icon:leading,label:child);
       return OutlinedButton(onPressed:onPressed,onLongPress:onLongPress,
         style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
         statesController:statesController,child:child);
