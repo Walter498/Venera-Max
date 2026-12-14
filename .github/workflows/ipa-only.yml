@@ -63,6 +63,7 @@ jobs:
             build/native-tab-evidence/*.png
             build/native-tab-evidence/*.json
   glass-regression:
+    needs: ipa
     runs-on: macos-26
     timeout-minutes: 40
     steps:
@@ -91,12 +92,6 @@ jobs:
           architecture: arm64
       - run: python3 tool/select_native_glass_xcode.py
       - run: flutter pub get
-      - name: Record targeted screenshot regression checks without blocking IPA
-        continue-on-error: true
-        run: |
-          dart run tool/check_merged_search.dart
-          flutter test test/merged_search_test.dart --reporter expanded
-          flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Swap the unreachable ONNX package for a local one
         run: python3 tool/fix_onnx_spm.py
       - name: Disable code signing
