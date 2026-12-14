@@ -1,21 +1,76 @@
+[ +224 ms] executing: sysctl hw.optional.arm64
+[  +58 ms] Exit code 0 from: sysctl hw.optional.arm64
+[   +2 ms] hw.optional.arm64: 1
+[  +42 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[        ] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[   +1 ms] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[   +2 ms] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[  +36 ms] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[   +4 ms] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[  +98 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[        ] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[   +4 ms] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[  +44 ms] executing: [/Users/runner/work/Venera-Max/Venera-Max/] /Users/runner/hostedtoolcache/flutter/stable-3.44.3-x64/flutter/bin/cache/dart-sdk/bin/dart pub --suppress-analytics --directory . get --example
 Resolving dependencies...
 Downloading packages...
-  app_links 7.2.1 (7.2.2 available)
-  app_links_linux 1.0.3 (1.0.5 available)
-  app_links_web 1.0.4 (1.0.5 available)
-  archive 4.0.9 (4.7.1 available)
-  battery_plus 7.1.1 (7.1.2 available)
   cli_util 0.4.2 (0.6.2 available)
   clock 1.1.2 (1.1.3 available)
   code_assets 1.0.0 (2.2.0 available)
   connectivity_plus 7.0.0 (7.3.2 available)
   cross_file 0.3.5+2 (0.4.0 available)
-  crypto 3.0.7 (3.0.8 available)
   dbus 0.7.12 (0.8.1 available)
-  dio 5.11.0 (5.11.1 available)
   dio_web_adapter 2.1.2 (2.2.2 available)
   dynamic_color 1.8.1 (2.1.0 available)
-  enough_convert 1.6.0 (1.7.1 available)
   file_selector_android 0.5.2+6 (0.5.2+11 available)
   file_selector_ios 0.5.3+5 (0.5.3+7 available)
   file_selector_linux 0.9.4 (0.9.4+1 available)
@@ -23,15 +78,14 @@ Downloading packages...
   file_selector_web 0.9.4+2 (0.9.5 available)
   file_selector_windows 0.9.3+5 (0.9.3+6 available)
   flex_seed_scheme 4.0.1 (5.0.1 available)
-  flutter_file_dialog 3.3.2 (3.3.6 available)
   flutter_lints 5.0.0 (6.0.0 available)
   flutter_plugin_android_lifecycle 2.0.34 (2.0.35 available)
-  flutter_reorderable_grid_view 5.7.0 (5.10.0 available)
   flutter_rust_bridge 2.11.1 (2.13.0 available)
   flutter_slidable 4.0.3 (5.2.0 available)
   glob 2.1.3 (2.2.0 available)
   hooks 1.0.3 (2.2.0 available)
-  html 0.15.6 (0.15.7 available)
+  http 1.6.0 (1.7.0 available)
+  http_parser 4.1.2 (4.1.3 available)
   image 4.8.0 (4.13.1 available)
   intl 0.20.2 (0.20.3 available)
   io 1.0.5 (1.1.0 available)
@@ -39,14 +93,13 @@ Downloading packages...
   jni_flutter 1.0.1 (1.1.0 available)
   json_annotation 4.11.0 (4.12.0 available)
   lints 5.1.1 (6.1.0 available)
-  local_auth_android 2.0.8 (2.3.1 available)
-  local_auth_darwin 2.0.3 (2.0.5 available)
+  local_auth_android 2.0.8 (2.3.2 available)
+  local_auth_darwin 2.0.3 (2.1.0 available)
   local_auth_windows 2.0.1 (2.0.2 available)
   matcher 0.12.19 (0.12.20 available)
   material_color_utilities 0.13.0 (0.13.1 available)
   meta 1.18.0 (1.19.0 available)
-  mime 2.0.0 (2.1.0 available)
-  mobile_scanner 5.2.3 (7.5.0 available)
+  mobile_scanner 5.2.3 (7.5.1 available)
   native_toolchain_c 0.17.6 (0.19.6 available)
   nm 0.5.0 (0.6.0 available)
   objective_c 9.3.0 (9.6.4 available)
@@ -57,7 +110,7 @@ Downloading packages...
   path_provider_platform_interface 2.1.2 (2.1.3 available)
   pdfium_dart 0.2.5 (0.4.4 available)
   pdfium_flutter 0.2.3 (0.4.4 available)
-  pdfrx_engine 0.4.7 (0.10.5 available)
+  pdfrx_engine 0.4.7 (0.10.7 available)
   petitparser 7.0.2 (7.3.0 available)
   platform 3.1.6 (3.2.0 available)
   posix 6.5.0 (6.5.4 available)
@@ -71,13 +124,11 @@ Downloading packages...
   sqlite3 2.9.4 (3.9.3 available)
   sqlite3_flutter_libs 0.5.42 (0.6.0+eol available)
   stack_trace 1.12.1 (1.12.2 available)
-  synchronized 3.4.2 (3.6.1+1 available)
+  synchronized 3.4.2 (3.6.1+3 available)
   syntax_highlight 0.4.0 (0.5.0 available)
   test_api 0.7.11 (0.7.16 available)
   tray_manager 0.5.3 (0.9.2 available)
-  unorm_dart 0.3.2 (0.3.4 available)
   upower 0.7.0 (0.8.0 available)
-  url_launcher 6.3.2 (6.3.3 available)
   url_launcher_android 6.3.29 (6.3.35 available)
   url_launcher_ios 6.4.1 (6.4.2 available)
   url_launcher_linux 3.2.2 (3.2.3 available)
@@ -89,270 +140,1010 @@ Downloading packages...
   win32 5.15.0 (6.4.0 available)
   window_manager 0.5.2 (0.7.2 available)
   xml 6.6.1 (7.2.0 available)
-  yaml 3.1.3 (3.1.4 available)
 Got dependencies!
-90 packages have newer versions incompatible with dependency constraints.
+77 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
+[+2272 ms] Found plugin zip_flutter at /Users/runner/.pub-cache/hosted/pub.dev/zip_flutter-0.0.13/
+[  +33 ms] Found plugin window_manager at /Users/runner/.pub-cache/hosted/pub.dev/window_manager-0.5.2/
+[   +9 ms] Found plugin screen_retriever at /Users/runner/.pub-cache/hosted/pub.dev/screen_retriever-0.2.2/
+[   +2 ms] Found plugin screen_retriever_windows at /Users/runner/.pub-cache/hosted/pub.dev/screen_retriever_windows-0.2.2/
+[   +4 ms] Found plugin screen_retriever_macos at /Users/runner/.pub-cache/hosted/pub.dev/screen_retriever_macos-0.2.2/
+[   +4 ms] Found plugin screen_retriever_linux at /Users/runner/.pub-cache/hosted/pub.dev/screen_retriever_linux-0.2.2/
+[  +40 ms] Found plugin url_launcher at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher-6.3.3/
+[   +2 ms] Found plugin url_launcher_windows at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher_windows-3.1.5/
+[   +3 ms] Found plugin url_launcher_web at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher_web-2.4.3/
+[   +4 ms] Found plugin url_launcher_macos at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher_macos-3.2.5/
+[   +1 ms] Found plugin url_launcher_linux at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher_linux-3.2.2/
+[   +1 ms] Found plugin url_launcher_ios at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher_ios-6.4.1/
+[   +2 ms] Found plugin url_launcher_android at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher_android-6.3.29/
+[   +9 ms] Found plugin tray_manager at /Users/runner/.pub-cache/hosted/pub.dev/tray_manager-0.5.3/
+[  +12 ms] Found plugin sqlite3_flutter_libs at /Users/runner/.pub-cache/hosted/pub.dev/sqlite3_flutter_libs-0.5.42/
+[  +12 ms] Found plugin share_plus at /Users/runner/.pub-cache/hosted/pub.dev/share_plus-12.0.2/
+[  +15 ms] Found plugin path_provider at /Users/runner/.pub-cache/hosted/pub.dev/path_provider-2.1.6/
+[   +2 ms] Found plugin path_provider_windows at /Users/runner/.pub-cache/hosted/pub.dev/path_provider_windows-2.3.0/
+[   +7 ms] Found plugin path_provider_linux at /Users/runner/.pub-cache/hosted/pub.dev/path_provider_linux-2.2.1/
+[   +4 ms] Found plugin path_provider_foundation at /Users/runner/.pub-cache/hosted/pub.dev/path_provider_foundation-2.6.0/
+[  +36 ms] Found plugin path_provider_android at /Users/runner/.pub-cache/hosted/pub.dev/path_provider_android-2.3.1/
+[   +4 ms] Found plugin jni_flutter at /Users/runner/.pub-cache/hosted/pub.dev/jni_flutter-1.0.1/
+[   +7 ms] Found plugin jni at /Users/runner/.pub-cache/hosted/pub.dev/jni-1.0.0/
+[  +22 ms] Found plugin rhttp at /Users/runner/.pub-cache/hosted/pub.dev/rhttp-0.15.1/
+[  +47 ms] Found plugin pdfium_flutter at /Users/runner/.pub-cache/hosted/pub.dev/pdfium_flutter-0.2.3/
+[   +1 ms] Found plugin package_info_plus at /Users/runner/.pub-cache/hosted/pub.dev/package_info_plus-8.3.1/
+[  +11 ms] Found plugin mobile_scanner at /Users/runner/.pub-cache/hosted/pub.dev/mobile_scanner-5.2.3/
+[   +1 ms] Found plugin lodepng_flutter at /Users/runner/.pub-cache/git/lodepng_flutter-ac7d05dde32e8d728102a9ff66e6b55f05d94ba1/
+[   +1 ms] Found plugin local_auth at /Users/runner/.pub-cache/hosted/pub.dev/local_auth-3.0.3/
+[   +1 ms] Found plugin local_auth_windows at /Users/runner/.pub-cache/hosted/pub.dev/local_auth_windows-2.0.1/
+[   +2 ms] Found plugin local_auth_darwin at /Users/runner/.pub-cache/hosted/pub.dev/local_auth_darwin-2.0.3/
+[   +2 ms] Found plugin local_auth_android at /Users/runner/.pub-cache/hosted/pub.dev/local_auth_android-2.0.8/
+[   +7 ms] Found plugin flutter_plugin_android_lifecycle at /Users/runner/.pub-cache/hosted/pub.dev/flutter_plugin_android_lifecycle-2.0.34/
+[  +15 ms] Found plugin flutter_saf at /Users/runner/.pub-cache/git/flutter_saf-fe182cdf40e5fa6230f451bc1d643b860f610d13/
+[   +5 ms] Found plugin flutter_qjs at /Users/runner/.pub-cache/git/flutter_qjs-8feae95df7fb00455df129ad7a0dfec1d0e8d8e4/
+[   +2 ms] Found plugin flutter_onnxruntime at /Users/runner/.pub-cache/git/flutter_onnxruntime-c0e5af7888a07d7d0ca1fcdbdf15d06023093f77/
+[   +6 ms] Found plugin flutter_memory_info at /Users/runner/.pub-cache/hosted/pub.dev/flutter_memory_info-0.0.3/
+[   +5 ms] Found plugin flutter_inappwebview at /Users/runner/.pub-cache/git/flutter_inappwebview-3ef899b3db57c911b080979f1392253b835f98ab/flutter_inappwebview/
+[   +6 ms] Found plugin flutter_inappwebview_windows at /Users/runner/.pub-cache/git/flutter_inappwebview-3ef899b3db57c911b080979f1392253b835f98ab/flutter_inappwebview_windows/
+[   +6 ms] Found plugin flutter_inappwebview_web at /Users/runner/.pub-cache/git/flutter_inappwebview-3ef899b3db57c911b080979f1392253b835f98ab/flutter_inappwebview_web/
+[   +1 ms] Found plugin flutter_inappwebview_macos at /Users/runner/.pub-cache/git/flutter_inappwebview-3ef899b3db57c911b080979f1392253b835f98ab/flutter_inappwebview_macos/
+[   +1 ms] Found plugin flutter_inappwebview_ios at /Users/runner/.pub-cache/git/flutter_inappwebview-3ef899b3db57c911b080979f1392253b835f98ab/flutter_inappwebview_ios/
+[   +1 ms] Found plugin flutter_inappwebview_android at /Users/runner/.pub-cache/git/flutter_inappwebview-3ef899b3db57c911b080979f1392253b835f98ab/flutter_inappwebview_android/
+[   +1 ms] Found plugin flutter_file_dialog at /Users/runner/.pub-cache/hosted/pub.dev/flutter_file_dialog-3.3.6/
+[   +1 ms] Found plugin flutter_7zip at /Users/runner/.pub-cache/git/flutter_7zip-b33344797f1d2469339e0e1b75f5f954f1da224c/
+[  +18 ms] Found plugin file_selector at /Users/runner/.pub-cache/hosted/pub.dev/file_selector-1.1.0/
+[   +2 ms] Found plugin file_selector_windows at /Users/runner/.pub-cache/hosted/pub.dev/file_selector_windows-0.9.3+5/
+[   +2 ms] Found plugin file_selector_web at /Users/runner/.pub-cache/hosted/pub.dev/file_selector_web-0.9.4+2/
+[   +2 ms] Found plugin file_selector_macos at /Users/runner/.pub-cache/hosted/pub.dev/file_selector_macos-0.9.5/
+[   +2 ms] Found plugin file_selector_linux at /Users/runner/.pub-cache/hosted/pub.dev/file_selector_linux-0.9.4/
+[   +5 ms] Found plugin file_selector_ios at /Users/runner/.pub-cache/hosted/pub.dev/file_selector_ios-0.5.3+5/
+[   +2 ms] Found plugin file_selector_android at /Users/runner/.pub-cache/hosted/pub.dev/file_selector_android-0.5.2+6/
+[   +6 ms] Found plugin dynamic_color at /Users/runner/.pub-cache/hosted/pub.dev/dynamic_color-1.8.1/
+[   +3 ms] Found plugin display_mode at /Users/runner/.pub-cache/hosted/pub.dev/display_mode-0.0.2/
+[   +3 ms] Found plugin desktop_webview_window at /Users/runner/.pub-cache/git/flutter_desktop_webview-7801fc582ecf5a7351632887891ecf309a7b2583/packages/desktop_webview_window/
+[   +7 ms] Found plugin connectivity_plus at /Users/runner/.pub-cache/hosted/pub.dev/connectivity_plus-7.0.0/
+[   +7 ms] Found plugin battery_plus at /Users/runner/.pub-cache/hosted/pub.dev/battery_plus-7.1.2/
+[   +3 ms] Found plugin app_links at /Users/runner/.pub-cache/hosted/pub.dev/app_links-7.2.2/
+[   +1 ms] Found plugin app_links_web at /Users/runner/.pub-cache/hosted/pub.dev/app_links_web-1.0.5/
+[   +4 ms] Found plugin app_links_linux at /Users/runner/.pub-cache/hosted/pub.dev/app_links_linux-1.0.5/
+[ +111 ms] executing: sysctl hw.optional.arm64
+[  +65 ms] Exit code 0 from: sysctl hw.optional.arm64
+[   +2 ms] hw.optional.arm64: 1
+[        ] executing: /usr/bin/arch -arm64e xcrun xcodebuild -version
+[ +493 ms] Exit code 0 from: /usr/bin/arch -arm64e xcrun xcodebuild -version
+[   +3 ms] Xcode 16.4
+           Build version 16F6
+[ +190 ms] Found plugin zip_flutter at /Users/runner/.pub-cache/hosted/pub.dev/zip_flutter-0.0.13/
+[   +2 ms] Found plugin window_manager at /Users/runner/.pub-cache/hosted/pub.dev/window_manager-0.5.2/
+[   +2 ms] Found plugin screen_retriever at /Users/runner/.pub-cache/hosted/pub.dev/screen_retriever-0.2.2/
+[   +1 ms] Found plugin screen_retriever_windows at /Users/runner/.pub-cache/hosted/pub.dev/screen_retriever_windows-0.2.2/
+[   +3 ms] Found plugin screen_retriever_macos at /Users/runner/.pub-cache/hosted/pub.dev/screen_retriever_macos-0.2.2/
+[   +1 ms] Found plugin screen_retriever_linux at /Users/runner/.pub-cache/hosted/pub.dev/screen_retriever_linux-0.2.2/
+[  +14 ms] Found plugin url_launcher at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher-6.3.3/
+[   +3 ms] Found plugin url_launcher_windows at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher_windows-3.1.5/
+[   +2 ms] Found plugin url_launcher_web at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher_web-2.4.3/
+[   +2 ms] Found plugin url_launcher_macos at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher_macos-3.2.5/
+[   +1 ms] Found plugin url_launcher_linux at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher_linux-3.2.2/
+[   +1 ms] Found plugin url_launcher_ios at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher_ios-6.4.1/
+[        ] Found plugin url_launcher_android at /Users/runner/.pub-cache/hosted/pub.dev/url_launcher_android-6.3.29/
+[   +8 ms] Found plugin tray_manager at /Users/runner/.pub-cache/hosted/pub.dev/tray_manager-0.5.3/
+[  +10 ms] Found plugin sqlite3_flutter_libs at /Users/runner/.pub-cache/hosted/pub.dev/sqlite3_flutter_libs-0.5.42/
+[   +4 ms] Found plugin share_plus at /Users/runner/.pub-cache/hosted/pub.dev/share_plus-12.0.2/
+[   +6 ms] Found plugin path_provider at /Users/runner/.pub-cache/hosted/pub.dev/path_provider-2.1.6/
+[   +2 ms] Found plugin path_provider_windows at /Users/runner/.pub-cache/hosted/pub.dev/path_provider_windows-2.3.0/
+[   +5 ms] Found plugin path_provider_linux at /Users/runner/.pub-cache/hosted/pub.dev/path_provider_linux-2.2.1/
+[   +2 ms] Found plugin path_provider_foundation at /Users/runner/.pub-cache/hosted/pub.dev/path_provider_foundation-2.6.0/
+[   +8 ms] Found plugin path_provider_android at /Users/runner/.pub-cache/hosted/pub.dev/path_provider_android-2.3.1/
+[   +1 ms] Found plugin jni_flutter at /Users/runner/.pub-cache/hosted/pub.dev/jni_flutter-1.0.1/
+[   +1 ms] Found plugin jni at /Users/runner/.pub-cache/hosted/pub.dev/jni-1.0.0/
+[   +6 ms] Found plugin rhttp at /Users/runner/.pub-cache/hosted/pub.dev/rhttp-0.15.1/
+[  +15 ms] Found plugin pdfium_flutter at /Users/runner/.pub-cache/hosted/pub.dev/pdfium_flutter-0.2.3/
+[   +2 ms] Found plugin package_info_plus at /Users/runner/.pub-cache/hosted/pub.dev/package_info_plus-8.3.1/
+[   +2 ms] Found plugin mobile_scanner at /Users/runner/.pub-cache/hosted/pub.dev/mobile_scanner-5.2.3/
+[   +1 ms] Found plugin lodepng_flutter at /Users/runner/.pub-cache/git/lodepng_flutter-ac7d05dde32e8d728102a9ff66e6b55f05d94ba1/
+[   +1 ms] Found plugin local_auth at /Users/runner/.pub-cache/hosted/pub.dev/local_auth-3.0.3/
+[   +1 ms] Found plugin local_auth_windows at /Users/runner/.pub-cache/hosted/pub.dev/local_auth_windows-2.0.1/
+[   +1 ms] Found plugin local_auth_darwin at /Users/runner/.pub-cache/hosted/pub.dev/local_auth_darwin-2.0.3/
+[   +1 ms] Found plugin local_auth_android at /Users/runner/.pub-cache/hosted/pub.dev/local_auth_android-2.0.8/
+[   +1 ms] Found plugin flutter_plugin_android_lifecycle at /Users/runner/.pub-cache/hosted/pub.dev/flutter_plugin_android_lifecycle-2.0.34/
+[   +6 ms] Found plugin flutter_saf at /Users/runner/.pub-cache/git/flutter_saf-fe182cdf40e5fa6230f451bc1d643b860f610d13/
+[   +2 ms] Found plugin flutter_qjs at /Users/runner/.pub-cache/git/flutter_qjs-8feae95df7fb00455df129ad7a0dfec1d0e8d8e4/
+[   +1 ms] Found plugin flutter_onnxruntime at /Users/runner/.pub-cache/git/flutter_onnxruntime-c0e5af7888a07d7d0ca1fcdbdf15d06023093f77/
+[   +1 ms] Found plugin flutter_memory_info at /Users/runner/.pub-cache/hosted/pub.dev/flutter_memory_info-0.0.3/
+[   +2 ms] Found plugin flutter_inappwebview at /Users/runner/.pub-cache/git/flutter_inappwebview-3ef899b3db57c911b080979f1392253b835f98ab/flutter_inappwebview/
+[   +1 ms] Found plugin flutter_inappwebview_windows at /Users/runner/.pub-cache/git/flutter_inappwebview-3ef899b3db57c911b080979f1392253b835f98ab/flutter_inappwebview_windows/
+[   +2 ms] Found plugin flutter_inappwebview_web at /Users/runner/.pub-cache/git/flutter_inappwebview-3ef899b3db57c911b080979f1392253b835f98ab/flutter_inappwebview_web/
+[   +2 ms] Found plugin flutter_inappwebview_macos at /Users/runner/.pub-cache/git/flutter_inappwebview-3ef899b3db57c911b080979f1392253b835f98ab/flutter_inappwebview_macos/
+[   +1 ms] Found plugin flutter_inappwebview_ios at /Users/runner/.pub-cache/git/flutter_inappwebview-3ef899b3db57c911b080979f1392253b835f98ab/flutter_inappwebview_ios/
+[   +1 ms] Found plugin flutter_inappwebview_android at /Users/runner/.pub-cache/git/flutter_inappwebview-3ef899b3db57c911b080979f1392253b835f98ab/flutter_inappwebview_android/
+[   +1 ms] Found plugin flutter_file_dialog at /Users/runner/.pub-cache/hosted/pub.dev/flutter_file_dialog-3.3.6/
+[   +1 ms] Found plugin flutter_7zip at /Users/runner/.pub-cache/git/flutter_7zip-b33344797f1d2469339e0e1b75f5f954f1da224c/
+[   +2 ms] Found plugin file_selector at /Users/runner/.pub-cache/hosted/pub.dev/file_selector-1.1.0/
+[   +1 ms] Found plugin file_selector_windows at /Users/runner/.pub-cache/hosted/pub.dev/file_selector_windows-0.9.3+5/
+[   +4 ms] Found plugin file_selector_web at /Users/runner/.pub-cache/hosted/pub.dev/file_selector_web-0.9.4+2/
+[   +1 ms] Found plugin file_selector_macos at /Users/runner/.pub-cache/hosted/pub.dev/file_selector_macos-0.9.5/
+[   +1 ms] Found plugin file_selector_linux at /Users/runner/.pub-cache/hosted/pub.dev/file_selector_linux-0.9.4/
+[   +1 ms] Found plugin file_selector_ios at /Users/runner/.pub-cache/hosted/pub.dev/file_selector_ios-0.5.3+5/
+[   +1 ms] Found plugin file_selector_android at /Users/runner/.pub-cache/hosted/pub.dev/file_selector_android-0.5.2+6/
+[   +2 ms] Found plugin dynamic_color at /Users/runner/.pub-cache/hosted/pub.dev/dynamic_color-1.8.1/
+[   +1 ms] Found plugin display_mode at /Users/runner/.pub-cache/hosted/pub.dev/display_mode-0.0.2/
+[   +1 ms] Found plugin desktop_webview_window at /Users/runner/.pub-cache/git/flutter_desktop_webview-7801fc582ecf5a7351632887891ecf309a7b2583/packages/desktop_webview_window/
+[   +2 ms] Found plugin connectivity_plus at /Users/runner/.pub-cache/hosted/pub.dev/connectivity_plus-7.0.0/
+[   +3 ms] Found plugin battery_plus at /Users/runner/.pub-cache/hosted/pub.dev/battery_plus-7.1.2/
+[   +2 ms] Found plugin app_links at /Users/runner/.pub-cache/hosted/pub.dev/app_links-7.2.2/
+[   +2 ms] Found plugin app_links_web at /Users/runner/.pub-cache/hosted/pub.dev/app_links_web-1.0.5/
+[   +3 ms] Found plugin app_links_linux at /Users/runner/.pub-cache/hosted/pub.dev/app_links_linux-1.0.5/
+[  +41 ms] Generating /Users/runner/work/Venera-Max/Venera-Max/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+[  +55 ms] Skipping generating GeneratedPluginRegistrant.java because it is up-to-date.
+[  +14 ms] Skipping generating generated_plugin_registrant.h because it is up-to-date.
+[   +2 ms] Skipping generating generated_plugin_registrant.cc because it is up-to-date.
+[   +2 ms] Skipping generating generated_plugins.cmake because it is up-to-date.
+[   +7 ms] Skipping generating generated_plugin_registrant.h because it is up-to-date.
+[   +2 ms] Skipping generating generated_plugin_registrant.cc because it is up-to-date.
+[   +2 ms] Skipping generating generated_plugins.cmake because it is up-to-date.
+[   +6 ms] Skipping generating GeneratedPluginRegistrant.h because it is up-to-date.
+[   +2 ms] Skipping generating GeneratedPluginRegistrant.m because it is up-to-date.
+[   +4 ms] Skipping generating GeneratedPluginRegistrant.swift because it is up-to-date.
+[ +168 ms] Warning: Building for device with codesigning disabled. You will have to manually codesign before deploying to device.
+[  +13 ms] executing: [/Users/runner/work/Venera-Max/Venera-Max/ios/] /usr/bin/arch -arm64e xcrun xcodebuild -clonedSourcePackagesDirPath /Users/runner/work/Venera-Max/Venera-Max/build/ios/SourcePackages -resolvePackageDependencies
+[+3947 ms] executing: [/Users/runner/work/Venera-Max/Venera-Max/ios/] /usr/bin/arch -arm64e xcrun xcodebuild -clonedSourcePackagesDirPath /Users/runner/work/Venera-Max/Venera-Max/build/ios/SourcePackages -skipPackageUpdates -skipPackagePluginValidation -skipPackageSignatureValidation -list
+[+4622 ms] Command line invocation:
+               /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -clonedSourcePackagesDirPath /Users/runner/work/Venera-Max/Venera-Max/build/ios/SourcePackages -skipPackageUpdates -skipPackagePluginValidation -skipPackageSignatureValidation -list
 
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/cache_scan_index_test.dart: new cache writes wait until startup orphan cleanup completes
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/cache_scan_index_test.dart: old cache databases gain indexed file lookup without losing cached data
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/cached_image_loading_test.dart: holds eight slots until reads finish and queues the next read
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/cached_image_loading_test.dart: a cancelled load does not start reading or acquire a slot
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/cached_image_loading_test.dart: missing local files report a permanent error and release their slot
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/chapter_modified_times_test.dart: local timestamps use the reader directory mapping and ignore missing chapters
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/chapter_modified_times_test.dart: WebDAV batches hundreds of chapter timestamps by parent and handles missing metadata
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/comic_cache_directory_test.dart: creates folders, switches only on restart and preserves old cache
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/comic_cache_directory_test.dart: rejects invalid paths and populated unrelated folders without saving
-::group::✅ /Users/runner/work/Venera-Max/Venera-Max/test/comic_cache_directory_test.dart: unavailable saved path falls back and remains device-local
-[31mCustom cache directory unavailable: FileSystemException: Creation failed, path = '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/venera_cache_directory_aL5nkt/blocked' (OS Error: Not a directory, errno = 20)[0m
-::endgroup::
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/customization_settings_test.dart: cache setting shows pending path and links to help
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/customization_settings_test.dart: cache dialog can reset draft and cancel on a small screen
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/customization_settings_test.dart: script editor has help and clear test feedback at Size(1280.0, 820.0)
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/customization_settings_test.dart: script editor has help and clear test feedback at Size(360.0, 760.0)
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/customization_settings_test.dart: custom target languages can be added, renamed and removed at Size(1280.0, 820.0)
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/customization_settings_test.dart: custom target languages can be added, renamed and removed at Size(360.0, 760.0)
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/epub_export_test.dart: every chapter and image reference resolves, including the last page
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/epub_export_test.dart: titles and chapter names remain valid XML
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/epub_export_test.dart: mimetype is the first ZIP entry and is stored without extra fields
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/epub_export_test.dart: later pages survive a SAF-style empty bulk read
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/epub_export_test.dart: partial file reads preserve all image bytes
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/epub_export_test.dart: premature end of an image fails and removes the output
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/epub_export_test.dart: same-named local chapters are preserved through the export isolate
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/epub_export_test.dart: missing or empty later pages fail without leaving an incomplete EPUB
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/epub_export_test.dart: many-chapter archive preserves size and the final page
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/home_comic_hero_test.dart: home covers survive navigation with 1 sources
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/home_comic_hero_test.dart: home covers survive navigation with 2 sources
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/llm_provider_editor_layout_test.dart: add-provider dialog lays out and switches service type
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/llm_provider_editor_layout_test.dart: script editor fits a narrow screen
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/pdf_import_test.dart: file picker accepts uppercase PDF and routes it to the PDF importer
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/pdf_import_test.dart: renders PDF pages in reader order, with a cover and bounded sizes
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/pdf_import_test.dart: failed conversion removes its pages without touching existing folders
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/pdf_import_test.dart: rejects damaged and empty PDFs without leaving a comic directory
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/script_translator_test.dart: passes languages, text and glossary through an async script
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/script_translator_test.dart: custom request method, headers and response mapping reach the adapter
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/script_translator_test.dart: bad output, exceptions and missing function fail instead of misaligning text
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/script_translator_test.dart: unsettled promise times out and a later script still runs
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/script_translator_test.dart: infinite JavaScript is interrupted
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/script_translator_test.dart: provider metadata round-trips while scripts stay device-local
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_menu_order_test.dart: settings categories follow the requested order
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_menu_order_test.dart: appearance category contains theme and language settings
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_menu_order_test.dart: custom translation scripts are searchable in en-US
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_menu_order_test.dart: custom translation scripts are searchable in zh-CN
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_menu_order_test.dart: custom translation scripts are searchable in zh-TW
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: single-history progress setting is usable in en-US
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: single-history progress setting is usable in zh-CN
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: single-history progress setting is usable in zh-TW
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: wide settings starts populated and switches categories (variant: TargetPlatform.windows)
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: tablet settings consume the top inset before nested log pages
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: desktop back leaves nested settings pages one level at a time (variant: TargetPlatform.windows)
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: desktop back closes pages inside a pop-up before the pop-up (variant: TargetPlatform.windows)
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: nested model pages share the settings pane and header surface
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: settings search is visible below the sidebar title at 800.0 Brightness.dark
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: settings search is visible below the sidebar title at 800.0 Brightness.light
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: settings search is visible below the sidebar title at 950.0 Brightness.dark
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: settings search is visible below the sidebar title at 950.0 Brightness.light
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: settings search is visible below the sidebar title at 1100.0 Brightness.dark
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: settings search is visible below the sidebar title at 1100.0 Brightness.light
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: sidebar search keeps shortcuts and result navigation
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: desktop child pages stay beside the category sidebar (variant: TargetPlatform.windows)
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: foldable settings keep categories beside child pages at 626 pixels (variant: TargetPlatform.iOS)
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: settings use the available pane width inside a wide window
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: settings retain the selected category when folding and unfolding (variant: TargetPlatform.iOS)
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: mobile child pages return to their category at 320.0
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: mobile child pages return to their category at 390.0
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: mobile child pages return to their category at 600.0
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: short mobile choices open a bottom sheet at 320 pixels
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: search reveals a control and can change target in the same category
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: search highlights the control instead of its matching heading
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: unavailable settings explain the prerequisite without enabling it
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: AI translation opens separately and keeps the comic context
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: mobile localized search navigates to the actual control in zh-CN
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_navigation_test.dart: mobile localized search navigates to the actual control in zh-TW
-::group::✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: manual mode disables adaptive reading only in global scope
-[31mRipple probe failed: MissingPluginException(No implementation found for method rippleSupported on channel venera/eink)[0m
-::endgroup::
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: manual mode disables adaptive reading only in device scope
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: manual mode disables adaptive reading only in comic scope
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: resetting one override restores inheritance and keeps other overrides
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: chapter-end options follow device mode galleryLeftToRight
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: chapter-end options follow device mode galleryRightToLeft
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: chapter-end options follow device mode galleryTopToBottom
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: chapter-end options follow device mode continuousTopToBottom
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: chapter-end options follow device mode continuousLeftToRight
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: chapter-end options follow device mode continuousRightToLeft
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: wide page split option is worded for galleryRightToLeft
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: wide page split option is worded for continuousTopToBottom
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: translation summary follows device defaults without changing global settings
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: restoring an individual control updates its value and source label
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: effective writes land in the scope reads come from
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: restoring the device reading mode calls back and resets gallery layout
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: restoring the comic reading mode calls back and resets gallery layout
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_scope_test.dart: scroll mode swaps the turning interval for a scroll speed
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_slider_save_test.dart: slider previews in memory and saves once on release
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_slider_save_test.dart: slider previews in memory and saves once on page exit
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/settings_slider_save_test.dart: translation slider saves its custom preset with the final value
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/task_list_test.dart: large task lists build only visible cards and search resets scroll
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/task_list_test.dart: type and status filters intersect and empty results can be cleared
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/task_list_test.dart: expanded card state follows identity when task order changes
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/task_list_test.dart: narrow task controls fit large text in en-US
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/task_list_test.dart: narrow task controls fit large text in zh-CN
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/task_list_test.dart: narrow task controls fit large text in zh-TW
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/tasks_page_test.dart: canceling a paused task moves it to history with updated counts
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/tasks_page_test.dart: long confirmation actions fit narrow screens with large text
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/tasks_page_test.dart: following a task link keeps its card expanded
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/tasks_page_test.dart: an expanded upload can finish and open history in en-US
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/tasks_page_test.dart: an expanded upload can finish and open history in zh-CN
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/tasks_page_test.dart: an expanded upload can finish and open history in zh-TW
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/filter_group_capability_test.dart: legacy JM: absent metadata does not disable search-tag multi-select
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/filter_group_capability_test.dart: explicit empty metadata is not the same as absent metadata
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/filter_group_capability_test.dart: explicit group declarations are honored
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/filter_group_capability_test.dart: plain loader or empty group is not server multi-filter capability
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/filter_group_capability_test.dart: native category keys must not accidentally enable same-row multi-select
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/filter_group_capability_test.dart: all selected values reach category and search requests on every page
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/lizi_api_client_test.dart: native community signer matches independently computed protocol vector
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/lizi_api_client_test.dart: signer preserves encoded/multiple query values and replaces stale signatures
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/lizi_api_client_test.dart: configuration includes public official parameters, never authorization
-::group::✅ /Users/runner/work/Venera-Max/Venera-Max/test/lizi_api_client_test.dart: bad HTML response fails primary; only valid fallback JSON pins the host
-GET /app/api/community/posts @ http://ai.xajtl.com -> HTTP 200 (HTML 錯誤頁)
-GET /app/api/community/posts @ http://ai.qsmm.fun -> HTTP 200
-GET /app/api/community/posts @ http://ai.qsmm.fun -> HTTP 200
-::endgroup::
-::group::✅ /Users/runner/work/Venera-Max/Venera-Max/test/lizi_api_client_test.dart: both hosts failing report safe HTTP/path diagnostics, not a signed URL
-GET /app/api/community/posts @ http://ai.xajtl.com -> HTTP 403
-GET /app/api/community/posts @ http://ai.qsmm.fun -> HTTP 403
-::endgroup::
-::group::✅ /Users/runner/work/Venera-Max/Venera-Max/test/lizi_api_client_test.dart: primary network error recovers through valid fallback
-GET /app/api/rank/list @ http://ai.xajtl.com failed: Exception: DNS error
-GET /app/api/rank/list @ http://ai.qsmm.fun -> HTTP 200
-::endgroup::
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/lizi_api_client_test.dart: official community payload models match live field types
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/reader_customizations_test.dart: RTL spreads retain their original page ordinals
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/reader_customizations_test.dart: same URL reused by two pages does not alias translated image cache
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/reader_customizations_test.dart: current page wins then future pages then prior pages
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/reader_customizations_test.dart: region/status OR, rows AND, tag anchor preserved
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/reader_customizations_test.dart: all/reset does not filter
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/reader_customizations_test.dart: all selected tags required, not first-page intersection
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/reader_customizations_test.dart: one short page still accepts drag and overscroll
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/reader_customizations_test.dart: collapsed grid expands and jumps to a distant chapter
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_performance_config_test.dart: unknown and old settings default to balanced
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_performance_config_test.dart: mobile presets stay below desktop concurrency
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_performance_config_test.dart: saver uses one unit of every resource
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_performance_config_test.dart: mobile presets stay within mobile-safe ceilings
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_performance_config_test.dart: mobile custom values clamp desktop-sized synced settings
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_performance_config_test.dart: mobile Japanese pipeline keeps one group in flight
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_performance_config_test.dart: desktop pipeline follows LLM concurrency
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_performance_config_test.dart: performance tuning is excluded from cross-device sync
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: classifyStatus 429 and 503 are rate limited
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: classifyStatus other 4xx are client errors
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: classifyStatus 5xx (except 503) are transient
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: parseRetryAfter integer seconds
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: parseRetryAfter clamps to 300s
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: parseRetryAfter null/empty/non-integer -> null
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: backoff honors retryAfter, capped at 32s
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: backoff full jitter scales with attempt
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: ConcurrencyGate caps concurrent holders and hands slot to waiter on release
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: ConcurrencyGate separate buckets are independent
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: ConcurrencyGate maxWait gives up instead of waiting forever
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: ConcurrencyGate a timed-out waiter does not consume a later release
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: ConcurrencyGate no maxWait keeps the original unbounded behavior
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: AimdController starts at max, halves on rate limit, grows after cooldown
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/image_translation_rate_limiter_test.dart: AimdController never drops below min
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: falls back to the global values when no override exists
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: a per-comic override does not leak to another comic
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: two comics hold independent language pairs at the same time
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: an override is ignored while the per-comic switch is off
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: text-removal mode is per-comic and drives the render cache key
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: the cache prefix separates comics reading different languages
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: the cache prefix uses the per-line erase generation
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: local comics resolve without a source key
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: a device-level override applies when no per-comic value is set
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: page cache keys are independent of how the page is fetched the same page maps to one key whether online or downloaded
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: page cache keys are independent of how the page is fetched distinct pages, chapters and comics stay distinct
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: page cache keys are independent of how the page is fetched the key stays under its chapter scope prefix so deletes match
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: page cache keys are independent of how the page is fetched a sibling page number does not prefix-match another
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_config_per_comic_test.dart: page cache keys are independent of how the page is fetched the legacy key reproduces the old transport-derived shape
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore.migrateSchema adds a column missing from an older own schema
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore.migrateSchema rebuilds to the canonical schema when a foreign column is present
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore.migrateSchema is a no-op when the schema already matches
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore.migrateLegacyKeys rewrites generation 1 keys into the current generation
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore.migrateLegacyKeys leaves current and future generations alone
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore.migrateLegacyKeys keeps the newer row when the page was re-translated after upgrading
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore.migrateLegacyKeys is idempotent across restarts
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore.migrateLegacyKeys an image key containing @ still migrates whole
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: countByPrefix scoping counts only pages under the chapter prefix
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: countByPrefix scoping a sibling chapter whose id is a prefix of another does not leak
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: countByPrefix scoping wildcard characters and letter case match literally
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore chapter index put indexes pages and aggregates chapters into a comic
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore chapter index adoptLegacyKey moves a transport-keyed row to the stable key
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore chapter index adoptLegacyKey keeps an existing stable row and drops the old one
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore chapter index adoptLegacyKey reports nothing to adopt
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore chapter index recordExistingChapter lazily indexes durable page rows
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore chapter index init backfills the chapter index from legacy page rows
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore chapter index metadata hydration updates comic cover and chapter titles
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore chapter index language pairs stay separate and filters select the requested one
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore chapter index prefix deletion and clear remove index rows with their pages
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore chapter index merge carries indexed chapters and tolerates a legacy source
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore merge the newer copy of a page wins on both sides
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore merge a deletion from another device removes what it covers
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore merge deleted pages do not come back from a device that kept them
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore merge a page translated after a deletion survives it
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore merge a user import outranks local deletions and deletes nothing
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore merge pages can be filed under this device's comic language
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore merge a malformed deletion in a foreign file is ignored
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/translation_store_schema_test.dart: TranslationStore merge a deletion travels between two devices via snapshots
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/avif_fallback_test.dart: fallback registry an unrecorded url is returned untouched
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/avif_fallback_test.dart: fallback registry a recorded url is redirected to the alternative encoding
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/avif_fallback_test.dart: fallback registry a url with no known alternative is never recorded
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/avif_fallback_test.dart: fallback registry recording one url leaves its siblings alone
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/avif_fallback_test.dart: fallback registry a url carrying @ survives being recorded
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/avif_fallback_test.dart: providers expose the url to redirect a cover reports its own url
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/avif_fallback_test.dart: providers expose the url to redirect a reader page reports imageKey, not the cache key
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/avif_fallback_test.dart: providers expose the url to redirect a translated reader page reports no url
-::group::✅ /Users/runner/work/Venera-Max/Venera-Max/test/avif_frame_decode_guard_test.dart: a frame-decode failure records the url and drops the cache
-[31mFrame decode failed for https://img.example.invalid/p/001.avif: Exception: Could not decompress image.[0m
-::endgroup::
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/collection_download_test.dart: resumed collection resolves a failed member before loading pages
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/collection_download_test.dart: recovered member expands into every original chapter
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/collection_download_test.dart: selected grouped chapters expand without loading unselected members
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/collection_download_test.dart: genuine single-chapter members retain a null chapter argument
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/collection_download_test.dart: unavailable metadata preserves progress and can recover on retry
-::group::❌ /Users/runner/work/Venera-Max/Venera-Max/test/collection_download_test.dart: (tearDownAll) (failed)
-PathNotFoundException: Deletion failed, path = '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/venera-collection-test-oUuIld' (OS Error: No such file or directory, errno = 2)
-dart:io                                   FileSystemEntity.delete
-test/collection_download_test.dart 38:21  main.<fn>
-===== asynchronous gap ===========================
-dart:async                                _CustomZone.registerUnaryCallback
-test/collection_download_test.dart 35:5   main.<fn>
-::endgroup::
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/webdav_saf_upload_test.dart: streams a file that has no openRead, and the server receives the bytes
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/webdav_saf_upload_test.dart: re-reads from the start when the body is sent twice
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/webdav_saf_upload_test.dart: rejects a body that came up short of the declared length
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/webdav_saf_upload_test.dart: reports a read failure instead of yielding an empty body
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/add_to_collection_test.dart: searches a thousand collections lazily and resets scroll on clear
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/add_to_collection_test.dart: finds member aliases and original titles and keeps creation available
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/add_to_collection_test.dart: selects same-name collections by id and cancel preserves the target
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/add_to_collection_test.dart: reports partial and complete membership and adds only missing comics
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/add_to_collection_test.dart: switching between existing and new collections preserves the draft
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/add_to_collection_test.dart: long titles and keyboard fit at width 320.0 with larger text
-✅ /Users/runner/work/Venera-Max/Venera-Max/test/add_to_collection_test.dart: long titles and keyboard fit at width 900.0 with larger text
-::group::✅ /Users/runner/work/Venera-Max/Venera-Max/test/add_to_collection_test.dart: custom and borrowed covers retain collection identity and broken covers fall back
-[31mPathNotFoundException: Cannot open file, path = '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/venera-collection-picker-iX8dEO/missing.png' (OS Error: No such file or directory, errno = 2)
-#0      CachedImageProvider.load (package:venera/foundation/image_provider/cached_image.dart:101:9)
-<asynchronous suspension>
-#1      BaseImageProvider._loadBufferAsync (package:venera/foundation/image_provider/base_image_provider.dart:71:18)
-<asynchronous suspension>
-#2      MultiFrameImageStreamCompleter._handleCodecReady (package:flutter/src/painting/image_stream.dart:1021:3)
-<asynchronous suspension>
-[0m
-[31mPathNotFoundException: Cannot open file, path = '/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/venera-collection-picker-iX8dEO/missing.png' (OS Error: No such file or directory, errno = 2)
-#0      CachedImageProvider.load (package:venera/foundation/image_provider/cached_image.dart:101:9)
-<asynchronous suspension>
-#1      BaseImageProvider._loadBufferAsync (package:venera/foundation/image_provider/base_image_provider.dart:71:18)
-<asynchronous suspension>
-#2      MultiFrameImageStreamCompleter._handleCodecReady (package:flutter/src/painting/image_stream.dart:1021:3)
-<asynchronous suspension>
-[0m
-::endgroup::
+           Information about project "Runner":
+               Targets:
+                   ReadingWidgets
+                   Runner
+                   RunnerTests
 
-::error::219 tests passed, 1 failed.
+               Build Configurations:
+                   Debug
+                   Release
+                   Profile
+
+               If no build configuration is specified and -scheme is not passed then "Release" is used.
+
+               Schemes:
+                   ReadingWidgets
+                   Runner
+[  +26 ms] executing: [/Users/runner/work/Venera-Max/Venera-Max/ios/Runner.xcodeproj/] /usr/bin/arch -arm64e xcrun xcodebuild -clonedSourcePackagesDirPath /Users/runner/work/Venera-Max/Venera-Max/build/ios/SourcePackages -skipPackageUpdates -skipPackagePluginValidation -skipPackageSignatureValidation -project /Users/runner/work/Venera-Max/Venera-Max/ios/Runner.xcodeproj -scheme Runner -configuration Release -destination generic/platform=iOS -showBuildSettings BUILD_DIR=/Users/runner/work/Venera-Max/Venera-Max/build/ios
+[        ] executing: [/Users/runner/work/Venera-Max/Venera-Max/ios/Runner.xcodeproj/] /usr/bin/arch -arm64e xcrun xcodebuild -clonedSourcePackagesDirPath /Users/runner/work/Venera-Max/Venera-Max/build/ios/SourcePackages -skipPackageUpdates -skipPackagePluginValidation -skipPackageSignatureValidation -project /Users/runner/work/Venera-Max/Venera-Max/ios/Runner.xcodeproj -scheme Runner -configuration Release -destination generic/platform=iOS -showBuildSettings BUILD_DIR=/Users/runner/work/Venera-Max/Venera-Max/build/ios
+[+2143 ms] Command line invocation:
+               /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -clonedSourcePackagesDirPath /Users/runner/work/Venera-Max/Venera-Max/build/ios/SourcePackages -skipPackageUpdates -skipPackagePluginValidation -skipPackageSignatureValidation -project /Users/runner/work/Venera-Max/Venera-Max/ios/Runner.xcodeproj -scheme Runner -configuration Release -destination generic/platform=iOS -showBuildSettings BUILD_DIR=/Users/runner/work/Venera-Max/Venera-Max/build/ios
+
+           Build settings from command line:
+               BUILD_DIR = /Users/runner/work/Venera-Max/Venera-Max/build/ios
+
+           Build settings for action build and target Runner:
+               ACTION = build
+               AD_HOC_CODE_SIGNING_ALLOWED = NO
+               AGGREGATE_TRACKED_DOMAINS = YES
+               ALLOW_BUILD_REQUEST_OVERRIDES = NO
+               ALLOW_TARGET_PLATFORM_SPECIALIZATION = NO
+               ALTERNATE_GROUP = staff
+               ALTERNATE_MODE = u+w,go-w,a+rX
+               ALTERNATE_OWNER = runner
+               ALTERNATIVE_DISTRIBUTION_WEB = NO
+               ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO
+               ALWAYS_SEARCH_USER_PATHS = NO
+               ALWAYS_USE_SEPARATE_HEADERMAPS = NO
+               APPLICATION_EXTENSION_API_ONLY = NO
+               APPLY_RULES_IN_COPY_FILES = NO
+               APPLY_RULES_IN_COPY_HEADERS = NO
+               APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING = YES
+               ARCHS = arm64
+               ARCHS_STANDARD = arm64
+               ARCHS_STANDARD_32_64_BIT = armv7 arm64
+               ARCHS_STANDARD_32_BIT = armv7
+               ARCHS_STANDARD_64_BIT = arm64
+               ARCHS_STANDARD_INCLUDING_64_BIT = arm64
+               ARCHS_UNIVERSAL_IPHONE_OS = armv7 arm64
+               ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+               ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = AppIcon
+               AUTOMATICALLY_MERGE_DEPENDENCIES = NO
+               AVAILABLE_PLATFORMS = android appletvos appletvsimulator driverkit iphoneos iphonesimulator macosx qnx watchos watchsimulator xros xrsimulator
+               BITCODE_GENERATION_MODE = marker
+               BUILD_ACTIVE_RESOURCES_ONLY = NO
+               BUILD_COMPONENTS = headers build
+               BUILD_DIR = /Users/runner/work/Venera-Max/Venera-Max/build/ios
+               BUILD_LIBRARY_FOR_DISTRIBUTION = NO
+               BUILD_ROOT = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Products
+               BUILD_STYLE = 
+               BUILD_VARIANTS = normal
+               BUILT_PRODUCTS_DIR = /Users/runner/work/Venera-Max/Venera-Max/build/ios/Release-iphoneos
+               BUNDLE_CONTENTS_FOLDER_PATH_deep = Contents/
+               BUNDLE_EXECUTABLE_FOLDER_NAME_deep = MacOS
+               BUNDLE_EXTENSIONS_FOLDER_PATH = Extensions
+               BUNDLE_FORMAT = shallow
+               BUNDLE_FRAMEWORKS_FOLDER_PATH = Frameworks
+               BUNDLE_PLUGINS_FOLDER_PATH = PlugIns
+               BUNDLE_PRIVATE_HEADERS_FOLDER_PATH = PrivateHeaders
+               BUNDLE_PUBLIC_HEADERS_FOLDER_PATH = Headers
+               CACHE_ROOT = /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/com.apple.DeveloperTools/16.4-16F6/Xcode
+               CCHROOT = /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/C/com.apple.DeveloperTools/16.4-16F6/Xcode
+               CHMOD = /bin/chmod
+               CHOWN = /usr/sbin/chown
+               CLANG_ANALYZER_NONNULL = YES
+               CLANG_CACHE_FINE_GRAINED_OUTPUTS = YES
+               CLANG_CXX_LANGUAGE_STANDARD = gnu++0x
+               CLANG_CXX_LIBRARY = libc++
+               CLANG_ENABLE_EXPLICIT_MODULES = YES
+               CLANG_ENABLE_MODULES = YES
+               CLANG_ENABLE_OBJC_ARC = YES
+               CLANG_MODULES_BUILD_SESSION_FILE = /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation
+               CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES
+               CLANG_WARN_BOOL_CONVERSION = YES
+               CLANG_WARN_COMMA = YES
+               CLANG_WARN_CONSTANT_CONVERSION = YES
+               CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES
+               CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR
+               CLANG_WARN_EMPTY_BODY = YES
+               CLANG_WARN_ENUM_CONVERSION = YES
+               CLANG_WARN_INFINITE_RECURSION = YES
+               CLANG_WARN_INT_CONVERSION = YES
+               CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES
+               CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES
+               CLANG_WARN_OBJC_LITERAL_CONVERSION = YES
+               CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR
+               CLANG_WARN_RANGE_LOOP_ANALYSIS = YES
+               CLANG_WARN_STRICT_PROTOTYPES = YES
+               CLANG_WARN_SUSPICIOUS_MOVE = YES
+               CLANG_WARN_UNREACHABLE_CODE = YES
+               CLANG_WARN__DUPLICATE_METHOD_MATCH = YES
+               CLASS_FILE_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/JavaClasses
+               CLEAN_PRECOMPS = YES
+               CLONE_HEADERS = NO
+               COCOAPODS_PARALLEL_CODE_SIGN = true
+               CODESIGNING_FOLDER_PATH = /Users/runner/work/Venera-Max/Venera-Max/build/ios/Release-iphoneos/Runner.app
+               CODE_SIGNING_ALLOWED = YES
+               CODE_SIGNING_REQUIRED = YES
+               CODE_SIGN_CONTEXT_CLASS = XCiPhoneOSCodeSignContext
+               CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements
+               CODE_SIGN_IDENTITY = iPhone Developer
+               CODE_SIGN_INJECT_BASE_ENTITLEMENTS = YES
+               COLOR_DIAGNOSTICS = NO
+               COMBINE_HIDPI_IMAGES = NO
+               COMPILATION_CACHE_CAS_PATH = /Users/runner/Library/Developer/Xcode/DerivedData/CompilationCache.noindex
+               COMPILATION_CACHE_KEEP_CAS_DIRECTORY = YES
+               COMPILER_INDEX_STORE_ENABLE = Default
+               COMPOSITE_SDK_DIRS = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/CompositeSDKs
+               COMPRESS_PNG_FILES = YES
+               CONFIGURATION = Release
+               CONFIGURATION_BUILD_DIR = /Users/runner/work/Venera-Max/Venera-Max/build/ios/Release-iphoneos
+               CONFIGURATION_TEMP_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos
+               CONTENTS_FOLDER_PATH = Runner.app
+               CONTENTS_FOLDER_PATH_SHALLOW_BUNDLE_NO = Runner.app/Contents
+               CONTENTS_FOLDER_PATH_SHALLOW_BUNDLE_YES = Runner.app
+               COPYING_PRESERVES_HFS_DATA = NO
+               COPY_HEADERS_RUN_UNIFDEF = NO
+               COPY_PHASE_STRIP = NO
+               CORRESPONDING_SIMULATOR_PLATFORM_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform
+               CORRESPONDING_SIMULATOR_PLATFORM_NAME = iphonesimulator
+               CORRESPONDING_SIMULATOR_SDK_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk
+               CORRESPONDING_SIMULATOR_SDK_NAME = iphonesimulator18.5
+               CP = /bin/cp
+               CREATE_INFOPLIST_SECTION_IN_BINARY = NO
+               CURRENT_ARCH = undefined_arch
+               CURRENT_PROJECT_VERSION = 3000
+               CURRENT_VARIANT = normal
+               DART_OBFUSCATION = false
+               DEAD_CODE_STRIPPING = YES
+               DEBUGGING_SYMBOLS = YES
+               DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+               DEBUG_INFORMATION_VERSION = compiler-default
+               DEFAULT_COMPILER = com.apple.compilers.llvm.clang.1_0
+               DEFAULT_DEXT_INSTALL_PATH = /System/Library/DriverExtensions
+               DEFAULT_KEXT_INSTALL_PATH = /System/Library/Extensions
+               DEFINES_MODULE = NO
+               DEPLOYMENT_LOCATION = NO
+               DEPLOYMENT_POSTPROCESSING = NO
+               DEPLOYMENT_TARGET_SETTING_NAME = IPHONEOS_DEPLOYMENT_TARGET
+               DEPLOYMENT_TARGET_SUGGESTED_VALUES = 12.0 12.1 12.2 12.3 12.4 13.0 13.1 13.2 13.3 13.4 13.5 13.6 14.0 14.1 14.2 14.3 14.4 14.5 14.6 14.7 15.0 15.1 15.2 15.3 15.4 15.5 15.6 16.0 16.1 16.2 16.3 16.4 16.5 16.6 17.0 17.1 17.2 17.3 17.4 17.5 17.6 18.0 18.1 18.2 18.3 18.4 18.5
+               DERIVED_FILES_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/DerivedSources
+               DERIVED_FILE_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/DerivedSources
+               DERIVED_SOURCES_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/DerivedSources
+               DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO
+               DEVELOPER_APPLICATIONS_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Applications
+               DEVELOPER_BIN_DIR = /Applications/Xcode_16.4.app/Contents/Developer/usr/bin
+               DEVELOPER_DIR = /Applications/Xcode_16.4.app/Contents/Developer
+               DEVELOPER_FRAMEWORKS_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Library/Frameworks
+               DEVELOPER_FRAMEWORKS_DIR_QUOTED = /Applications/Xcode_16.4.app/Contents/Developer/Library/Frameworks
+               DEVELOPER_LIBRARY_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Library
+               DEVELOPER_SDK_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs
+               DEVELOPER_TOOLS_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Tools
+               DEVELOPER_USR_DIR = /Applications/Xcode_16.4.app/Contents/Developer/usr
+               DEVELOPMENT_LANGUAGE = en
+               DIAGNOSE_MISSING_TARGET_DEPENDENCIES = YES
+               DIFF = /usr/bin/diff
+               DOCUMENTATION_FOLDER_PATH = Runner.app/en.lproj/Documentation
+               DONT_GENERATE_INFOPLIST_FILE = NO
+               DSTROOT = /tmp/Runner.dst
+               DT_TOOLCHAIN_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain
+               DWARF_DSYM_FILE_NAME = Runner.app.dSYM
+               DWARF_DSYM_FILE_SHOULD_ACCOMPANY_PRODUCT = NO
+               DWARF_DSYM_FOLDER_PATH = /Users/runner/work/Venera-Max/Venera-Max/build/ios/Release-iphoneos
+               DYNAMIC_LIBRARY_EXTENSION = dylib
+               EAGER_COMPILATION_ALLOW_SCRIPTS = NO
+               EAGER_LINKING = NO
+               EFFECTIVE_PLATFORM_NAME = -iphoneos
+               EMBEDDED_CONTENT_CONTAINS_SWIFT = NO
+               EMBEDDED_PROFILE_NAME = embedded.mobileprovision
+               EMBED_ASSET_PACKS_IN_PRODUCT_BUNDLE = NO
+               ENABLE_APP_SANDBOX = NO
+               ENABLE_BITCODE = NO
+               ENABLE_CODE_COVERAGE = YES
+               ENABLE_DEBUG_DYLIB = YES
+               ENABLE_DEFAULT_HEADER_SEARCH_PATHS = YES
+               ENABLE_DEFAULT_SEARCH_PATHS = YES
+               ENABLE_HARDENED_RUNTIME = NO
+               ENABLE_HEADER_DEPENDENCIES = YES
+               ENABLE_INCOMING_NETWORK_CONNECTIONS = NO
+               ENABLE_NS_ASSERTIONS = NO
+               ENABLE_ON_DEMAND_RESOURCES = YES
+               ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO
+               ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO
+               ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO
+               ENABLE_RESOURCE_ACCESS_CALENDARS = NO
+               ENABLE_RESOURCE_ACCESS_CAMERA = NO
+               ENABLE_RESOURCE_ACCESS_CONTACTS = NO
+               ENABLE_RESOURCE_ACCESS_LOCATION = NO
+               ENABLE_RESOURCE_ACCESS_PRINTING = NO
+               ENABLE_RESOURCE_ACCESS_USB = NO
+               ENABLE_SDK_IMPORTS = NO
+               ENABLE_STRICT_OBJC_MSGSEND = YES
+               ENABLE_TESTABILITY = NO
+               ENABLE_TESTING_SEARCH_PATHS = NO
+               ENABLE_USER_SCRIPT_SANDBOXING = NO
+               ENFORCE_VALID_ARCHS = YES
+               ENTITLEMENTS_ALLOWED = YES
+               ENTITLEMENTS_DESTINATION = Signature
+               ENTITLEMENTS_REQUIRED = NO
+               EXCLUDED_ARCHS = armv7
+               EXCLUDED_INSTALLSRC_SUBDIRECTORY_PATTERNS = .DS_Store .svn .git .hg CVS
+               EXCLUDED_RECURSIVE_SEARCH_PATH_SUBDIRECTORIES = *.nib *.lproj *.framework *.gch *.xcode* *.xcassets (*) .DS_Store CVS .svn .git .hg *.pbproj *.pbxproj
+               EXECUTABLES_FOLDER_PATH = Runner.app/Executables
+               EXECUTABLE_FOLDER_PATH = Runner.app
+               EXECUTABLE_FOLDER_PATH_SHALLOW_BUNDLE_NO = Runner.app/MacOS
+               EXECUTABLE_FOLDER_PATH_SHALLOW_BUNDLE_YES = Runner.app
+               EXECUTABLE_NAME = Runner
+               EXECUTABLE_PATH = Runner.app/Runner
+               EXTENSIONS_FOLDER_PATH = Runner.app/Extensions
+               FILE_LIST = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Objects/LinkFileList
+               FIXED_FILES_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/FixedFiles
+               FLUTTER_APPLICATION_PATH = /Users/runner/work/Venera-Max/Venera-Max
+               FLUTTER_BUILD_DIR = build
+               FLUTTER_BUILD_NAME = 3.0.0
+               FLUTTER_BUILD_NUMBER = 3000
+               FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH = /Users/runner/work/Venera-Max/Venera-Max/ios/Flutter/ephemeral/Packages/.packages/FlutterFramework
+               FLUTTER_ROOT = /Users/runner/hostedtoolcache/flutter/stable-3.44.3-x64/flutter
+               FLUTTER_TARGET = lib/main.dart
+               FRAMEWORKS_FOLDER_PATH = Runner.app/Frameworks
+               FRAMEWORK_FLAG_PREFIX = -framework
+               FRAMEWORK_SEARCH_PATHS = /Users/runner/work/Venera-Max/Venera-Max/build/ios/Release-iphoneos 
+               FRAMEWORK_VERSION = A
+               FULL_PRODUCT_NAME = Runner.app
+               FUSE_BUILD_PHASES = YES
+               FUSE_BUILD_SCRIPT_PHASES = NO
+               GCC3_VERSION = 3.3
+               GCC_C_LANGUAGE_STANDARD = gnu99
+               GCC_DYNAMIC_NO_PIC = NO
+               GCC_INLINES_ARE_PRIVATE_EXTERN = YES
+               GCC_NO_COMMON_BLOCKS = YES
+               GCC_PFE_FILE_C_DIALECTS = c objective-c c++ objective-c++
+               GCC_SYMBOLS_PRIVATE_EXTERN = YES
+               GCC_THUMB_SUPPORT = YES
+               GCC_TREAT_WARNINGS_AS_ERRORS = NO
+               GCC_VERSION = com.apple.compilers.llvm.clang.1_0
+               GCC_VERSION_IDENTIFIER = com_apple_compilers_llvm_clang_1_0
+               GCC_WARN_64_TO_32_BIT_CONVERSION = YES
+               GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR
+               GCC_WARN_UNDECLARED_SELECTOR = YES
+               GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE
+               GCC_WARN_UNUSED_FUNCTION = YES
+               GCC_WARN_UNUSED_VARIABLE = YES
+               GENERATED_MODULEMAP_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/GeneratedModuleMaps-iphoneos
+               GENERATE_INFOPLIST_FILE = NO
+               GENERATE_INTERMEDIATE_TEXT_BASED_STUBS = YES
+               GENERATE_MASTER_OBJECT_FILE = NO
+               GENERATE_PKGINFO_FILE = YES
+               GENERATE_PROFILING_CODE = NO
+               GENERATE_TEXT_BASED_STUBS = NO
+               GID = 20
+               GROUP = staff
+               HEADERMAP_INCLUDES_FLAT_ENTRIES_FOR_TARGET_BEING_BUILT = YES
+               HEADERMAP_INCLUDES_FRAMEWORK_ENTRIES_FOR_ALL_PRODUCT_TYPES = YES
+               HEADERMAP_INCLUDES_FRAMEWORK_ENTRIES_FOR_TARGETS_NOT_BEING_BUILT = YES
+               HEADERMAP_INCLUDES_NONPUBLIC_NONPRIVATE_HEADERS = YES
+               HEADERMAP_INCLUDES_PROJECT_HEADERS = YES
+               HEADERMAP_USES_FRAMEWORK_PREFIX_ENTRIES = YES
+               HEADERMAP_USES_VFS = NO
+               HEADER_SEARCH_PATHS = /Users/runner/work/Venera-Max/Venera-Max/build/ios/Release-iphoneos/include 
+               HIDE_BITCODE_SYMBOLS = YES
+               HOME = /Users/runner
+               HOST_ARCH = arm64
+               HOST_PLATFORM = macosx
+               ICONV = /usr/bin/iconv
+               IMPLICIT_DEPENDENCY_DOMAIN = default
+               INFOPLIST_ENABLE_CFBUNDLEICONS_MERGE = YES
+               INFOPLIST_EXPAND_BUILD_SETTINGS = YES
+               INFOPLIST_FILE = Runner/Info.plist
+               INFOPLIST_OUTPUT_FORMAT = binary
+               INFOPLIST_PATH = Runner.app/Info.plist
+               INFOPLIST_PREPROCESS = NO
+               INFOSTRINGS_PATH = Runner.app/en.lproj/InfoPlist.strings
+               INLINE_PRIVATE_FRAMEWORKS = NO
+               INSTALLAPI_IGNORE_SKIP_INSTALL = YES
+               INSTALLHDRS_COPY_PHASE = NO
+               INSTALLHDRS_SCRIPT_PHASE = NO
+               INSTALL_DIR = /tmp/Runner.dst/Applications
+               INSTALL_GROUP = staff
+               INSTALL_MODE_FLAG = u+w,go-w,a+rX
+               INSTALL_OWNER = runner
+               INSTALL_PATH = /Applications
+               INSTALL_ROOT = /tmp/Runner.dst
+               IPHONEOS_DEPLOYMENT_TARGET = 15.1
+               IS_UNOPTIMIZED_BUILD = NO
+               JAVAC_DEFAULT_FLAGS = -J-Xms64m -J-XX:NewSize=4M -J-Dfile.encoding=UTF8
+               JAVA_APP_STUB = /System/Library/Frameworks/JavaVM.framework/Resources/MacOS/JavaApplicationStub
+               JAVA_ARCHIVE_CLASSES = YES
+               JAVA_ARCHIVE_TYPE = JAR
+               JAVA_COMPILER = /usr/bin/javac
+               JAVA_FOLDER_PATH = Runner.app/Java
+               JAVA_FRAMEWORK_RESOURCES_DIRS = Resources
+               JAVA_JAR_FLAGS = cv
+               JAVA_SOURCE_SUBDIR = .
+               JAVA_USE_DEPENDENCIES = YES
+               JAVA_ZIP_FLAGS = -urg
+               JIKES_DEFAULT_FLAGS = +E +OLDCSO
+               KASAN_CFLAGS_CLASSIC = -DKASAN=1 -DKASAN_CLASSIC=1 -fsanitize=address -mllvm -asan-globals-live-support -mllvm -asan-force-dynamic-shadow
+               KASAN_CFLAGS_TBI = -DKASAN=1 -DKASAN_TBI=1 -fsanitize=kernel-hwaddress -mllvm -hwasan-recover=0 -mllvm -hwasan-instrument-atomics=0 -mllvm -hwasan-instrument-stack=1 -mllvm -hwasan-generate-tags-with-calls=1 -mllvm -hwasan-instrument-with-calls=1 -mllvm -hwasan-use-short-granules=0 -mllvm -hwasan-memory-access-callback-prefix=__asan_
+               KASAN_DEFAULT_CFLAGS = -DKASAN=1 -DKASAN_CLASSIC=1 -fsanitize=address -mllvm -asan-globals-live-support -mllvm -asan-force-dynamic-shadow
+               KEEP_PRIVATE_EXTERNS = NO
+               LD_DEPENDENCY_INFO_FILE = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Objects-normal/undefined_arch/Runner_dependency_info.dat
+               LD_EXPORT_SYMBOLS = YES
+               LD_GENERATE_MAP_FILE = NO
+               LD_MAP_FILE_PATH = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Runner-LinkMap-normal-undefined_arch.txt
+               LD_NO_PIE = NO
+               LD_QUOTE_LINKER_ARGUMENTS_FOR_COMPILER_DRIVER = YES
+               LD_RUNPATH_SEARCH_PATHS =  @executable_path/Frameworks
+               LD_RUNPATH_SEARCH_PATHS_YES = @loader_path/../Frameworks
+               LD_SHARED_CACHE_ELIGIBLE = Automatic
+               LD_WARN_DUPLICATE_LIBRARIES = NO
+               LD_WARN_UNUSED_DYLIBS = NO
+               LEGACY_DEVELOPER_DIR = /Applications/Xcode_16.4.app/Contents/PlugIns/Xcode3Core.ideplugin/Contents/SharedSupport/Developer
+               LEX = lex
+               LIBRARY_DEXT_INSTALL_PATH = /Library/DriverExtensions
+               LIBRARY_FLAG_NOSPACE = YES
+               LIBRARY_FLAG_PREFIX = -l
+               LIBRARY_KEXT_INSTALL_PATH = /Library/Extensions
+               LIBRARY_SEARCH_PATHS = /Users/runner/work/Venera-Max/Venera-Max/build/ios/Release-iphoneos 
+               LINKER_DISPLAYS_MANGLED_NAMES = NO
+               LINK_FILE_LIST_normal_arm64 = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Objects-normal/arm64/Runner.LinkFileList
+               LINK_OBJC_RUNTIME = YES
+               LINK_WITH_STANDARD_LIBRARIES = YES
+               LLVM_TARGET_TRIPLE_OS_VERSION = ios15.1
+               LLVM_TARGET_TRIPLE_VENDOR = apple
+               LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64 = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Objects-normal/arm64/Runner.SwiftConstValuesFileList
+               LOCALIZATION_EXPORT_SUPPORTED = YES
+               LOCALIZATION_PREFERS_STRING_CATALOGS = NO
+               LOCALIZED_RESOURCES_FOLDER_PATH = Runner.app/en.lproj
+               LOCALIZED_STRING_MACRO_NAMES = NSLocalizedString CFCopyLocalizedString
+               LOCALIZED_STRING_SWIFTUI_SUPPORT = YES
+               LOCAL_ADMIN_APPS_DIR = /Applications/Utilities
+               LOCAL_APPS_DIR = /Applications
+               LOCAL_DEVELOPER_DIR = /Library/Developer
+               LOCAL_LIBRARY_DIR = /Library
+               LOCROOT = /Users/runner/work/Venera-Max/Venera-Max/ios
+               LOCSYMROOT = /Users/runner/work/Venera-Max/Venera-Max/ios
+               MACH_O_TYPE = mh_execute
+               MAC_OS_X_PRODUCT_BUILD_VERSION = 24H241
+               MAC_OS_X_VERSION_ACTUAL = 150803
+               MAC_OS_X_VERSION_MAJOR = 150000
+               MAC_OS_X_VERSION_MINOR = 150800
+               MAKE_MERGEABLE = NO
+               MERGEABLE_LIBRARY = NO
+               MERGED_BINARY_TYPE = none
+               MERGE_LINKED_LIBRARIES = NO
+               METAL_LIBRARY_FILE_BASE = default
+               METAL_LIBRARY_OUTPUT_DIR = /Users/runner/work/Venera-Max/Venera-Max/build/ios/Release-iphoneos/Runner.app
+               MODULES_FOLDER_PATH = Runner.app/Modules
+               MODULE_CACHE_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
+               MTL_ENABLE_DEBUG_INFO = NO
+               NATIVE_ARCH = arm64
+               NATIVE_ARCH_32_BIT = arm
+               NATIVE_ARCH_64_BIT = arm64
+               NATIVE_ARCH_ACTUAL = arm64
+               NO_COMMON = YES
+               OBJECT_FILE_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Objects
+               OBJECT_FILE_DIR_normal = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Objects-normal
+               OBJROOT = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex
+               ONLY_ACTIVE_ARCH = NO
+               OS = MACOS
+               OSAC = /usr/bin/osacompile
+               PACKAGE_CONFIG = .dart_tool/package_config.json
+               PACKAGE_TYPE = com.apple.package-type.wrapper.application
+               PASCAL_STRINGS = YES
+               PATH = /Applications/Xcode_16.4.app/Contents/SharedFrameworks/SwiftBuild.framework/Versions/A/PlugIns/SWBBuildService.bundle/Contents/PlugIns/SWBUniversalPlatformPlugin.bundle/Contents/Frameworks/SWBUniversalPlatform.framework/Resources:/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin:/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/local/bin:/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec:/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/usr/bin:/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/usr/local/bin:/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin:/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/local/bin:/Applications/Xcode_16.4.app/Contents/Developer/usr/bin:/Applications/Xcode_16.4.app/Contents/Developer/usr/local/bin:/Users/runner/.pub-cache/bin:/Users/runner/hostedtoolcache/flutter/stable-3.44.3-x64/flutter/bin/cache/dart-sdk/bin:/Users/runner/hostedtoolcache/flutter/stable-3.44.3-x64/flutter/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+               PATH_PREFIXES_EXCLUDED_FROM_HEADER_DEPENDENCIES = /usr/include /usr/local/include /System/Library/Frameworks /System/Library/PrivateFrameworks /Applications/Xcode_16.4.app/Contents/Developer/Headers /Applications/Xcode_16.4.app/Contents/Developer/SDKs /Applications/Xcode_16.4.app/Contents/Developer/Platforms
+               PBDEVELOPMENTPLIST_PATH = Runner.app/pbdevelopment.plist
+               PER_ARCH_MODULE_FILE_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Objects-normal/undefined_arch
+               PER_ARCH_OBJECT_FILE_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Objects-normal/undefined_arch
+               PER_VARIANT_OBJECT_FILE_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Objects-normal
+               PKGINFO_FILE_PATH = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/PkgInfo
+               PKGINFO_PATH = Runner.app/PkgInfo
+               PLATFORM_DEVELOPER_APPLICATIONS_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Applications
+               PLATFORM_DEVELOPER_BIN_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin
+               PLATFORM_DEVELOPER_LIBRARY_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library
+               PLATFORM_DEVELOPER_SDK_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs
+               PLATFORM_DEVELOPER_TOOLS_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Tools
+               PLATFORM_DEVELOPER_USR_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr
+               PLATFORM_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform
+               PLATFORM_DISPLAY_NAME = iOS
+               PLATFORM_FAMILY_NAME = iOS
+               PLATFORM_NAME = iphoneos
+               PLATFORM_PREFERRED_ARCH = arm64
+               PLATFORM_PRODUCT_BUILD_VERSION = 22F76
+               PLATFORM_REQUIRES_SWIFT_AUTOLINK_EXTRACT = NO
+               PLATFORM_REQUIRES_SWIFT_MODULEWRAP = NO
+               PLIST_FILE_OUTPUT_FORMAT = binary
+               PLUGINS_FOLDER_PATH = Runner.app/PlugIns
+               PRECOMPS_INCLUDE_HEADERS_FROM_BUILT_PRODUCTS_DIR = YES
+               PRECOMP_DESTINATION_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/PrefixHeaders
+               PRIVATE_HEADERS_FOLDER_PATH = Runner.app/PrivateHeaders
+               PROCESSED_INFOPLIST_PATH = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Objects-normal/undefined_arch/Processed-Info.plist
+               PRODUCT_BUNDLE_IDENTIFIER = io.github.kyosee.venera
+               PRODUCT_BUNDLE_PACKAGE_TYPE = APPL
+               PRODUCT_MODULE_NAME = Runner
+               PRODUCT_NAME = Runner
+               PRODUCT_SETTINGS_PATH = /Users/runner/work/Venera-Max/Venera-Max/ios/Runner/Info.plist
+               PRODUCT_TYPE = com.apple.product-type.application
+               PROFILING_CODE = NO
+               PROJECT = Runner
+               PROJECT_DERIVED_FILE_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/DerivedSources
+               PROJECT_DIR = /Users/runner/work/Venera-Max/Venera-Max/ios
+               PROJECT_FILE_PATH = /Users/runner/work/Venera-Max/Venera-Max/ios/Runner.xcodeproj
+               PROJECT_GUID = 18c1723432283e0cc55f10a6dcfd9e02
+               PROJECT_NAME = Runner
+               PROJECT_TEMP_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build
+               PROJECT_TEMP_ROOT = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex
+               PROVISIONING_PROFILE_REQUIRED = YES
+               PROVISIONING_PROFILE_REQUIRED_YES_YES = YES
+               PROVISIONING_PROFILE_SUPPORTED = YES
+               PUBLIC_HEADERS_FOLDER_PATH = Runner.app/Headers
+               RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET = 15.0
+               RECURSIVE_SEARCH_PATHS_FOLLOW_SYMLINKS = YES
+               REMOVE_CVS_FROM_RESOURCES = YES
+               REMOVE_GIT_FROM_RESOURCES = YES
+               REMOVE_HEADERS_FROM_EMBEDDED_BUNDLES = YES
+               REMOVE_HG_FROM_RESOURCES = YES
+               REMOVE_STATIC_EXECUTABLES_FROM_EMBEDDED_BUNDLES = YES
+               REMOVE_SVN_FROM_RESOURCES = YES
+               RESCHEDULE_INDEPENDENT_HEADERS_PHASES = YES
+               REZ_COLLECTOR_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/ResourceManagerResources
+               REZ_OBJECTS_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/ResourceManagerResources/Objects
+               REZ_SEARCH_PATHS = /Users/runner/work/Venera-Max/Venera-Max/build/ios/Release-iphoneos 
+               SCAN_ALL_SOURCE_FILES_FOR_INCLUDES = NO
+               SCRIPTS_FOLDER_PATH = Runner.app/Scripts
+               SDKROOT = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk
+               SDK_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk
+               SDK_DIR_iphoneos = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk
+               SDK_DIR_iphoneos18_5 = /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk
+               SDK_NAME = iphoneos18.5
+               SDK_NAMES = iphoneos18.5
+               SDK_PRODUCT_BUILD_VERSION = 22F76
+               SDK_STAT_CACHE_DIR = /Users/runner/Library/Developer/Xcode/DerivedData
+               SDK_STAT_CACHE_ENABLE = YES
+               SDK_STAT_CACHE_PATH = /Users/runner/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
+               SDK_VERSION = 18.5
+               SDK_VERSION_ACTUAL = 180500
+               SDK_VERSION_MAJOR = 180000
+               SDK_VERSION_MINOR = 180500
+               SED = /usr/bin/sed
+               SEPARATE_STRIP = NO
+               SEPARATE_SYMBOL_EDIT = NO
+               SET_DIR_MODE_OWNER_GROUP = YES
+               SET_FILE_MODE_OWNER_GROUP = NO
+               SHALLOW_BUNDLE = YES
+               SHALLOW_BUNDLE_TRIPLE = ios
+               SHALLOW_BUNDLE_ios_macabi = NO
+               SHALLOW_BUNDLE_macos = NO
+               SHARED_DERIVED_FILE_DIR = /Users/runner/work/Venera-Max/Venera-Max/build/ios/Release-iphoneos/DerivedSources
+               SHARED_FRAMEWORKS_FOLDER_PATH = Runner.app/SharedFrameworks
+               SHARED_PRECOMPS_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/PrecompiledHeaders
+               SHARED_SUPPORT_FOLDER_PATH = Runner.app/SharedSupport
+               SKIP_INSTALL = NO
+               SOURCE_ROOT = /Users/runner/work/Venera-Max/Venera-Max/ios
+               SRCROOT = /Users/runner/work/Venera-Max/Venera-Max/ios
+               STRINGSDATA_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Objects-normal/undefined_arch
+               STRINGSDATA_ROOT = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build
+               STRINGS_FILE_INFOPLIST_RENAME = YES
+               STRINGS_FILE_OUTPUT_ENCODING = binary
+               STRIP_BITCODE_FROM_COPIED_FILES = YES
+               STRIP_INSTALLED_PRODUCT = YES
+               STRIP_STYLE = all
+               STRIP_SWIFT_SYMBOLS = YES
+               SUPPORTED_DEVICE_FAMILIES = 1,2
+               SUPPORTED_PLATFORMS = iphoneos
+               SUPPORTS_MACCATALYST = NO
+               SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES
+               SUPPORTS_ON_DEMAND_RESOURCES = YES
+               SUPPORTS_TEXT_BASED_API = NO
+               SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES
+               SUPPRESS_WARNINGS = NO
+               SWIFT_COMPILATION_MODE = wholemodule
+               SWIFT_EMIT_LOC_STRINGS = NO
+               SWIFT_OBJC_BRIDGING_HEADER = Runner/Runner-Bridging-Header.h
+               SWIFT_OPTIMIZATION_LEVEL = -O
+               SWIFT_PLATFORM_TARGET_PREFIX = ios
+               SWIFT_RESPONSE_FILE_PATH_normal_arm64 = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build/Objects-normal/arm64/Runner.SwiftFileList
+               SWIFT_VERSION = 5.0
+               SYMROOT = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Products
+               SYSTEM_ADMIN_APPS_DIR = /Applications/Utilities
+               SYSTEM_APPS_DIR = /Applications
+               SYSTEM_CORE_SERVICES_DIR = /System/Library/CoreServices
+               SYSTEM_DEMOS_DIR = /Applications/Extras
+               SYSTEM_DEVELOPER_APPS_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Applications
+               SYSTEM_DEVELOPER_BIN_DIR = /Applications/Xcode_16.4.app/Contents/Developer/usr/bin
+               SYSTEM_DEVELOPER_DEMOS_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Applications/Utilities/Built Examples
+               SYSTEM_DEVELOPER_DIR = /Applications/Xcode_16.4.app/Contents/Developer
+               SYSTEM_DEVELOPER_DOC_DIR = /Applications/Xcode_16.4.app/Contents/Developer/ADC Reference Library
+               SYSTEM_DEVELOPER_GRAPHICS_TOOLS_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Applications/Graphics Tools
+               SYSTEM_DEVELOPER_JAVA_TOOLS_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Applications/Java Tools
+               SYSTEM_DEVELOPER_PERFORMANCE_TOOLS_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Applications/Performance Tools
+               SYSTEM_DEVELOPER_RELEASENOTES_DIR = /Applications/Xcode_16.4.app/Contents/Developer/ADC Reference Library/releasenotes
+               SYSTEM_DEVELOPER_TOOLS = /Applications/Xcode_16.4.app/Contents/Developer/Tools
+               SYSTEM_DEVELOPER_TOOLS_DOC_DIR = /Applications/Xcode_16.4.app/Contents/Developer/ADC Reference Library/documentation/DeveloperTools
+               SYSTEM_DEVELOPER_TOOLS_RELEASENOTES_DIR = /Applications/Xcode_16.4.app/Contents/Developer/ADC Reference Library/releasenotes/DeveloperTools
+               SYSTEM_DEVELOPER_USR_DIR = /Applications/Xcode_16.4.app/Contents/Developer/usr
+               SYSTEM_DEVELOPER_UTILITIES_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Applications/Utilities
+               SYSTEM_DEXT_INSTALL_PATH = /System/Library/DriverExtensions
+               SYSTEM_DOCUMENTATION_DIR = /Library/Documentation
+               SYSTEM_EXTENSIONS_FOLDER_PATH = Runner.app/SystemExtensions
+               SYSTEM_EXTENSIONS_FOLDER_PATH_SHALLOW_BUNDLE_NO = Runner.app/Library/SystemExtensions
+               SYSTEM_EXTENSIONS_FOLDER_PATH_SHALLOW_BUNDLE_YES = Runner.app/SystemExtensions
+               SYSTEM_KEXT_INSTALL_PATH = /System/Library/Extensions
+               SYSTEM_LIBRARY_DIR = /System/Library
+               TAPI_DEMANGLE = YES
+               TAPI_ENABLE_PROJECT_HEADERS = NO
+               TAPI_LANGUAGE = objective-c
+               TAPI_LANGUAGE_STANDARD = compiler-default
+               TAPI_USE_SRCROOT = YES
+               TAPI_VERIFY_MODE = Pedantic
+               TARGETED_DEVICE_FAMILY = 1,2
+               TARGETNAME = Runner
+               TARGET_BUILD_DIR = /Users/runner/work/Venera-Max/Venera-Max/build/ios/Release-iphoneos
+               TARGET_NAME = Runner
+               TARGET_TEMP_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build
+               TEMP_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build
+               TEMP_FILES_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build
+               TEMP_FILE_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/Runner.build/Release-iphoneos/Runner.build
+               TEMP_ROOT = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex
+               TEMP_SANDBOX_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/TemporaryTaskSandboxes
+               TEST_FRAMEWORK_SEARCH_PATHS =  /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Frameworks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/Developer/Library/Frameworks
+               TEST_LIBRARY_SEARCH_PATHS =  /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib
+               TOOLCHAINS = com.apple.dt.toolchain.XcodeDefault
+               TOOLCHAIN_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain
+               TRACK_WIDGET_CREATION = true
+               TREAT_MISSING_BASELINES_AS_TEST_FAILURES = NO
+               TREAT_MISSING_SCRIPT_PHASE_OUTPUTS_AS_ERRORS = NO
+               TREE_SHAKE_ICONS = false
+               UID = 501
+               UNINSTALLED_PRODUCTS_DIR = /Users/runner/Library/Developer/Xcode/DerivedData/Runner-gnpvrnycfwfzaicyfhzofvwlycfd/Build/Intermediates.noindex/UninstalledProducts
+               UNLOCALIZED_RESOURCES_FOLDER_PATH = Runner.app
+               UNLOCALIZED_RESOURCES_FOLDER_PATH_SHALLOW_BUNDLE_NO = Runner.app/Resources
+               UNLOCALIZED_RESOURCES_FOLDER_PATH_SHALLOW_BUNDLE_YES = Runner.app
+               UNSTRIPPED_PRODUCT = NO
+               USER = runner
+               USER_APPS_DIR = /Users/runner/Applications
+               USER_LIBRARY_DIR = /Users/runner/Library
+               USE_DYNAMIC_NO_PIC = YES
+               USE_HEADERMAP = YES
+               USE_HEADER_SYMLINKS = NO
+               VALIDATE_DEVELOPMENT_ASSET_PATHS = YES_ERROR
+               VALIDATE_PRODUCT = YES
+               VALID_ARCHS = arm64 arm64e armv7 armv7s
+               VERBOSE_PBXCP = NO
+               VERSIONING_SYSTEM = apple-generic
+               VERSIONPLIST_PATH = Runner.app/version.plist
+               VERSION_INFO_BUILDER = runner
+               VERSION_INFO_FILE = Runner_vers.c
+               VERSION_INFO_STRING = "@(#)PROGRAM:Runner  PROJECT:Runner-3000"
+               WORKSPACE_DIR = /Users/runner/work/Venera-Max/Venera-Max/ios/Runner.xcodeproj
+               WRAPPER_EXTENSION = app
+               WRAPPER_NAME = Runner.app
+               WRAPPER_SUFFIX = .app
+               WRAP_ASSET_PACKS_IN_SEPARATE_DIRECTORIES = NO
+               XCODE_APP_SUPPORT_DIR = /Applications/Xcode_16.4.app/Contents/Developer/Library/Xcode
+               XCODE_PRODUCT_BUILD_VERSION = 16F6
+               XCODE_VERSION_ACTUAL = 1640
+               XCODE_VERSION_MAJOR = 1600
+               XCODE_VERSION_MINOR = 1640
+               XPCSERVICES_FOLDER_PATH = Runner.app/XPCServices
+               YACC = yacc
+               _DISCOVER_COMMAND_LINE_LINKER_INPUTS = YES
+               _DISCOVER_COMMAND_LINE_LINKER_INPUTS_INCLUDE_WL = YES
+               _WRAPPER_CONTENTS_DIR_SHALLOW_BUNDLE_NO = /Contents
+               _WRAPPER_PARENT_PATH_SHALLOW_BUNDLE_NO = /..
+               _WRAPPER_RESOURCES_DIR_SHALLOW_BUNDLE_NO = /Resources
+               __DIAGNOSE_DEPRECATED_ARCHS = YES
+               __IS_NOT_MACOS = YES
+               __IS_NOT_MACOS_macosx = NO
+               __IS_NOT_SIMULATOR = YES
+               __IS_NOT_SIMULATOR_simulator = NO
+               arch = undefined_arch
+               variant = normal
+[  +55 ms] executing: /usr/bin/plutil -convert xml1 -o - /Users/runner/work/Venera-Max/Venera-Max/ios/Runner/Info.plist
+[ +368 ms] Exit code 0 from: /usr/bin/plutil -convert xml1 -o - /Users/runner/work/Venera-Max/Venera-Max/ios/Runner/Info.plist
+[   +1 ms] <?xml version="1.0" encoding="UTF-8"?>
+           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+           <plist version="1.0">
+           <dict>
+           	<key>CADisableMinimumFrameDurationOnPhone</key>
+           	<true/>
+           	<key>CFBundleDevelopmentRegion</key>
+           	<string>$(DEVELOPMENT_LANGUAGE)</string>
+           	<key>CFBundleDisplayName</key>
+           	<string>VeneraX</string>
+           	<key>CFBundleExecutable</key>
+           	<string>$(EXECUTABLE_NAME)</string>
+           	<key>CFBundleIcons</key>
+           	<dict>
+           		<key>CFBundleAlternateIcons</key>
+           		<dict>
+           			<key>IconFlat</key>
+           			<dict>
+           				<key>CFBundleIconFiles</key>
+           				<array>
+           					<string>AltIconFlat</string>
+           				</array>
+           				<key>UIPrerenderedIcon</key>
+           				<false/>
+           			</dict>
+           			<key>IconIllust</key>
+           			<dict>
+           				<key>CFBundleIconFiles</key>
+           				<array>
+           					<string>AltIconIllust</string>
+           				</array>
+           				<key>UIPrerenderedIcon</key>
+           				<false/>
+           			</dict>
+           			<key>IconMono</key>
+           			<dict>
+           				<key>CFBundleIconFiles</key>
+           				<array>
+           					<string>AltIconMono</string>
+           				</array>
+           				<key>UIPrerenderedIcon</key>
+           				<false/>
+           			</dict>
+           			<key>IconOrig</key>
+           			<dict>
+           				<key>CFBundleIconFiles</key>
+           				<array>
+           					<string>AltIconOrig</string>
+           				</array>
+           				<key>UIPrerenderedIcon</key>
+           				<false/>
+           			</dict>
+           		</dict>
+           	</dict>
+           	<key>CFBundleIcons~ipad</key>
+           	<dict>
+           		<key>CFBundleAlternateIcons</key>
+           		<dict>
+           			<key>IconFlat</key>
+           			<dict>
+           				<key>CFBundleIconFiles</key>
+           				<array>
+           					<string>AltIconFlat</string>
+           				</array>
+           				<key>UIPrerenderedIcon</key>
+           				<false/>
+           			</dict>
+           			<key>IconIllust</key>
+           			<dict>
+           				<key>CFBundleIconFiles</key>
+           				<array>
+           					<string>AltIconIllust</string>
+           				</array>
+           				<key>UIPrerenderedIcon</key>
+           				<false/>
+           			</dict>
+           			<key>IconMono</key>
+           			<dict>
+           				<key>CFBundleIconFiles</key>
+           				<array>
+           					<string>AltIconMono</string>
+           				</array>
+           				<key>UIPrerenderedIcon</key>
+           				<false/>
+           			</dict>
+           			<key>IconOrig</key>
+           			<dict>
+           				<key>CFBundleIconFiles</key>
+           				<array>
+           					<string>AltIconOrig</string>
+           				</array>
+           				<key>UIPrerenderedIcon</key>
+           				<false/>
+           			</dict>
+           		</dict>
+           	</dict>
+           	<key>CFBundleIdentifier</key>
+           	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+           	<key>CFBundleInfoDictionaryVersion</key>
+           	<string>6.0</string>
+           	<key>CFBundleName</key>
+           	<string>venera</string>
+           	<key>CFBundlePackageType</key>
+           	<string>APPL</string>
+           	<key>CFBundleShortVersionString</key>
+           	<string>$(FLUTTER_BUILD_NAME)</string>
+           	<key>CFBundleSignature</key>
+           	<string>????</string>
+           	<key>CFBundleURLTypes</key>
+           	<array>
+           		<dict>
+           			<key>CFBundleURLName</key>
+           			<string>io.github.kyosee.venera.widgets</string>
+           			<key>CFBundleURLSchemes</key>
+           			<array>
+           				<string>venerax</string>
+           			</array>
+           		</dict>
+           	</array>
+           	<key>CFBundleVersion</key>
+           	<string>$(FLUTTER_BUILD_NUMBER)</string>
+           	<key>FlutterDeepLinkingEnabled</key>
+           	<false/>
+           	<key>LSApplicationCategoryType</key>
+           	<string>public.app-category.books</string>
+           	<key>LSRequiresIPhoneOS</key>
+           	<true/>
+           	<key>LSSupportsOpeningDocumentsInPlace</key>
+           	<true/>
+           	<key>NSCameraUsageDescription</key>
+           	<string>Scan a QR code to import sync configuration.</string>
+           	<key>NSFaceIDUsageDescription</key>
+           	<string>Ensure that the operation is being performed by the user themselves.</string>
+           	<key>NSPhotoLibraryUsageDescription</key>
+           	<string>Choose images</string>
+           	<key>UIApplicationSceneManifest</key>
+           	<dict>
+           		<key>UIApplicationSupportsMultipleScenes</key>
+           		<false/>
+           		<key>UISceneConfigurations</key>
+           		<dict>
+           			<key>UIWindowSceneSessionRoleApplication</key>
+           			<array>
+           				<dict>
+           					<key>UISceneClassName</key>
+           					<string>UIWindowScene</string>
+           					<key>UISceneConfigurationName</key>
+           					<string>flutter</string>
+           					<key>UISceneDelegateClassName</key>
+           					<string>FlutterSceneDelegate</string>
+           					<key>UISceneStoryboardFile</key>
+           					<string>Main</string>
+           				</dict>
+           			</array>
+           		</dict>
+           	</dict>
+           	<key>UIApplicationSupportsIndirectInputEvents</key>
+           	<true/>
+           	<key>UIFileSharingEnabled</key>
+           	<true/>
+           	<key>UILaunchStoryboardName</key>
+           	<string>LaunchScreen</string>
+           	<key>UIMainStoryboardFile</key>
+           	<string>Main</string>
+           	<key>UISupportedInterfaceOrientations</key>
+           	<array>
+           		<string>UIInterfaceOrientationPortrait</string>
+           		<string>UIInterfaceOrientationLandscapeLeft</string>
+           		<string>UIInterfaceOrientationLandscapeRight</string>
+           	</array>
+           	<key>UISupportedInterfaceOrientations~ipad</key>
+           	<array>
+           		<string>UIInterfaceOrientationPortrait</string>
+           		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+           		<string>UIInterfaceOrientationLandscapeLeft</string>
+           		<string>UIInterfaceOrientationLandscapeRight</string>
+           	</array>
+           </dict>
+           </plist>
+[ +289 ms] Building io.github.kyosee.venera for device (ios-release)...
+[ +166 ms] Adding Swift Package Manager integration...
+[  +37 ms] executing: /usr/bin/plutil -convert json -o - /Users/runner/work/Venera-Max/Venera-Max/ios/Runner.xcodeproj/project.pbxproj
+[  +95 ms] Exit code 0 from: /usr/bin/plutil -convert json -o - /Users/runner/work/Venera-Max/Venera-Max/ios/Runner.xcodeproj/project.pbxproj
+[   +1 ms] {"classes":{},"objectVersion":"54","archiveVersion":"1","objects":{"97C146F01CF9000F007C117D":{"path":"Runner","isa":"PBXGroup","children":["338100000000000000000024","97C146FA1CF9000F007C117D","97C146FD1CF9000F007C117D","97C146FF1CF9000F007C117D","97C147021CF9000F007C117D","1498D2321E8E86230040F4C2","1498D2331E8E89220040F4C2","74858FAE1ED2DC5600515810","74858FAD1ED2DC5600515810","C0086D062CDEFE64004596D9","22439B104C57C8F39914614E","15FC3510D9F9476E472C5305","85E5230C09DB38567FFD6498","BA74232D83DFF248713C279F","FB01B2C3D4E5F60718293B01","FB01B2C3D4E5F60718293B02","FB01B2C3D4E5F60718293B03","FB01B2C3D4E5F60718293B04"],"sourceTree":"<group>"},"331C8080294A63A400263BE5":{"buildConfigurationList":"331C8087294A63A400263BE5","productReference":"331C8081294A63A400263BE5","productType":"com.apple.product-type.bundle.unit-test","productName":"RunnerTests","isa":"PBXNativeTarget","buildPhases":["331C807D294A63A400263BE5","331C807F294A63A400263BE5"],"dependencies":["331C8086294A63A400263BE5"],"name":"RunnerTests","buildRules":[]},"33810000000000000000000E":{"path":"..\/apple\/Widgets","isa":"PBXGroup","name":"WidgetsShared","children":["338100000000000000000010","338100000000000000000011","338100000000000000000012","33810000000000000000001A"],"sourceTree":"<group>"},"9740EEB31CF90195004384FC":{"path":"Flutter\/Generated.xcconfig","isa":"PBXFileReference","lastKnownFileType":"text.xcconfig","name":"Generated.xcconfig","sourceTree":"<group>","fileEncoding":"4"},"331C8081294A63A400263BE5":{"path":"RunnerTests.xctest","isa":"PBXFileReference","includeInIndex":"0","explicitFileType":"wrapper.cfbundle","sourceTree":"BUILT_PRODUCTS_DIR"},"331C808B294A63AB00263BE5":{"isa":"PBXBuildFile","fileRef":"331C807B294A618700263BE5"},"338100000000000000000009":{"isa":"PBXFrameworksBuildPhase","buildActionMask":"2147483647","files":["338100000000000000000021","338100000000000000000022"],"runOnlyForDeploymentPostprocessing":"0"},"2780BF8CDC503135B465B554":{"path":"Pods_Runner.framework","isa":"PBXFileReference","includeInIndex":"0","explicitFileType":"wrapper.framework","sourceTree":"BUILT_PRODUCTS_DIR"},"1498D2321E8E86230040F4C2":{"path":"GeneratedPluginRegistrant.h","isa":"PBXFileReference","lastKnownFileType":"sourcecode.c.h","sourceTree":"<group>"},"331C807B294A618700263BE5":{"path":"RunnerTests.swift","isa":"PBXFileReference","lastKnownFileType":"sourcecode.swift","sourceTree":"<group>"},"97C146E61CF9000F007C117D":{"buildConfigurationList":"97C146E91CF9000F007C117D","targets":["338100000000000000000001","97C146ED1CF9000F007C117D","331C8080294A63A400263BE5"],"developmentRegion":"en","knownRegions":["zh-Hans","zh-Hant","en","Base"],"isa":"PBXProject","compatibilityVersion":"Xcode 9.3","productRefGroup":"97C146EF1CF9000F007C117D","projectDirPath":"","attributes":{"BuildIndependentTargetsInParallel":"YES","LastUpgradeCheck":"1510","ORGANIZATIONNAME":"","TargetAttributes":{"331C8080294A63A400263BE5":{"TestTargetID":"97C146ED1CF9000F007C117D","CreatedOnToolsVersion":"14.0"},"338100000000000000000001":{"SystemCapabilities":{"com.apple.ApplicationGroups":{"enabled":"1"}},"ProvisioningStyle":"Automatic","CreatedOnToolsVersion":"16.4"},"97C146ED1CF9000F007C117D":{"LastSwiftMigration":"1100","SystemCapabilities":{"com.apple.ApplicationGroups":{"enabled":"1"}},"CreatedOnToolsVersion":"7.3.1"}}},"hasScannedForEncodings":"0","projectRoot":"","mainGroup":"97C146E51CF9000F007C117D"},"338100000000000000000003":{"isa":"XCConfigurationList","defaultConfigurationIsVisible":"0","defaultConfigurationName":"Release","buildConfigurations":["338100000000000000000004","338100000000000000000005","338100000000000000000006"]},"97C147001CF9000F007C117D":{"path":"Base.lproj\/LaunchScreen.storyboard","isa":"PBXFileReference","name":"Base","lastKnownFileType":"file.storyboard","sourceTree":"<group>"},"338100000000000000000022":{"isa":"PBXBuildFile","fileRef":"338100000000000000000020"},"6F6EF49660EAFC03D24BD1B3":{"name":"[CP] Embed Pods Frameworks","showEnvVarsInLog":"0","buildActionMask":"2147483647","shellPath":"\/bin\/sh","isa":"PBXShellScriptBuildPhase","runOnlyForDeploymentPostprocessing":"0","shellScript":"\"${PODS_ROOT}\/Target Support Files\/Pods-Runner\/Pods-Runner-frameworks.sh\"\n","outputFileListPaths":["${PODS_ROOT}\/Target Support Files\/Pods-Runner\/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist"],"inputFileListPaths":["${PODS_ROOT}\/Target Support Files\/Pods-Runner\/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist"],"files":[]},"97C146EE1CF9000F007C117D":{"path":"Runner.app","isa":"PBXFileReference","includeInIndex":"0","explicitFileType":"wrapper.application","sourceTree":"BUILT_PRODUCTS_DIR"},"97C146EF1CF9000F007C117D":{"isa":"PBXGroup","name":"Products","children":["338100000000000000000002","97C146EE1CF9000F007C117D","331C8081294A63A400263BE5"],"sourceTree":"<group>"},"331C807F294A63A400263BE5":{"isa":"PBXResourcesBuildPhase","buildActionMask":"2147483647","files":[],"runOnlyForDeploymentPostprocessing":"0"},"33810000000000000000001D":{"path":"Resources\/zh-Hant.lproj\/Localizable.strings","isa":"PBXFileReference","name":"zh-Hant","lastKnownFileType":"text.plist.strings","sourceTree":"<group>"},"338100000000000000000018":{"isa":"PBXBuildFile","fileRef":"338100000000000000000010"},"338100000000000000000012":{"path":"ReadingWidgets.swift","isa":"PBXFileReference","lastKnownFileType":"sourcecode.swift","sourceTree":"<group>"},"9740EEB21CF90195004384FC":{"path":"Flutter\/Debug.xcconfig","isa":"PBXFileReference","lastKnownFileType":"text.xcconfig","name":"Debug.xcconfig","sourceTree":"<group>","fileEncoding":"4"},"FA01B2C3D4E5F60718293A04":{"isa":"PBXBuildFile","fileRef":"FB01B2C3D4E5F60718293B04"},"F3D36C8C92B8F46AB2B1E0D7":{"isa":"PBXBuildFile","fileRef":"85E5230C09DB38567FFD6498"},"33810000000000000000000D":{"isa":"PBXBuildFile","fileRef":"338100000000000000000002","settings":{"ATTRIBUTES":["RemoveHeadersOnCopy"]}},"97C146E51CF9000F007C117D":{"isa":"PBXGroup","sourceTree":"<group>","children":["33810000000000000000000E","33810000000000000000000F","9740EEB11CF90186004384FC","97C146F01CF9000F007C117D","97C146EF1CF9000F007C117D","331C8082294A63A400263BE5","9C8AA19AD676ED6191F93C1C","338054802FDBAEE0548900A8"]},"FB01B2C3D4E5F60718293B04":{"path":"AltIconIllust@3x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"3B3967151E833CAA004F5970":{"path":"Flutter\/AppFrameworkInfo.plist","isa":"PBXFileReference","lastKnownFileType":"text.plist.xml","name":"AppFrameworkInfo.plist","sourceTree":"<group>","fileEncoding":"4"},"3B3967161E833CAA004F5970":{"isa":"PBXBuildFile","fileRef":"3B3967151E833CAA004F5970"},"338100000000000000000002":{"path":"ReadingWidgets.appex","isa":"PBXFileReference","includeInIndex":"0","explicitFileType":"wrapper.app-extension","sourceTree":"BUILT_PRODUCTS_DIR"},"5FD69E328A7A5A737A6434C5":{"isa":"PBXBuildFile","fileRef":"BA74232D83DFF248713C279F"},"C0086D072CDEFE6E004596D9":{"isa":"PBXBuildFile","fileRef":"C0086D062CDEFE64004596D9"},"338100000000000000000008":{"isa":"PBXResourcesBuildPhase","buildActionMask":"2147483647","files":["33810000000000000000001E"],"runOnlyForDeploymentPostprocessing":"0"},"9705A1C41CF9048500538489":{"buildActionMask":"2147483647","dstSubfolderSpec":"10","isa":"PBXCopyFilesBuildPhase","runOnlyForDeploymentPostprocessing":"0","dstPath":"","files":[],"name":"Embed Frameworks"},"97C146ED1CF9000F007C117D":{"buildConfigurationList":"97C147051CF9000F007C117D","productReference":"97C146EE1CF9000F007C117D","productType":"com.apple.product-type.application","productName":"Runner","isa":"PBXNativeTarget","buildPhases":["B87B6CE9C9F95FAFD9996EFB","9740EEB61CF901F6004384FC","97C146EA1CF9000F007C117D","97C146EB1CF9000F007C117D","97C146EC1CF9000F007C117D","33810000000000000000000C","9705A1C41CF9048500538489","3B06AD1E1E4923F5004D2608","6F6EF49660EAFC03D24BD1B3"],"dependencies":["33810000000000000000000B"],"name":"Runner","buildRules":[]},"97C146EC1CF9000F007C117D":{"isa":"PBXResourcesBuildPhase","buildActionMask":"2147483647","files":["97C147011CF9000F007C117D","3B3967161E833CAA004F5970","97C146FE1CF9000F007C117D","97C146FC1CF9000F007C117D","4A3329C4638F708E593B7539","574A223A52D6CD23ACA68714","F3D36C8C92B8F46AB2B1E0D7","5FD69E328A7A5A737A6434C5","FA01B2C3D4E5F60718293A01","FA01B2C3D4E5F60718293A02","FA01B2C3D4E5F60718293A03","FA01B2C3D4E5F60718293A04"],"runOnlyForDeploymentPostprocessing":"0"},"338100000000000000000021":{"isa":"PBXBuildFile","fileRef":"33810000000000000000001F"},"331C807D294A63A400263BE5":{"isa":"PBXSourcesBuildPhase","buildActionMask":"2147483647","files":["331C808B294A63AB00263BE5"],"runOnlyForDeploymentPostprocessing":"0"},"33810000000000000000001C":{"path":"Resources\/zh-Hans.lproj\/Localizable.strings","isa":"PBXFileReference","name":"zh-Hans","lastKnownFileType":"text.plist.strings","sourceTree":"<group>"},"9740EEB11CF90186004384FC":{"isa":"PBXGroup","name":"Flutter","children":["3B3967151E833CAA004F5970","9740EEB21CF90195004384FC","7AFA3C8E1D35360C0083082E","9740EEB31CF90195004384FC"],"sourceTree":"<group>"},"338100000000000000000017":{"isa":"PBXBuildFile","fileRef":"338100000000000000000011"},"338100000000000000000011":{"path":"ReadingWidgetBridge.swift","isa":"PBXFileReference","lastKnownFileType":"sourcecode.swift","sourceTree":"<group>"},"FA01B2C3D4E5F60718293A03":{"isa":"PBXBuildFile","fileRef":"FB01B2C3D4E5F60718293B03"},"33810000000000000000000C":{"buildActionMask":"2147483647","dstSubfolderSpec":"13","isa":"PBXCopyFilesBuildPhase","runOnlyForDeploymentPostprocessing":"0","dstPath":"","files":["33810000000000000000000D"],"name":"Embed App Extensions"},"29B89F848F26E839605E1D88":{"path":"Target Support Files\/Pods-Runner\/Pods-Runner.profile.xcconfig","isa":"PBXFileReference","includeInIndex":"1","name":"Pods-Runner.profile.xcconfig","lastKnownFileType":"text.xcconfig","sourceTree":"<group>"},"FB01B2C3D4E5F60718293B03":{"path":"AltIconIllust@2x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"338100000000000000000001":{"buildConfigurationList":"338100000000000000000003","productReference":"338100000000000000000002","productType":"com.apple.product-type.app-extension","productName":"ReadingWidgets","isa":"PBXNativeTarget","buildPhases":["338100000000000000000007","338100000000000000000009","338100000000000000000008"],"dependencies":[],"name":"ReadingWidgets","buildRules":[]},"97C146EB1CF9000F007C117D":{"isa":"PBXFrameworksBuildPhase","buildActionMask":"2147483647","files":["338100000000000000000023","47AE655A2DB9680FFCD76428"],"runOnlyForDeploymentPostprocessing":"0"},"9C8AA19AD676ED6191F93C1C":{"path":"Pods","isa":"PBXGroup","children":["C22B8A9F3177D4A68EB8F66B","730F73FE38E23FCF3E461640","29B89F848F26E839605E1D88"],"sourceTree":"<group>"},"97C146EA1CF9000F007C117D":{"isa":"PBXSourcesBuildPhase","buildActionMask":"2147483647","files":["338100000000000000000016","338100000000000000000017","C0086D072CDEFE6E004596D9","74858FAF1ED2DC5600515810","1498D2341E8E89220040F4C2"],"runOnlyForDeploymentPostprocessing":"0"},"338100000000000000000007":{"isa":"PBXSourcesBuildPhase","buildActionMask":"2147483647","files":["338100000000000000000018","338100000000000000000019"],"runOnlyForDeploymentPostprocessing":"0"},"C22B8A9F3177D4A68EB8F66B":{"path":"Target Support Files\/Pods-Runner\/Pods-Runner.debug.xcconfig","isa":"PBXFileReference","includeInIndex":"1","name":"Pods-Runner.debug.xcconfig","lastKnownFileType":"text.xcconfig","sourceTree":"<group>"},"1498D2341E8E89220040F4C2":{"isa":"PBXBuildFile","fileRef":"1498D2331E8E89220040F4C2"},"74858FAF1ED2DC5600515810":{"isa":"PBXBuildFile","fileRef":"74858FAE1ED2DC5600515810"},"338100000000000000000020":{"path":"System\/Library\/Frameworks\/SwiftUI.framework","isa":"PBXFileReference","name":"SwiftUI.framework","lastKnownFileType":"wrapper.framework","sourceTree":"SDKROOT"},"15FC3510D9F9476E472C5305":{"path":"AltIconOrig@3x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"85E5230C09DB38567FFD6498":{"path":"AltIconFlat@2x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"47AE655A2DB9680FFCD76428":{"isa":"PBXBuildFile","fileRef":"2780BF8CDC503135B465B554"},"4A3329C4638F708E593B7539":{"isa":"PBXBuildFile","fileRef":"22439B104C57C8F39914614E"},"33810000000000000000001B":{"path":"Resources\/en.lproj\/Localizable.strings","isa":"PBXFileReference","name":"en","lastKnownFileType":"text.plist.strings","sourceTree":"<group>"},"331C8088294A63A400263BE5":{"isa":"XCBuildConfiguration","buildSettings":{"SWIFT_ACTIVE_COMPILATION_CONDITIONS":"DEBUG","BUNDLE_LOADER":"$(TEST_HOST)","MARKETING_VERSION":"1.0","CODE_SIGN_IDENTITY":"","CODE_SIGNING_REQUIRED":"NO","CODE_SIGNING_ALLOWED":"NO","TEST_HOST":"$(BUILT_PRODUCTS_DIR)\/Runner.app\/$(BUNDLE_EXECUTABLE_FOLDER_PATH)\/Runner","GENERATE_INFOPLIST_FILE":"YES","SWIFT_OPTIMIZATION_LEVEL":"-Onone","CODE_SIGN_STYLE":"Manual","PRODUCT_NAME":"$(TARGET_NAME)","SWIFT_VERSION":"5.0","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera.RunnerTests","CURRENT_PROJECT_VERSION":"1"},"name":"Debug"},"338100000000000000000016":{"isa":"PBXBuildFile","fileRef":"338100000000000000000010"},"338100000000000000000010":{"path":"ReadingWidgetData.swift","isa":"PBXFileReference","lastKnownFileType":"sourcecode.swift","sourceTree":"<group>"},"331C8089294A63A400263BE5":{"isa":"XCBuildConfiguration","buildSettings":{"BUNDLE_LOADER":"$(TEST_HOST)","MARKETING_VERSION":"1.0","CODE_SIGN_IDENTITY":"","TEST_HOST":"$(BUILT_PRODUCTS_DIR)\/Runner.app\/$(BUNDLE_EXECUTABLE_FOLDER_PATH)\/Runner","CODE_SIGNING_ALLOWED":"NO","CODE_SIGNING_REQUIRED":"NO","GENERATE_INFOPLIST_FILE":"YES","CODE_SIGN_STYLE":"Manual","PRODUCT_NAME":"$(TARGET_NAME)","SWIFT_VERSION":"5.0","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera.RunnerTests","CURRENT_PROJECT_VERSION":"1"},"name":"Release"},"FA01B2C3D4E5F60718293A02":{"isa":"PBXBuildFile","fileRef":"FB01B2C3D4E5F60718293B02"},"9740EEB61CF901F6004384FC":{"alwaysOutOfDate":"1","inputPaths":[],"buildActionMask":"2147483647","shellPath":"\/bin\/sh","outputPaths":[],"isa":"PBXShellScriptBuildPhase","runOnlyForDeploymentPostprocessing":"0","shellScript":"\/bin\/sh \"$FLUTTER_ROOT\/packages\/flutter_tools\/bin\/xcode_backend.sh\" build","name":"Run Script","files":[]},"574A223A52D6CD23ACA68714":{"isa":"PBXBuildFile","fileRef":"15FC3510D9F9476E472C5305"},"33810000000000000000000B":{"isa":"PBXTargetDependency","target":"338100000000000000000001","targetProxy":"33810000000000000000000A"},"338100000000000000000006":{"baseConfigurationReference":"338100000000000000000015","isa":"XCBuildConfiguration","buildSettings":{"CODE_SIGN_ENTITLEMENTS":"ReadingWidgets\/ReadingWidgets.entitlements","MARKETING_VERSION":"$(FLUTTER_BUILD_NAME)","CURRENT_PROJECT_VERSION":"$(FLUTTER_BUILD_NUMBER)","CLANG_ENABLE_MODULES":"YES","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera.ReadingWidgets","TARGETED_DEVICE_FAMILY":"1,2","CODE_SIGN_STYLE":"Manual","CODE_SIGNING_ALLOWED":"NO","SWIFT_OPTIMIZATION_LEVEL":"-O","SDKROOT":"iphoneos","LD_RUNPATH_SEARCH_PATHS":["$(inherited)","@executable_path\/Frameworks","@executable_path\/..\/..\/Frameworks"],"SWIFT_VERSION":"5.0","CODE_SIGNING_REQUIRED":"NO","APPLICATION_EXTENSION_API_ONLY":"YES","CODE_SIGN_IDENTITY":"","SKIP_INSTALL":"YES","PRODUCT_NAME":"$(TARGET_NAME)","IPHONEOS_DEPLOYMENT_TARGET":"15.1","INFOPLIST_FILE":"ReadingWidgets\/Info.plist","GENERATE_INFOPLIST_FILE":"NO"},"name":"Profile"},"FB01B2C3D4E5F60718293B02":{"path":"AltIconMono@3x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"1498D2331E8E89220040F4C2":{"path":"GeneratedPluginRegistrant.m","isa":"PBXFileReference","lastKnownFileType":"sourcecode.c.objc","sourceTree":"<group>","fileEncoding":"4"},"74858FAE1ED2DC5600515810":{"path":"AppDelegate.swift","isa":"PBXFileReference","lastKnownFileType":"sourcecode.swift","sourceTree":"<group>","fileEncoding":"4"},"74858FAD1ED2DC5600515810":{"path":"Runner-Bridging-Header.h","isa":"PBXFileReference","lastKnownFileType":"sourcecode.c.h","sourceTree":"<group>"},"331C8086294A63A400263BE5":{"isa":"PBXTargetDependency","target":"97C146ED1CF9000F007C117D","targetProxy":"331C8085294A63A400263BE5"},"331C8087294A63A400263BE5":{"isa":"XCConfigurationList","defaultConfigurationIsVisible":"0","defaultConfigurationName":"Release","buildConfigurations":["331C8088294A63A400263BE5","331C8089294A63A400263BE5","331C808A294A63A400263BE5"]},"33810000000000000000001A":{"isa":"PBXVariantGroup","name":"Localizable.strings","children":["33810000000000000000001B","33810000000000000000001C","33810000000000000000001D"],"sourceTree":"<group>"},"97C146FE1CF9000F007C117D":{"isa":"PBXBuildFile","fileRef":"97C146FD1CF9000F007C117D"},"338100000000000000000015":{"path":"Widgets.xcconfig","isa":"PBXFileReference","lastKnownFileType":"text.xcconfig","sourceTree":"<group>"},"730F73FE38E23FCF3E461640":{"path":"Target Support Files\/Pods-Runner\/Pods-Runner.release.xcconfig","isa":"PBXFileReference","includeInIndex":"1","name":"Pods-Runner.release.xcconfig","lastKnownFileType":"text.xcconfig","sourceTree":"<group>"},"97C146FF1CF9000F007C117D":{"isa":"PBXVariantGroup","name":"LaunchScreen.storyboard","children":["97C147001CF9000F007C117D"],"sourceTree":"<group>"},"FA01B2C3D4E5F60718293A01":{"isa":"PBXBuildFile","fileRef":"FB01B2C3D4E5F60718293B01"},"97C147061CF9000F007C117D":{"baseConfigurationReference":"9740EEB21CF90195004384FC","isa":"XCBuildConfiguration","buildSettings":{"LD_RUNPATH_SEARCH_PATHS":["$(inherited)","@executable_path\/Frameworks"],"CLANG_ENABLE_MODULES":"YES","INFOPLIST_FILE":"Runner\/Info.plist","VERSIONING_SYSTEM":"apple-generic","SWIFT_OBJC_BRIDGING_HEADER":"Runner\/Runner-Bridging-Header.h","SWIFT_OPTIMIZATION_LEVEL":"-Onone","CODE_SIGN_ENTITLEMENTS":"Runner\/Runner.entitlements","ASSETCATALOG_COMPILER_APPICON_NAME":"AppIcon","SWIFT_VERSION":"5.0","PRODUCT_NAME":"$(TARGET_NAME)","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera","ENABLE_BITCODE":"NO","CURRENT_PROJECT_VERSION":"$(FLUTTER_BUILD_NUMBER)"},"name":"Debug"},"97C147071CF9000F007C117D":{"baseConfigurationReference":"7AFA3C8E1D35360C0083082E","isa":"XCBuildConfiguration","buildSettings":{"LD_RUNPATH_SEARCH_PATHS":["$(inherited)","@executable_path\/Frameworks"],"CLANG_ENABLE_MODULES":"YES","INFOPLIST_FILE":"Runner\/Info.plist","VERSIONING_SYSTEM":"apple-generic","SWIFT_OBJC_BRIDGING_HEADER":"Runner\/Runner-Bridging-Header.h","CODE_SIGN_ENTITLEMENTS":"Runner\/Runner.entitlements","ASSETCATALOG_COMPILER_APPICON_NAME":"AppIcon","SWIFT_VERSION":"5.0","PRODUCT_NAME":"$(TARGET_NAME)","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera","ENABLE_BITCODE":"NO","CURRENT_PROJECT_VERSION":"$(FLUTTER_BUILD_NUMBER)"},"name":"Release"},"22439B104C57C8F39914614E":{"path":"AltIconOrig@2x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"33810000000000000000000A":{"isa":"PBXContainerItemProxy","containerPortal":"97C146E61CF9000F007C117D","remoteGlobalIDString":"338100000000000000000001","remoteInfo":"ReadingWidgets","proxyType":"1"},"3B06AD1E1E4923F5004D2608":{"alwaysOutOfDate":"1","inputPaths":["${TARGET_BUILD_DIR}\/${INFOPLIST_PATH}"],"buildActionMask":"2147483647","shellPath":"\/bin\/sh","outputPaths":[],"isa":"PBXShellScriptBuildPhase","runOnlyForDeploymentPostprocessing":"0","shellScript":"\/bin\/sh \"$FLUTTER_ROOT\/packages\/flutter_tools\/bin\/xcode_backend.sh\" embed_and_thin","name":"Thin Binary","files":[]},"338054802FDBAEE0548900A8":{"isa":"PBXGroup","name":"Frameworks","children":["33810000000000000000001F","338100000000000000000020","2780BF8CDC503135B465B554"],"sourceTree":"<group>"},"C0086D062CDEFE64004596D9":{"path":"DirectoryPicker.swift","isa":"PBXFileReference","lastKnownFileType":"sourcecode.swift","sourceTree":"<group>"},"FB01B2C3D4E5F60718293B01":{"path":"AltIconMono@2x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"338100000000000000000005":{"baseConfigurationReference":"338100000000000000000015","isa":"XCBuildConfiguration","buildSettings":{"CODE_SIGN_ENTITLEMENTS":"ReadingWidgets\/ReadingWidgets.entitlements","MARKETING_VERSION":"$(FLUTTER_BUILD_NAME)","CURRENT_PROJECT_VERSION":"$(FLUTTER_BUILD_NUMBER)","CLANG_ENABLE_MODULES":"YES","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera.ReadingWidgets","TARGETED_DEVICE_FAMILY":"1,2","CODE_SIGN_STYLE":"Manual","CODE_SIGNING_ALLOWED":"NO","SWIFT_OPTIMIZATION_LEVEL":"-O","SDKROOT":"iphoneos","LD_RUNPATH_SEARCH_PATHS":["$(inherited)","@executable_path\/Frameworks","@executable_path\/..\/..\/Frameworks"],"SWIFT_VERSION":"5.0","CODE_SIGNING_REQUIRED":"NO","APPLICATION_EXTENSION_API_ONLY":"YES","CODE_SIGN_IDENTITY":"","SKIP_INSTALL":"YES","PRODUCT_NAME":"$(TARGET_NAME)","IPHONEOS_DEPLOYMENT_TARGET":"15.1","INFOPLIST_FILE":"ReadingWidgets\/Info.plist","GENERATE_INFOPLIST_FILE":"NO"},"name":"Release"},"331C8085294A63A400263BE5":{"isa":"PBXContainerItemProxy","containerPortal":"97C146E61CF9000F007C117D","remoteGlobalIDString":"97C146ED1CF9000F007C117D","remoteInfo":"Runner","proxyType":"1"},"338100000000000000000024":{"path":"Runner.entitlements","isa":"PBXFileReference","lastKnownFileType":"text.plist.entitlements","sourceTree":"<group>"},"7AFA3C8E1D35360C0083082E":{"path":"Flutter\/Release.xcconfig","isa":"PBXFileReference","name":"Release.xcconfig","lastKnownFileType":"text.xcconfig","sourceTree":"<group>"},"97C146FD1CF9000F007C117D":{"path":"Assets.xcassets","isa":"PBXFileReference","lastKnownFileType":"folder.assetcatalog","sourceTree":"<group>"},"97C146FC1CF9000F007C117D":{"isa":"PBXBuildFile","fileRef":"97C146FA1CF9000F007C117D"},"249021D4217E4FDB00AE95B9":{"baseConfigurationReference":"7AFA3C8E1D35360C0083082E","isa":"XCBuildConfiguration","buildSettings":{"LD_RUNPATH_SEARCH_PATHS":["$(inherited)","@executable_path\/Frameworks"],"CLANG_ENABLE_MODULES":"YES","INFOPLIST_FILE":"Runner\/Info.plist","VERSIONING_SYSTEM":"apple-generic","SWIFT_OBJC_BRIDGING_HEADER":"Runner\/Runner-Bridging-Header.h","CODE_SIGN_ENTITLEMENTS":"Runner\/Runner.entitlements","ASSETCATALOG_COMPILER_APPICON_NAME":"AppIcon","SWIFT_VERSION":"5.0","PRODUCT_NAME":"$(TARGET_NAME)","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera","ENABLE_BITCODE":"NO","CURRENT_PROJECT_VERSION":"$(FLUTTER_BUILD_NUMBER)"},"name":"Profile"},"33810000000000000000001F":{"path":"System\/Library\/Frameworks\/WidgetKit.framework","isa":"PBXFileReference","name":"WidgetKit.framework","lastKnownFileType":"wrapper.framework","sourceTree":"SDKROOT"},"338100000000000000000014":{"path":"ReadingWidgets.entitlements","isa":"PBXFileReference","lastKnownFileType":"text.plist.entitlements","sourceTree":"<group>"},"BA74232D83DFF248713C279F":{"path":"AltIconFlat@3x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"97C147041CF9000F007C117D":{"isa":"XCBuildConfiguration","buildSettings":{"CLANG_WARN_SUSPICIOUS_MOVE":"YES","GCC_WARN_UNDECLARED_SELECTOR":"YES","CLANG_WARN_DIRECT_OBJC_ISA_USAGE":"YES_ERROR","CLANG_ENABLE_OBJC_ARC":"YES","CLANG_WARN_OBJC_LITERAL_CONVERSION":"YES","CLANG_WARN__DUPLICATE_METHOD_MATCH":"YES","SWIFT_COMPILATION_MODE":"wholemodule","DEBUG_INFORMATION_FORMAT":"dwarf-with-dsym","CLANG_WARN_INFINITE_RECURSION":"YES","CODE_SIGN_IDENTITY[sdk=iphoneos*]":"iPhone Developer","CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF":"YES","SDKROOT":"iphoneos","CLANG_CXX_LANGUAGE_STANDARD":"gnu++0x","CLANG_WARN_BOOL_CONVERSION":"YES","CLANG_WARN_UNREACHABLE_CODE":"YES","ENABLE_STRICT_OBJC_MSGSEND":"YES","CLANG_ANALYZER_NONNULL":"YES","CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING":"YES","CLANG_WARN_STRICT_PROTOTYPES":"YES","CLANG_WARN_ENUM_CONVERSION":"YES","GCC_WARN_64_TO_32_BIT_CONVERSION":"YES","ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS":"AppIcon","CLANG_WARN_EMPTY_BODY":"YES","GCC_WARN_ABOUT_RETURN_TYPE":"YES_ERROR","GCC_WARN_UNINITIALIZED_AUTOS":"YES_AGGRESSIVE","CLANG_WARN_COMMA":"YES","GCC_C_LANGUAGE_STANDARD":"gnu99","GCC_WARN_UNUSED_VARIABLE":"YES","CLANG_WARN_RANGE_LOOP_ANALYSIS":"YES","CLANG_ENABLE_MODULES":"YES","ENABLE_USER_SCRIPT_SANDBOXING":"NO","CLANG_WARN_INT_CONVERSION":"YES","ALWAYS_SEARCH_USER_PATHS":"NO","CLANG_WARN_OBJC_ROOT_CLASS":"YES_ERROR","COPY_PHASE_STRIP":"NO","CLANG_WARN_CONSTANT_CONVERSION":"YES","CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS":"YES","GCC_NO_COMMON_BLOCKS":"YES","MTL_ENABLE_DEBUG_INFO":"NO","SUPPORTED_PLATFORMS":"iphoneos","SWIFT_OPTIMIZATION_LEVEL":"-O","TARGETED_DEVICE_FAMILY":"1,2","CLANG_WARN_NON_LITERAL_NULL_CONVERSION":"YES","VALIDATE_PRODUCT":"YES","GCC_WARN_UNUSED_FUNCTION":"YES","ENABLE_NS_ASSERTIONS":"NO","IPHONEOS_DEPLOYMENT_TARGET":"15.1","CLANG_CXX_LIBRARY":"libc++"},"name":"Release"},"97C147051CF9000F007C117D":{"isa":"XCConfigurationList","defaultConfigurationIsVisible":"0","defaultConfigurationName":"Release","buildConfigurations":["97C147061CF9000F007C117D","97C147071CF9000F007C117D","249021D4217E4FDB00AE95B9"]},"33810000000000000000000F":{"path":"ReadingWidgets","isa":"PBXGroup","children":["338100000000000000000013","338100000000000000000014","338100000000000000000015"],"sourceTree":"<group>"},"B87B6CE9C9F95FAFD9996EFB":{"buildActionMask":"2147483647","runOnlyForDeploymentPostprocessing":"0","outputPaths":["$(DERIVED_FILE_DIR)\/Pods-Runner-checkManifestLockResult.txt"],"shellPath":"\/bin\/sh","inputFileListPaths":[],"showEnvVarsInLog":"0","isa":"PBXShellScriptBuildPhase","shellScript":"diff \"${PODS_PODFILE_DIR_PATH}\/Podfile.lock\" \"${PODS_ROOT}\/Manifest.lock\" > \/dev\/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n","files":[],"inputPaths":["${PODS_PODFILE_DIR_PATH}\/Podfile.lock","${PODS_ROOT}\/Manifest.lock"],"outputFileListPaths":[],"name":"[CP] Check Pods Manifest.lock"},"338100000000000000000004":{"baseConfigurationReference":"338100000000000000000015","isa":"XCBuildConfiguration","buildSettings":{"CODE_SIGN_ENTITLEMENTS":"ReadingWidgets\/ReadingWidgets.entitlements","MARKETING_VERSION":"$(FLUTTER_BUILD_NAME)","CURRENT_PROJECT_VERSION":"$(FLUTTER_BUILD_NUMBER)","CLANG_ENABLE_MODULES":"YES","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera.ReadingWidgets","TARGETED_DEVICE_FAMILY":"1,2","CODE_SIGN_STYLE":"Manual","CODE_SIGNING_ALLOWED":"NO","SWIFT_OPTIMIZATION_LEVEL":"-Onone","SDKROOT":"iphoneos","LD_RUNPATH_SEARCH_PATHS":["$(inherited)","@executable_path\/Frameworks","@executable_path\/..\/..\/Frameworks"],"SWIFT_VERSION":"5.0","CODE_SIGNING_REQUIRED":"NO","APPLICATION_EXTENSION_API_ONLY":"YES","CODE_SIGN_IDENTITY":"","SKIP_INSTALL":"YES","PRODUCT_NAME":"$(TARGET_NAME)","IPHONEOS_DEPLOYMENT_TARGET":"15.1","INFOPLIST_FILE":"ReadingWidgets\/Info.plist","GENERATE_INFOPLIST_FILE":"NO"},"name":"Debug"},"331C8082294A63A400263BE5":{"path":"RunnerTests","isa":"PBXGroup","children":["331C807B294A618700263BE5"],"sourceTree":"<group>"},"97C146FB1CF9000F007C117D":{"path":"Base.lproj\/Main.storyboard","isa":"PBXFileReference","name":"Base","lastKnownFileType":"file.storyboard","sourceTree":"<group>"},"97C146FA1CF9000F007C117D":{"isa":"PBXVariantGroup","name":"Main.storyboard","children":["97C146FB1CF9000F007C117D"],"sourceTree":"<group>"},"338100000000000000000023":{"isa":"PBXBuildFile","fileRef":"33810000000000000000001F"},"249021D3217E4FDB00AE95B9":{"isa":"XCBuildConfiguration","buildSettings":{"CLANG_WARN_SUSPICIOUS_MOVE":"YES","GCC_WARN_UNDECLARED_SELECTOR":"YES","CLANG_WARN_DIRECT_OBJC_ISA_USAGE":"YES_ERROR","CLANG_ENABLE_OBJC_ARC":"YES","CLANG_WARN_OBJC_LITERAL_CONVERSION":"YES","CLANG_WARN__DUPLICATE_METHOD_MATCH":"YES","DEBUG_INFORMATION_FORMAT":"dwarf-with-dsym","CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF":"YES","CLANG_WARN_INFINITE_RECURSION":"YES","CODE_SIGN_IDENTITY[sdk=iphoneos*]":"iPhone Developer","SDKROOT":"iphoneos","CLANG_CXX_LANGUAGE_STANDARD":"gnu++0x","CLANG_WARN_BOOL_CONVERSION":"YES","CLANG_WARN_UNREACHABLE_CODE":"YES","ENABLE_STRICT_OBJC_MSGSEND":"YES","CLANG_ANALYZER_NONNULL":"YES","CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING":"YES","CLANG_WARN_STRICT_PROTOTYPES":"YES","CLANG_WARN_ENUM_CONVERSION":"YES","GCC_WARN_64_TO_32_BIT_CONVERSION":"YES","ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS":"YES","CLANG_WARN_EMPTY_BODY":"YES","GCC_WARN_ABOUT_RETURN_TYPE":"YES_ERROR","GCC_WARN_UNINITIALIZED_AUTOS":"YES_AGGRESSIVE","CLANG_WARN_COMMA":"YES","GCC_C_LANGUAGE_STANDARD":"gnu99","GCC_WARN_UNUSED_VARIABLE":"YES","CLANG_WARN_RANGE_LOOP_ANALYSIS":"YES","CLANG_ENABLE_MODULES":"YES","ENABLE_USER_SCRIPT_SANDBOXING":"NO","CLANG_WARN_INT_CONVERSION":"YES","ALWAYS_SEARCH_USER_PATHS":"NO","CLANG_WARN_OBJC_ROOT_CLASS":"YES_ERROR","COPY_PHASE_STRIP":"NO","CLANG_WARN_CONSTANT_CONVERSION":"YES","CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS":"YES","GCC_NO_COMMON_BLOCKS":"YES","MTL_ENABLE_DEBUG_INFO":"NO","SUPPORTED_PLATFORMS":"iphoneos","TARGETED_DEVICE_FAMILY":"1,2","CLANG_WARN_NON_LITERAL_NULL_CONVERSION":"YES","VALIDATE_PRODUCT":"YES","GCC_WARN_UNUSED_FUNCTION":"YES","ENABLE_NS_ASSERTIONS":"NO","IPHONEOS_DEPLOYMENT_TARGET":"15.1","CLANG_CXX_LIBRARY":"libc++"},"name":"Profile"},"331C808A294A63A400263BE5":{"isa":"XCBuildConfiguration","buildSettings":{"BUNDLE_LOADER":"$(TEST_HOST)","MARKETING_VERSION":"1.0","CODE_SIGN_IDENTITY":"","TEST_HOST":"$(BUILT_PRODUCTS_DIR)\/Runner.app\/$(BUNDLE_EXECUTABLE_FOLDER_PATH)\/Runner","CODE_SIGNING_ALLOWED":"NO","CODE_SIGNING_REQUIRED":"NO","GENERATE_INFOPLIST_FILE":"YES","CODE_SIGN_STYLE":"Manual","PRODUCT_NAME":"$(TARGET_NAME)","SWIFT_VERSION":"5.0","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera.RunnerTests","CURRENT_PROJECT_VERSION":"1"},"name":"Profile"},"97C146E91CF9000F007C117D":{"isa":"XCConfigurationList","defaultConfigurationIsVisible":"0","defaultConfigurationName":"Release","buildConfigurations":["97C147031CF9000F007C117D","97C147041CF9000F007C117D","249021D3217E4FDB00AE95B9"]},"97C147011CF9000F007C117D":{"isa":"PBXBuildFile","fileRef":"97C146FF1CF9000F007C117D"},"97C147021CF9000F007C117D":{"path":"Info.plist","isa":"PBXFileReference","lastKnownFileType":"text.plist.xml","sourceTree":"<group>"},"97C147031CF9000F007C117D":{"isa":"XCBuildConfiguration","buildSettings":{"CLANG_WARN_SUSPICIOUS_MOVE":"YES","GCC_WARN_UNDECLARED_SELECTOR":"YES","CLANG_WARN_DIRECT_OBJC_ISA_USAGE":"YES_ERROR","CLANG_ENABLE_OBJC_ARC":"YES","DEBUG_INFORMATION_FORMAT":"dwarf","CLANG_WARN__DUPLICATE_METHOD_MATCH":"YES","CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF":"YES","CLANG_WARN_INFINITE_RECURSION":"YES","CODE_SIGN_IDENTITY[sdk=iphoneos*]":"iPhone Developer","SDKROOT":"iphoneos","CLANG_CXX_LANGUAGE_STANDARD":"gnu++0x","ENABLE_TESTABILITY":"YES","CLANG_WARN_BOOL_CONVERSION":"YES","CLANG_WARN_UNREACHABLE_CODE":"YES","ENABLE_STRICT_OBJC_MSGSEND":"YES","CLANG_ANALYZER_NONNULL":"YES","CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING":"YES","CLANG_WARN_STRICT_PROTOTYPES":"YES","CLANG_WARN_ENUM_CONVERSION":"YES","GCC_PREPROCESSOR_DEFINITIONS":["DEBUG=1","$(inherited)"],"GCC_WARN_64_TO_32_BIT_CONVERSION":"YES","ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS":"AppIcon","CLANG_WARN_EMPTY_BODY":"YES","GCC_WARN_ABOUT_RETURN_TYPE":"YES_ERROR","GCC_WARN_UNINITIALIZED_AUTOS":"YES_AGGRESSIVE","CLANG_WARN_COMMA":"YES","GCC_DYNAMIC_NO_PIC":"NO","GCC_C_LANGUAGE_STANDARD":"gnu99","GCC_WARN_UNUSED_VARIABLE":"YES","CLANG_WARN_RANGE_LOOP_ANALYSIS":"YES","CLANG_ENABLE_MODULES":"YES","ENABLE_USER_SCRIPT_SANDBOXING":"NO","CLANG_WARN_INT_CONVERSION":"YES","ALWAYS_SEARCH_USER_PATHS":"NO","CLANG_WARN_OBJC_ROOT_CLASS":"YES_ERROR","COPY_PHASE_STRIP":"NO","CLANG_WARN_CONSTANT_CONVERSION":"YES","CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS":"YES","GCC_NO_COMMON_BLOCKS":"YES","GCC_OPTIMIZATION_LEVEL":"0","MTL_ENABLE_DEBUG_INFO":"YES","ONLY_ACTIVE_ARCH":"YES","TARGETED_DEVICE_FAMILY":"1,2","CLANG_WARN_NON_LITERAL_NULL_CONVERSION":"YES","GCC_WARN_UNUSED_FUNCTION":"YES","CLANG_WARN_OBJC_LITERAL_CONVERSION":"YES","IPHONEOS_DEPLOYMENT_TARGET":"15.1","CLANG_CXX_LIBRARY":"libc++"},"name":"Debug"},"33810000000000000000001E":{"isa":"PBXBuildFile","fileRef":"33810000000000000000001A"},"338100000000000000000019":{"isa":"PBXBuildFile","fileRef":"338100000000000000000012"},"338100000000000000000013":{"path":"Info.plist","isa":"PBXFileReference","lastKnownFileType":"text.plist.xml","sourceTree":"<group>"}},"rootObject":"97C146E61CF9000F007C117D"}
+[  +34 ms] Updating project settings...
+[   +2 ms] Validating project settings...
+[        ] executing: /usr/bin/plutil -convert json -o - /Users/runner/work/Venera-Max/Venera-Max/ios/Runner.xcodeproj/project.pbxproj
+[  +84 ms] Exit code 0 from: /usr/bin/plutil -convert json -o - /Users/runner/work/Venera-Max/Venera-Max/ios/Runner.xcodeproj/project.pbxproj
+[   +1 ms] {"classes":{},"objectVersion":"54","archiveVersion":"1","objects":{"331C808B294A63AB00263BE5":{"isa":"PBXBuildFile","fileRef":"331C807B294A618700263BE5"},"97C147041CF9000F007C117D":{"isa":"XCBuildConfiguration","buildSettings":{"CLANG_WARN_SUSPICIOUS_MOVE":"YES","GCC_WARN_UNDECLARED_SELECTOR":"YES","CLANG_WARN_DIRECT_OBJC_ISA_USAGE":"YES_ERROR","CLANG_ENABLE_OBJC_ARC":"YES","CLANG_WARN_OBJC_LITERAL_CONVERSION":"YES","CLANG_WARN__DUPLICATE_METHOD_MATCH":"YES","SWIFT_COMPILATION_MODE":"wholemodule","DEBUG_INFORMATION_FORMAT":"dwarf-with-dsym","CLANG_WARN_INFINITE_RECURSION":"YES","CODE_SIGN_IDENTITY[sdk=iphoneos*]":"iPhone Developer","CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF":"YES","SDKROOT":"iphoneos","CLANG_CXX_LANGUAGE_STANDARD":"gnu++0x","CLANG_WARN_BOOL_CONVERSION":"YES","CLANG_WARN_UNREACHABLE_CODE":"YES","ENABLE_STRICT_OBJC_MSGSEND":"YES","CLANG_ANALYZER_NONNULL":"YES","CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING":"YES","CLANG_WARN_STRICT_PROTOTYPES":"YES","CLANG_WARN_ENUM_CONVERSION":"YES","GCC_WARN_64_TO_32_BIT_CONVERSION":"YES","ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS":"AppIcon","CLANG_WARN_EMPTY_BODY":"YES","GCC_WARN_ABOUT_RETURN_TYPE":"YES_ERROR","GCC_WARN_UNINITIALIZED_AUTOS":"YES_AGGRESSIVE","CLANG_WARN_COMMA":"YES","GCC_C_LANGUAGE_STANDARD":"gnu99","GCC_WARN_UNUSED_VARIABLE":"YES","CLANG_WARN_RANGE_LOOP_ANALYSIS":"YES","CLANG_ENABLE_MODULES":"YES","ENABLE_USER_SCRIPT_SANDBOXING":"NO","CLANG_WARN_INT_CONVERSION":"YES","ALWAYS_SEARCH_USER_PATHS":"NO","CLANG_WARN_OBJC_ROOT_CLASS":"YES_ERROR","COPY_PHASE_STRIP":"NO","CLANG_WARN_CONSTANT_CONVERSION":"YES","CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS":"YES","GCC_NO_COMMON_BLOCKS":"YES","MTL_ENABLE_DEBUG_INFO":"NO","SUPPORTED_PLATFORMS":"iphoneos","SWIFT_OPTIMIZATION_LEVEL":"-O","TARGETED_DEVICE_FAMILY":"1,2","CLANG_WARN_NON_LITERAL_NULL_CONVERSION":"YES","VALIDATE_PRODUCT":"YES","GCC_WARN_UNUSED_FUNCTION":"YES","ENABLE_NS_ASSERTIONS":"NO","IPHONEOS_DEPLOYMENT_TARGET":"15.1","CLANG_CXX_LIBRARY":"libc++"},"name":"Release"},"97C147051CF9000F007C117D":{"isa":"XCConfigurationList","defaultConfigurationIsVisible":"0","defaultConfigurationName":"Release","buildConfigurations":["97C147061CF9000F007C117D","97C147071CF9000F007C117D","249021D4217E4FDB00AE95B9"]},"5FD69E328A7A5A737A6434C5":{"isa":"PBXBuildFile","fileRef":"BA74232D83DFF248713C279F"},"3B3967151E833CAA004F5970":{"path":"Flutter\/AppFrameworkInfo.plist","isa":"PBXFileReference","lastKnownFileType":"text.plist.xml","name":"AppFrameworkInfo.plist","sourceTree":"<group>","fileEncoding":"4"},"3B3967161E833CAA004F5970":{"isa":"PBXBuildFile","fileRef":"3B3967151E833CAA004F5970"},"78A318202AECB46A00862997":{"isa":"PBXBuildFile","productRef":"78A3181F2AECB46A00862997"},"331C8082294A63A400263BE5":{"path":"RunnerTests","isa":"PBXGroup","children":["331C807B294A618700263BE5"],"sourceTree":"<group>"},"97C146F01CF9000F007C117D":{"path":"Runner","isa":"PBXGroup","children":["338100000000000000000024","97C146FA1CF9000F007C117D","97C146FD1CF9000F007C117D","97C146FF1CF9000F007C117D","97C147021CF9000F007C117D","1498D2321E8E86230040F4C2","1498D2331E8E89220040F4C2","74858FAE1ED2DC5600515810","74858FAD1ED2DC5600515810","C0086D062CDEFE64004596D9","22439B104C57C8F39914614E","15FC3510D9F9476E472C5305","85E5230C09DB38567FFD6498","BA74232D83DFF248713C279F","FB01B2C3D4E5F60718293B01","FB01B2C3D4E5F60718293B02","FB01B2C3D4E5F60718293B03","FB01B2C3D4E5F60718293B04"],"sourceTree":"<group>"},"6F6EF49660EAFC03D24BD1B3":{"name":"[CP] Embed Pods Frameworks","showEnvVarsInLog":"0","buildActionMask":"2147483647","shellPath":"\/bin\/sh","isa":"PBXShellScriptBuildPhase","runOnlyForDeploymentPostprocessing":"0","shellScript":"\"${PODS_ROOT}\/Target Support Files\/Pods-Runner\/Pods-Runner-frameworks.sh\"\n","outputFileListPaths":["${PODS_ROOT}\/Target Support Files\/Pods-Runner\/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist"],"inputFileListPaths":["${PODS_ROOT}\/Target Support Files\/Pods-Runner\/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist"],"files":[]},"1498D2321E8E86230040F4C2":{"path":"GeneratedPluginRegistrant.h","isa":"PBXFileReference","lastKnownFileType":"sourcecode.c.h","sourceTree":"<group>"},"FA01B2C3D4E5F60718293A04":{"isa":"PBXBuildFile","fileRef":"FB01B2C3D4E5F60718293B04"},"9C8AA19AD676ED6191F93C1C":{"path":"Pods","isa":"PBXGroup","children":["C22B8A9F3177D4A68EB8F66B","730F73FE38E23FCF3E461640","29B89F848F26E839605E1D88"],"sourceTree":"<group>"},"FA01B2C3D4E5F60718293A02":{"isa":"PBXBuildFile","fileRef":"FB01B2C3D4E5F60718293B02"},"FB01B2C3D4E5F60718293B04":{"path":"AltIconIllust@3x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"FB01B2C3D4E5F60718293B02":{"path":"AltIconMono@3x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"331C807B294A618700263BE5":{"path":"RunnerTests.swift","isa":"PBXFileReference","lastKnownFileType":"sourcecode.swift","sourceTree":"<group>"},"331C807D294A63A400263BE5":{"isa":"PBXSourcesBuildPhase","buildActionMask":"2147483647","files":["331C808B294A63AB00263BE5"],"runOnlyForDeploymentPostprocessing":"0"},"4A3329C4638F708E593B7539":{"isa":"PBXBuildFile","fileRef":"22439B104C57C8F39914614E"},"97C146EA1CF9000F007C117D":{"isa":"PBXSourcesBuildPhase","buildActionMask":"2147483647","files":["338100000000000000000016","338100000000000000000017","C0086D072CDEFE6E004596D9","74858FAF1ED2DC5600515810","1498D2341E8E89220040F4C2"],"runOnlyForDeploymentPostprocessing":"0"},"97C146EB1CF9000F007C117D":{"isa":"PBXFrameworksBuildPhase","buildActionMask":"2147483647","files":["78A318202AECB46A00862997","338100000000000000000023","47AE655A2DB9680FFCD76428"],"runOnlyForDeploymentPostprocessing":"0"},"331C808A294A63A400263BE5":{"isa":"XCBuildConfiguration","buildSettings":{"BUNDLE_LOADER":"$(TEST_HOST)","MARKETING_VERSION":"1.0","CODE_SIGN_IDENTITY":"","TEST_HOST":"$(BUILT_PRODUCTS_DIR)\/Runner.app\/$(BUNDLE_EXECUTABLE_FOLDER_PATH)\/Runner","CODE_SIGNING_ALLOWED":"NO","CODE_SIGNING_REQUIRED":"NO","GENERATE_INFOPLIST_FILE":"YES","CODE_SIGN_STYLE":"Manual","PRODUCT_NAME":"$(TARGET_NAME)","SWIFT_VERSION":"5.0","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera.RunnerTests","CURRENT_PROJECT_VERSION":"1"},"name":"Profile"},"22439B104C57C8F39914614E":{"path":"AltIconOrig@2x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"249021D3217E4FDB00AE95B9":{"isa":"XCBuildConfiguration","buildSettings":{"CLANG_WARN_SUSPICIOUS_MOVE":"YES","GCC_WARN_UNDECLARED_SELECTOR":"YES","CLANG_WARN_DIRECT_OBJC_ISA_USAGE":"YES_ERROR","CLANG_ENABLE_OBJC_ARC":"YES","CLANG_WARN_OBJC_LITERAL_CONVERSION":"YES","CLANG_WARN__DUPLICATE_METHOD_MATCH":"YES","DEBUG_INFORMATION_FORMAT":"dwarf-with-dsym","CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF":"YES","CLANG_WARN_INFINITE_RECURSION":"YES","CODE_SIGN_IDENTITY[sdk=iphoneos*]":"iPhone Developer","SDKROOT":"iphoneos","CLANG_CXX_LANGUAGE_STANDARD":"gnu++0x","CLANG_WARN_BOOL_CONVERSION":"YES","CLANG_WARN_UNREACHABLE_CODE":"YES","ENABLE_STRICT_OBJC_MSGSEND":"YES","CLANG_ANALYZER_NONNULL":"YES","CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING":"YES","CLANG_WARN_STRICT_PROTOTYPES":"YES","CLANG_WARN_ENUM_CONVERSION":"YES","GCC_WARN_64_TO_32_BIT_CONVERSION":"YES","ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS":"YES","CLANG_WARN_EMPTY_BODY":"YES","GCC_WARN_ABOUT_RETURN_TYPE":"YES_ERROR","GCC_WARN_UNINITIALIZED_AUTOS":"YES_AGGRESSIVE","CLANG_WARN_COMMA":"YES","GCC_C_LANGUAGE_STANDARD":"gnu99","GCC_WARN_UNUSED_VARIABLE":"YES","CLANG_WARN_RANGE_LOOP_ANALYSIS":"YES","CLANG_ENABLE_MODULES":"YES","ENABLE_USER_SCRIPT_SANDBOXING":"NO","CLANG_WARN_INT_CONVERSION":"YES","ALWAYS_SEARCH_USER_PATHS":"NO","CLANG_WARN_OBJC_ROOT_CLASS":"YES_ERROR","COPY_PHASE_STRIP":"NO","CLANG_WARN_CONSTANT_CONVERSION":"YES","CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS":"YES","GCC_NO_COMMON_BLOCKS":"YES","MTL_ENABLE_DEBUG_INFO":"NO","SUPPORTED_PLATFORMS":"iphoneos","TARGETED_DEVICE_FAMILY":"1,2","CLANG_WARN_NON_LITERAL_NULL_CONVERSION":"YES","VALIDATE_PRODUCT":"YES","GCC_WARN_UNUSED_FUNCTION":"YES","ENABLE_NS_ASSERTIONS":"NO","IPHONEOS_DEPLOYMENT_TARGET":"15.1","CLANG_CXX_LIBRARY":"libc++"},"name":"Profile"},"C0086D062CDEFE64004596D9":{"path":"DirectoryPicker.swift","isa":"PBXFileReference","lastKnownFileType":"sourcecode.swift","sourceTree":"<group>"},"1498D2341E8E89220040F4C2":{"isa":"PBXBuildFile","fileRef":"1498D2331E8E89220040F4C2"},"97C146E91CF9000F007C117D":{"isa":"XCConfigurationList","defaultConfigurationIsVisible":"0","defaultConfigurationName":"Release","buildConfigurations":["97C147031CF9000F007C117D","97C147041CF9000F007C117D","249021D3217E4FDB00AE95B9"]},"331C8088294A63A400263BE5":{"isa":"XCBuildConfiguration","buildSettings":{"SWIFT_ACTIVE_COMPILATION_CONDITIONS":"DEBUG","BUNDLE_LOADER":"$(TEST_HOST)","MARKETING_VERSION":"1.0","CODE_SIGN_IDENTITY":"","CODE_SIGNING_REQUIRED":"NO","CODE_SIGNING_ALLOWED":"NO","TEST_HOST":"$(BUILT_PRODUCTS_DIR)\/Runner.app\/$(BUNDLE_EXECUTABLE_FOLDER_PATH)\/Runner","GENERATE_INFOPLIST_FILE":"YES","SWIFT_OPTIMIZATION_LEVEL":"-Onone","CODE_SIGN_STYLE":"Manual","PRODUCT_NAME":"$(TARGET_NAME)","SWIFT_VERSION":"5.0","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera.RunnerTests","CURRENT_PROJECT_VERSION":"1"},"name":"Debug"},"331C8089294A63A400263BE5":{"isa":"XCBuildConfiguration","buildSettings":{"BUNDLE_LOADER":"$(TEST_HOST)","MARKETING_VERSION":"1.0","CODE_SIGN_IDENTITY":"","TEST_HOST":"$(BUILT_PRODUCTS_DIR)\/Runner.app\/$(BUNDLE_EXECUTABLE_FOLDER_PATH)\/Runner","CODE_SIGNING_ALLOWED":"NO","CODE_SIGNING_REQUIRED":"NO","GENERATE_INFOPLIST_FILE":"YES","CODE_SIGN_STYLE":"Manual","PRODUCT_NAME":"$(TARGET_NAME)","SWIFT_VERSION":"5.0","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera.RunnerTests","CURRENT_PROJECT_VERSION":"1"},"name":"Release"},"97C147011CF9000F007C117D":{"isa":"PBXBuildFile","fileRef":"97C146FF1CF9000F007C117D"},"97C147021CF9000F007C117D":{"path":"Info.plist","isa":"PBXFileReference","lastKnownFileType":"text.plist.xml","sourceTree":"<group>"},"97C147031CF9000F007C117D":{"isa":"XCBuildConfiguration","buildSettings":{"CLANG_WARN_SUSPICIOUS_MOVE":"YES","GCC_WARN_UNDECLARED_SELECTOR":"YES","CLANG_WARN_DIRECT_OBJC_ISA_USAGE":"YES_ERROR","CLANG_ENABLE_OBJC_ARC":"YES","DEBUG_INFORMATION_FORMAT":"dwarf","CLANG_WARN__DUPLICATE_METHOD_MATCH":"YES","CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF":"YES","CLANG_WARN_INFINITE_RECURSION":"YES","CODE_SIGN_IDENTITY[sdk=iphoneos*]":"iPhone Developer","SDKROOT":"iphoneos","CLANG_CXX_LANGUAGE_STANDARD":"gnu++0x","ENABLE_TESTABILITY":"YES","CLANG_WARN_BOOL_CONVERSION":"YES","CLANG_WARN_UNREACHABLE_CODE":"YES","ENABLE_STRICT_OBJC_MSGSEND":"YES","CLANG_ANALYZER_NONNULL":"YES","CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING":"YES","CLANG_WARN_STRICT_PROTOTYPES":"YES","CLANG_WARN_ENUM_CONVERSION":"YES","GCC_PREPROCESSOR_DEFINITIONS":["DEBUG=1","$(inherited)"],"GCC_WARN_64_TO_32_BIT_CONVERSION":"YES","ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS":"AppIcon","CLANG_WARN_EMPTY_BODY":"YES","GCC_WARN_ABOUT_RETURN_TYPE":"YES_ERROR","GCC_WARN_UNINITIALIZED_AUTOS":"YES_AGGRESSIVE","CLANG_WARN_COMMA":"YES","GCC_DYNAMIC_NO_PIC":"NO","GCC_C_LANGUAGE_STANDARD":"gnu99","GCC_WARN_UNUSED_VARIABLE":"YES","CLANG_WARN_RANGE_LOOP_ANALYSIS":"YES","CLANG_ENABLE_MODULES":"YES","ENABLE_USER_SCRIPT_SANDBOXING":"NO","CLANG_WARN_INT_CONVERSION":"YES","ALWAYS_SEARCH_USER_PATHS":"NO","CLANG_WARN_OBJC_ROOT_CLASS":"YES_ERROR","COPY_PHASE_STRIP":"NO","CLANG_WARN_CONSTANT_CONVERSION":"YES","CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS":"YES","GCC_NO_COMMON_BLOCKS":"YES","GCC_OPTIMIZATION_LEVEL":"0","MTL_ENABLE_DEBUG_INFO":"YES","ONLY_ACTIVE_ARCH":"YES","TARGETED_DEVICE_FAMILY":"1,2","CLANG_WARN_NON_LITERAL_NULL_CONVERSION":"YES","GCC_WARN_UNUSED_FUNCTION":"YES","CLANG_WARN_OBJC_LITERAL_CONVERSION":"YES","IPHONEOS_DEPLOYMENT_TARGET":"15.1","CLANG_CXX_LIBRARY":"libc++"},"name":"Debug"},"331C8080294A63A400263BE5":{"buildConfigurationList":"331C8087294A63A400263BE5","productReference":"331C8081294A63A400263BE5","productType":"com.apple.product-type.bundle.unit-test","productName":"RunnerTests","isa":"PBXNativeTarget","buildPhases":["331C807D294A63A400263BE5","331C807F294A63A400263BE5"],"dependencies":["331C8086294A63A400263BE5"],"name":"RunnerTests","buildRules":[]},"331C8081294A63A400263BE5":{"path":"RunnerTests.xctest","isa":"PBXFileReference","includeInIndex":"0","explicitFileType":"wrapper.cfbundle","sourceTree":"BUILT_PRODUCTS_DIR"},"9740EEB31CF90195004384FC":{"path":"Flutter\/Generated.xcconfig","isa":"PBXFileReference","lastKnownFileType":"text.xcconfig","name":"Generated.xcconfig","sourceTree":"<group>","fileEncoding":"4"},"C0086D072CDEFE6E004596D9":{"isa":"PBXBuildFile","fileRef":"C0086D062CDEFE64004596D9"},"574A223A52D6CD23ACA68714":{"isa":"PBXBuildFile","fileRef":"15FC3510D9F9476E472C5305"},"338100000000000000000002":{"path":"ReadingWidgets.appex","isa":"PBXFileReference","includeInIndex":"0","explicitFileType":"wrapper.app-extension","sourceTree":"BUILT_PRODUCTS_DIR"},"338100000000000000000004":{"baseConfigurationReference":"338100000000000000000015","isa":"XCBuildConfiguration","buildSettings":{"CODE_SIGN_ENTITLEMENTS":"ReadingWidgets\/ReadingWidgets.entitlements","MARKETING_VERSION":"$(FLUTTER_BUILD_NAME)","CURRENT_PROJECT_VERSION":"$(FLUTTER_BUILD_NUMBER)","CLANG_ENABLE_MODULES":"YES","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera.ReadingWidgets","TARGETED_DEVICE_FAMILY":"1,2","CODE_SIGN_STYLE":"Manual","CODE_SIGNING_ALLOWED":"NO","SWIFT_OPTIMIZATION_LEVEL":"-Onone","SDKROOT":"iphoneos","LD_RUNPATH_SEARCH_PATHS":["$(inherited)","@executable_path\/Frameworks","@executable_path\/..\/..\/Frameworks"],"SWIFT_VERSION":"5.0","CODE_SIGNING_REQUIRED":"NO","APPLICATION_EXTENSION_API_ONLY":"YES","CODE_SIGN_IDENTITY":"","SKIP_INSTALL":"YES","PRODUCT_NAME":"$(TARGET_NAME)","IPHONEOS_DEPLOYMENT_TARGET":"15.1","INFOPLIST_FILE":"ReadingWidgets\/Info.plist","GENERATE_INFOPLIST_FILE":"NO"},"name":"Debug"},"338100000000000000000010":{"path":"ReadingWidgetData.swift","isa":"PBXFileReference","lastKnownFileType":"sourcecode.swift","sourceTree":"<group>"},"338100000000000000000012":{"path":"ReadingWidgets.swift","isa":"PBXFileReference","lastKnownFileType":"sourcecode.swift","sourceTree":"<group>"},"338100000000000000000008":{"isa":"PBXResourcesBuildPhase","buildActionMask":"2147483647","files":["33810000000000000000001E"],"runOnlyForDeploymentPostprocessing":"0"},"338100000000000000000020":{"path":"System\/Library\/Frameworks\/SwiftUI.framework","isa":"PBXFileReference","name":"SwiftUI.framework","lastKnownFileType":"wrapper.framework","sourceTree":"SDKROOT"},"338100000000000000000022":{"isa":"PBXBuildFile","fileRef":"338100000000000000000020"},"338100000000000000000018":{"isa":"PBXBuildFile","fileRef":"338100000000000000000010"},"338100000000000000000016":{"isa":"PBXBuildFile","fileRef":"338100000000000000000010"},"33810000000000000000000D":{"isa":"PBXBuildFile","fileRef":"338100000000000000000002","settings":{"ATTRIBUTES":["RemoveHeadersOnCopy"]}},"33810000000000000000000B":{"isa":"PBXTargetDependency","target":"338100000000000000000001","targetProxy":"33810000000000000000000A"},"33810000000000000000001B":{"path":"Resources\/en.lproj\/Localizable.strings","isa":"PBXFileReference","name":"en","lastKnownFileType":"text.plist.strings","sourceTree":"<group>"},"33810000000000000000001D":{"path":"Resources\/zh-Hant.lproj\/Localizable.strings","isa":"PBXFileReference","name":"zh-Hant","lastKnownFileType":"text.plist.strings","sourceTree":"<group>"},"338100000000000000000006":{"baseConfigurationReference":"338100000000000000000015","isa":"XCBuildConfiguration","buildSettings":{"CODE_SIGN_ENTITLEMENTS":"ReadingWidgets\/ReadingWidgets.entitlements","MARKETING_VERSION":"$(FLUTTER_BUILD_NAME)","CURRENT_PROJECT_VERSION":"$(FLUTTER_BUILD_NUMBER)","CLANG_ENABLE_MODULES":"YES","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera.ReadingWidgets","TARGETED_DEVICE_FAMILY":"1,2","CODE_SIGN_STYLE":"Manual","CODE_SIGNING_ALLOWED":"NO","SWIFT_OPTIMIZATION_LEVEL":"-O","SDKROOT":"iphoneos","LD_RUNPATH_SEARCH_PATHS":["$(inherited)","@executable_path\/Frameworks","@executable_path\/..\/..\/Frameworks"],"SWIFT_VERSION":"5.0","CODE_SIGNING_REQUIRED":"NO","APPLICATION_EXTENSION_API_ONLY":"YES","CODE_SIGN_IDENTITY":"","SKIP_INSTALL":"YES","PRODUCT_NAME":"$(TARGET_NAME)","IPHONEOS_DEPLOYMENT_TARGET":"15.1","INFOPLIST_FILE":"ReadingWidgets\/Info.plist","GENERATE_INFOPLIST_FILE":"NO"},"name":"Profile"},"85E5230C09DB38567FFD6498":{"path":"AltIconFlat@2x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"97C146FE1CF9000F007C117D":{"isa":"PBXBuildFile","fileRef":"97C146FD1CF9000F007C117D"},"97C146FF1CF9000F007C117D":{"isa":"PBXVariantGroup","name":"LaunchScreen.storyboard","children":["97C147001CF9000F007C117D"],"sourceTree":"<group>"},"338100000000000000000024":{"path":"Runner.entitlements","isa":"PBXFileReference","lastKnownFileType":"text.plist.entitlements","sourceTree":"<group>"},"33810000000000000000001F":{"path":"System\/Library\/Frameworks\/WidgetKit.framework","isa":"PBXFileReference","name":"WidgetKit.framework","lastKnownFileType":"wrapper.framework","sourceTree":"SDKROOT"},"338100000000000000000014":{"path":"ReadingWidgets.entitlements","isa":"PBXFileReference","lastKnownFileType":"text.plist.entitlements","sourceTree":"<group>"},"33810000000000000000000F":{"path":"ReadingWidgets","isa":"PBXGroup","children":["338100000000000000000013","338100000000000000000014","338100000000000000000015"],"sourceTree":"<group>"},"2780BF8CDC503135B465B554":{"path":"Pods_Runner.framework","isa":"PBXFileReference","includeInIndex":"0","explicitFileType":"wrapper.framework","sourceTree":"BUILT_PRODUCTS_DIR"},"15FC3510D9F9476E472C5305":{"path":"AltIconOrig@3x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"47AE655A2DB9680FFCD76428":{"isa":"PBXBuildFile","fileRef":"2780BF8CDC503135B465B554"},"97C146E61CF9000F007C117D":{"buildConfigurationList":"97C146E91CF9000F007C117D","packageReferences":["781AD8BC2B33823900A9FFBB"],"targets":["338100000000000000000001","97C146ED1CF9000F007C117D","331C8080294A63A400263BE5"],"developmentRegion":"en","knownRegions":["zh-Hans","zh-Hant","en","Base"],"isa":"PBXProject","compatibilityVersion":"Xcode 9.3","productRefGroup":"97C146EF1CF9000F007C117D","projectDirPath":"","attributes":{"BuildIndependentTargetsInParallel":"YES","LastUpgradeCheck":"1510","ORGANIZATIONNAME":"","TargetAttributes":{"331C8080294A63A400263BE5":{"TestTargetID":"97C146ED1CF9000F007C117D","CreatedOnToolsVersion":"14.0"},"338100000000000000000001":{"SystemCapabilities":{"com.apple.ApplicationGroups":{"enabled":"1"}},"ProvisioningStyle":"Automatic","CreatedOnToolsVersion":"16.4"},"97C146ED1CF9000F007C117D":{"LastSwiftMigration":"1100","SystemCapabilities":{"com.apple.ApplicationGroups":{"enabled":"1"}},"CreatedOnToolsVersion":"7.3.1"}}},"hasScannedForEncodings":"0","projectRoot":"","mainGroup":"97C146E51CF9000F007C117D"},"9740EEB61CF901F6004384FC":{"alwaysOutOfDate":"1","inputPaths":[],"buildActionMask":"2147483647","shellPath":"\/bin\/sh","outputPaths":[],"isa":"PBXShellScriptBuildPhase","runOnlyForDeploymentPostprocessing":"0","shellScript":"\/bin\/sh \"$FLUTTER_ROOT\/packages\/flutter_tools\/bin\/xcode_backend.sh\" build","name":"Run Script","files":[]},"1498D2331E8E89220040F4C2":{"path":"GeneratedPluginRegistrant.m","isa":"PBXFileReference","lastKnownFileType":"sourcecode.c.objc","sourceTree":"<group>","fileEncoding":"4"},"331C8086294A63A400263BE5":{"isa":"PBXTargetDependency","target":"97C146ED1CF9000F007C117D","targetProxy":"331C8085294A63A400263BE5"},"331C8087294A63A400263BE5":{"isa":"XCConfigurationList","defaultConfigurationIsVisible":"0","defaultConfigurationName":"Release","buildConfigurations":["331C8088294A63A400263BE5","331C8089294A63A400263BE5","331C808A294A63A400263BE5"]},"BA74232D83DFF248713C279F":{"path":"AltIconFlat@3x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"9740EEB11CF90186004384FC":{"isa":"PBXGroup","name":"Flutter","children":["78E0A7A72DC9AD7400C4905E","3B3967151E833CAA004F5970","9740EEB21CF90195004384FC","7AFA3C8E1D35360C0083082E","9740EEB31CF90195004384FC"],"sourceTree":"<group>"},"97C147001CF9000F007C117D":{"path":"Base.lproj\/LaunchScreen.storyboard","isa":"PBXFileReference","name":"Base","lastKnownFileType":"file.storyboard","sourceTree":"<group>"},"338054802FDBAEE0548900A8":{"isa":"PBXGroup","name":"Frameworks","children":["33810000000000000000001F","338100000000000000000020","2780BF8CDC503135B465B554"],"sourceTree":"<group>"},"FA01B2C3D4E5F60718293A01":{"isa":"PBXBuildFile","fileRef":"FB01B2C3D4E5F60718293B01"},"FA01B2C3D4E5F60718293A03":{"isa":"PBXBuildFile","fileRef":"FB01B2C3D4E5F60718293B03"},"3B06AD1E1E4923F5004D2608":{"alwaysOutOfDate":"1","inputPaths":["${TARGET_BUILD_DIR}\/${INFOPLIST_PATH}"],"buildActionMask":"2147483647","shellPath":"\/bin\/sh","outputPaths":[],"isa":"PBXShellScriptBuildPhase","runOnlyForDeploymentPostprocessing":"0","shellScript":"\/bin\/sh \"$FLUTTER_ROOT\/packages\/flutter_tools\/bin\/xcode_backend.sh\" embed_and_thin","name":"Thin Binary","files":[]},"9740EEB21CF90195004384FC":{"path":"Flutter\/Debug.xcconfig","isa":"PBXFileReference","lastKnownFileType":"text.xcconfig","name":"Debug.xcconfig","sourceTree":"<group>","fileEncoding":"4"},"FB01B2C3D4E5F60718293B03":{"path":"AltIconIllust@2x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"74858FAF1ED2DC5600515810":{"isa":"PBXBuildFile","fileRef":"74858FAE1ED2DC5600515810"},"730F73FE38E23FCF3E461640":{"path":"Target Support Files\/Pods-Runner\/Pods-Runner.release.xcconfig","isa":"PBXFileReference","includeInIndex":"1","name":"Pods-Runner.release.xcconfig","lastKnownFileType":"text.xcconfig","sourceTree":"<group>"},"FB01B2C3D4E5F60718293B01":{"path":"AltIconMono@2x.png","isa":"PBXFileReference","lastKnownFileType":"image.png","sourceTree":"<group>"},"C22B8A9F3177D4A68EB8F66B":{"path":"Target Support Files\/Pods-Runner\/Pods-Runner.debug.xcconfig","isa":"PBXFileReference","includeInIndex":"1","name":"Pods-Runner.debug.xcconfig","lastKnownFileType":"text.xcconfig","sourceTree":"<group>"},"78A3181F2AECB46A00862997":{"isa":"XCSwiftPackageProductDependency","productName":"FlutterGeneratedPluginSwiftPackage"},"78E0A7A72DC9AD7400C4905E":{"path":"Flutter\/ephemeral\/Packages\/FlutterGeneratedPluginSwiftPackage","isa":"PBXFileReference","name":"FlutterGeneratedPluginSwiftPackage","lastKnownFileType":"wrapper","sourceTree":"<group>"},"97C146EE1CF9000F007C117D":{"path":"Runner.app","isa":"PBXFileReference","includeInIndex":"0","explicitFileType":"wrapper.application","sourceTree":"BUILT_PRODUCTS_DIR"},"97C146EF1CF9000F007C117D":{"isa":"PBXGroup","name":"Products","children":["338100000000000000000002","97C146EE1CF9000F007C117D","331C8081294A63A400263BE5"],"sourceTree":"<group>"},"F3D36C8C92B8F46AB2B1E0D7":{"isa":"PBXBuildFile","fileRef":"85E5230C09DB38567FFD6498"},"7AFA3C8E1D35360C0083082E":{"path":"Flutter\/Release.xcconfig","isa":"PBXFileReference","name":"Release.xcconfig","lastKnownFileType":"text.xcconfig","sourceTree":"<group>"},"9705A1C41CF9048500538489":{"buildActionMask":"2147483647","dstSubfolderSpec":"10","isa":"PBXCopyFilesBuildPhase","runOnlyForDeploymentPostprocessing":"0","dstPath":"","files":[],"name":"Embed Frameworks"},"97C146FC1CF9000F007C117D":{"isa":"PBXBuildFile","fileRef":"97C146FA1CF9000F007C117D"},"97C146FD1CF9000F007C117D":{"path":"Assets.xcassets","isa":"PBXFileReference","lastKnownFileType":"folder.assetcatalog","sourceTree":"<group>"},"97C147061CF9000F007C117D":{"baseConfigurationReference":"9740EEB21CF90195004384FC","isa":"XCBuildConfiguration","buildSettings":{"LD_RUNPATH_SEARCH_PATHS":["$(inherited)","@executable_path\/Frameworks"],"CLANG_ENABLE_MODULES":"YES","INFOPLIST_FILE":"Runner\/Info.plist","VERSIONING_SYSTEM":"apple-generic","SWIFT_OBJC_BRIDGING_HEADER":"Runner\/Runner-Bridging-Header.h","SWIFT_OPTIMIZATION_LEVEL":"-Onone","CODE_SIGN_ENTITLEMENTS":"Runner\/Runner.entitlements","ASSETCATALOG_COMPILER_APPICON_NAME":"AppIcon","SWIFT_VERSION":"5.0","PRODUCT_NAME":"$(TARGET_NAME)","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera","ENABLE_BITCODE":"NO","CURRENT_PROJECT_VERSION":"$(FLUTTER_BUILD_NUMBER)"},"name":"Debug"},"97C147071CF9000F007C117D":{"baseConfigurationReference":"7AFA3C8E1D35360C0083082E","isa":"XCBuildConfiguration","buildSettings":{"LD_RUNPATH_SEARCH_PATHS":["$(inherited)","@executable_path\/Frameworks"],"CLANG_ENABLE_MODULES":"YES","INFOPLIST_FILE":"Runner\/Info.plist","VERSIONING_SYSTEM":"apple-generic","SWIFT_OBJC_BRIDGING_HEADER":"Runner\/Runner-Bridging-Header.h","CODE_SIGN_ENTITLEMENTS":"Runner\/Runner.entitlements","ASSETCATALOG_COMPILER_APPICON_NAME":"AppIcon","SWIFT_VERSION":"5.0","PRODUCT_NAME":"$(TARGET_NAME)","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera","ENABLE_BITCODE":"NO","CURRENT_PROJECT_VERSION":"$(FLUTTER_BUILD_NUMBER)"},"name":"Release"},"97C146E51CF9000F007C117D":{"isa":"PBXGroup","sourceTree":"<group>","children":["33810000000000000000000E","33810000000000000000000F","9740EEB11CF90186004384FC","97C146F01CF9000F007C117D","97C146EF1CF9000F007C117D","331C8082294A63A400263BE5","9C8AA19AD676ED6191F93C1C","338054802FDBAEE0548900A8"]},"B87B6CE9C9F95FAFD9996EFB":{"buildActionMask":"2147483647","runOnlyForDeploymentPostprocessing":"0","outputPaths":["$(DERIVED_FILE_DIR)\/Pods-Runner-checkManifestLockResult.txt"],"shellPath":"\/bin\/sh","inputFileListPaths":[],"showEnvVarsInLog":"0","isa":"PBXShellScriptBuildPhase","shellScript":"diff \"${PODS_PODFILE_DIR_PATH}\/Podfile.lock\" \"${PODS_ROOT}\/Manifest.lock\" > \/dev\/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n","files":[],"inputPaths":["${PODS_PODFILE_DIR_PATH}\/Podfile.lock","${PODS_ROOT}\/Manifest.lock"],"outputFileListPaths":[],"name":"[CP] Check Pods Manifest.lock"},"331C8085294A63A400263BE5":{"isa":"PBXContainerItemProxy","containerPortal":"97C146E61CF9000F007C117D","remoteGlobalIDString":"97C146ED1CF9000F007C117D","remoteInfo":"Runner","proxyType":"1"},"29B89F848F26E839605E1D88":{"path":"Target Support Files\/Pods-Runner\/Pods-Runner.profile.xcconfig","isa":"PBXFileReference","includeInIndex":"1","name":"Pods-Runner.profile.xcconfig","lastKnownFileType":"text.xcconfig","sourceTree":"<group>"},"338100000000000000000001":{"buildConfigurationList":"338100000000000000000003","productReference":"338100000000000000000002","productType":"com.apple.product-type.app-extension","productName":"ReadingWidgets","isa":"PBXNativeTarget","buildPhases":["338100000000000000000007","338100000000000000000009","338100000000000000000008"],"dependencies":[],"name":"ReadingWidgets","buildRules":[]},"338100000000000000000003":{"isa":"XCConfigurationList","defaultConfigurationIsVisible":"0","defaultConfigurationName":"Release","buildConfigurations":["338100000000000000000004","338100000000000000000005","338100000000000000000006"]},"74858FAD1ED2DC5600515810":{"path":"Runner-Bridging-Header.h","isa":"PBXFileReference","lastKnownFileType":"sourcecode.c.h","sourceTree":"<group>"},"338100000000000000000011":{"path":"ReadingWidgetBridge.swift","isa":"PBXFileReference","lastKnownFileType":"sourcecode.swift","sourceTree":"<group>"},"338100000000000000000009":{"isa":"PBXFrameworksBuildPhase","buildActionMask":"2147483647","files":["338100000000000000000021","338100000000000000000022"],"runOnlyForDeploymentPostprocessing":"0"},"331C807F294A63A400263BE5":{"isa":"PBXResourcesBuildPhase","buildActionMask":"2147483647","files":[],"runOnlyForDeploymentPostprocessing":"0"},"338100000000000000000021":{"isa":"PBXBuildFile","fileRef":"33810000000000000000001F"},"338100000000000000000017":{"isa":"PBXBuildFile","fileRef":"338100000000000000000011"},"338100000000000000000007":{"isa":"PBXSourcesBuildPhase","buildActionMask":"2147483647","files":["338100000000000000000018","338100000000000000000019"],"runOnlyForDeploymentPostprocessing":"0"},"97C146EC1CF9000F007C117D":{"isa":"PBXResourcesBuildPhase","buildActionMask":"2147483647","files":["97C147011CF9000F007C117D","3B3967161E833CAA004F5970","97C146FE1CF9000F007C117D","97C146FC1CF9000F007C117D","4A3329C4638F708E593B7539","574A223A52D6CD23ACA68714","F3D36C8C92B8F46AB2B1E0D7","5FD69E328A7A5A737A6434C5","FA01B2C3D4E5F60718293A01","FA01B2C3D4E5F60718293A02","FA01B2C3D4E5F60718293A03","FA01B2C3D4E5F60718293A04"],"runOnlyForDeploymentPostprocessing":"0"},"33810000000000000000000E":{"path":"..\/apple\/Widgets","isa":"PBXGroup","name":"WidgetsShared","children":["338100000000000000000010","338100000000000000000011","338100000000000000000012","33810000000000000000001A"],"sourceTree":"<group>"},"97C146ED1CF9000F007C117D":{"buildConfigurationList":"97C147051CF9000F007C117D","productReference":"97C146EE1CF9000F007C117D","productType":"com.apple.product-type.application","packageProductDependencies":["78A3181F2AECB46A00862997"],"productName":"Runner","isa":"PBXNativeTarget","buildPhases":["B87B6CE9C9F95FAFD9996EFB","9740EEB61CF901F6004384FC","97C146EA1CF9000F007C117D","97C146EB1CF9000F007C117D","97C146EC1CF9000F007C117D","33810000000000000000000C","9705A1C41CF9048500538489","3B06AD1E1E4923F5004D2608","6F6EF49660EAFC03D24BD1B3"],"dependencies":["33810000000000000000000B"],"name":"Runner","buildRules":[]},"33810000000000000000001C":{"path":"Resources\/zh-Hans.lproj\/Localizable.strings","isa":"PBXFileReference","name":"zh-Hans","lastKnownFileType":"text.plist.strings","sourceTree":"<group>"},"33810000000000000000000C":{"buildActionMask":"2147483647","dstSubfolderSpec":"13","isa":"PBXCopyFilesBuildPhase","runOnlyForDeploymentPostprocessing":"0","dstPath":"","files":["33810000000000000000000D"],"name":"Embed App Extensions"},"74858FAE1ED2DC5600515810":{"path":"AppDelegate.swift","isa":"PBXFileReference","lastKnownFileType":"sourcecode.swift","sourceTree":"<group>","fileEncoding":"4"},"33810000000000000000001A":{"isa":"PBXVariantGroup","name":"Localizable.strings","children":["33810000000000000000001B","33810000000000000000001C","33810000000000000000001D"],"sourceTree":"<group>"},"338100000000000000000015":{"path":"Widgets.xcconfig","isa":"PBXFileReference","lastKnownFileType":"text.xcconfig","sourceTree":"<group>"},"33810000000000000000000A":{"isa":"PBXContainerItemProxy","containerPortal":"97C146E61CF9000F007C117D","remoteGlobalIDString":"338100000000000000000001","remoteInfo":"ReadingWidgets","proxyType":"1"},"338100000000000000000005":{"baseConfigurationReference":"338100000000000000000015","isa":"XCBuildConfiguration","buildSettings":{"CODE_SIGN_ENTITLEMENTS":"ReadingWidgets\/ReadingWidgets.entitlements","MARKETING_VERSION":"$(FLUTTER_BUILD_NAME)","CURRENT_PROJECT_VERSION":"$(FLUTTER_BUILD_NUMBER)","CLANG_ENABLE_MODULES":"YES","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera.ReadingWidgets","TARGETED_DEVICE_FAMILY":"1,2","CODE_SIGN_STYLE":"Manual","CODE_SIGNING_ALLOWED":"NO","SWIFT_OPTIMIZATION_LEVEL":"-O","SDKROOT":"iphoneos","LD_RUNPATH_SEARCH_PATHS":["$(inherited)","@executable_path\/Frameworks","@executable_path\/..\/..\/Frameworks"],"SWIFT_VERSION":"5.0","CODE_SIGNING_REQUIRED":"NO","APPLICATION_EXTENSION_API_ONLY":"YES","CODE_SIGN_IDENTITY":"","SKIP_INSTALL":"YES","PRODUCT_NAME":"$(TARGET_NAME)","IPHONEOS_DEPLOYMENT_TARGET":"15.1","INFOPLIST_FILE":"ReadingWidgets\/Info.plist","GENERATE_INFOPLIST_FILE":"NO"},"name":"Release"},"249021D4217E4FDB00AE95B9":{"baseConfigurationReference":"7AFA3C8E1D35360C0083082E","isa":"XCBuildConfiguration","buildSettings":{"LD_RUNPATH_SEARCH_PATHS":["$(inherited)","@executable_path\/Frameworks"],"CLANG_ENABLE_MODULES":"YES","INFOPLIST_FILE":"Runner\/Info.plist","VERSIONING_SYSTEM":"apple-generic","SWIFT_OBJC_BRIDGING_HEADER":"Runner\/Runner-Bridging-Header.h","CODE_SIGN_ENTITLEMENTS":"Runner\/Runner.entitlements","ASSETCATALOG_COMPILER_APPICON_NAME":"AppIcon","SWIFT_VERSION":"5.0","PRODUCT_NAME":"$(TARGET_NAME)","PRODUCT_BUNDLE_IDENTIFIER":"io.github.kyosee.venera","ENABLE_BITCODE":"NO","CURRENT_PROJECT_VERSION":"$(FLUTTER_BUILD_NUMBER)"},"name":"Profile"},"97C146FB1CF9000F007C117D":{"path":"Base.lproj\/Main.storyboard","isa":"PBXFileReference","name":"Base","lastKnownFileType":"file.storyboard","sourceTree":"<group>"},"97C146FA1CF9000F007C117D":{"isa":"PBXVariantGroup","name":"Main.storyboard","children":["97C146FB1CF9000F007C117D"],"sourceTree":"<group>"},"338100000000000000000023":{"isa":"PBXBuildFile","fileRef":"33810000000000000000001F"},"33810000000000000000001E":{"isa":"PBXBuildFile","fileRef":"33810000000000000000001A"},"338100000000000000000019":{"isa":"PBXBuildFile","fileRef":"338100000000000000000012"},"338100000000000000000013":{"path":"Info.plist","isa":"PBXFileReference","lastKnownFileType":"text.plist.xml","sourceTree":"<group>"},"781AD8BC2B33823900A9FFBB":{"isa":"XCLocalSwiftPackageReference","relativePath":"Flutter\/ephemeral\/Packages\/FlutterGeneratedPluginSwiftPackage"}},"rootObject":"97C146E61CF9000F007C117D"}
+[  +14 ms] executing: [/Users/runner/work/Venera-Max/Venera-Max/ios/] /usr/bin/arch -arm64e xcrun xcodebuild -clonedSourcePackagesDirPath /Users/runner/work/Venera-Max/Venera-Max/build/ios/SourcePackages -skipPackageUpdates -skipPackagePluginValidation -skipPackageSignatureValidation -list
+[+33338 ms] Command line invocation:
+                /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -clonedSourcePackagesDirPath /Users/runner/work/Venera-Max/Venera-Max/build/ios/SourcePackages -skipPackageUpdates -skipPackagePluginValidation -skipPackageSignatureValidation -list
+
+            Resolve Package Graph
+
+            Fetching from https://github.com/simolus3/CSQLite.git
+
+            Fetching from https://github.com/masicai/onnxruntime-swift-package-manager
+
+            Creating working copy of package ‘CSQLite’
+
+            Checking out 1ee46d19a4f451a7aa64ffc64fc99b4748131e62 of package ‘CSQLite’
+
+            Creating working copy of package ‘onnxruntime-swift-package-manager’
+
+            Checking out 1.23.1 of package ‘onnxruntime-swift-package-manager’
+
+            failed downloading 'https://download.onnxruntime.ai/pod-archive-onnxruntime-extensions-c-0.13.0.zip' which is required by binary target 'onnxruntime_extensions': downloadError("The certificate for this server is invalid. You might be connecting to a server that is pretending to be “download.onnxruntime.ai” which could put your confidential information at risk.. Would you like to connect to the server anyway?")fatalError
+            Resolved source packages:
+              FlutterGeneratedPluginSwiftPackage: (null)
+
+
+            2026-12-14 01:30:50.887 xcodebuild[14644:48292] Writing error result bundle to /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ResultBundle_2026-14-12_01-30-0050.xcresult
+            xcodebuild: error: Could not resolve package dependencies:
+              failed downloading 'https://download.onnxruntime.ai/pod-archive-onnxruntime-extensions-c-0.13.0.zip' which is required by binary target 'onnxruntime_extensions': downloadError("The certificate for this server is invalid. You might be connecting to a server that is pretending to be “download.onnxruntime.ai” which could put your confidential information at risk.. Would you like to connect to the server anyway?")
+              fatalError
+[  +30 ms] Restoring project settings from backup file...
+[  +31 ms] Adding Swift Package Manager integration... (completed in 33.7s)
+[   +6 ms] "flutter ios" took 49,583ms.
+[  +74 ms] An error occurred when adding Swift Package Manager integration:
+             Error: Unable to get Xcode project information:
+            2026-12-14 01:30:50.887 xcodebuild[14644:48292] Writing error result bundle to /var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ResultBundle_2026-14-12_01-30-0050.xcresult
+           xcodebuild: error: Could not resolve package dependencies:
+             failed downloading 'https://download.onnxruntime.ai/pod-archive-onnxruntime-extensions-c-0.13.0.zip' which is required by binary target 'onnxruntime_extensions': downloadError("The certificate for this server is invalid. You might be connecting to a server that is pretending to be “download.onnxruntime.ai” which could put your confidential information at risk.. Would you like to connect to the server anyway?")
+             fatalError
+
+
+
+           Swift Package Manager is currently an experimental feature, please file a bug at
+             https://github.com/flutter/flutter/issues/new?template=01_activation.yml 
+           Consider including a copy of the following files in your bug report:
+             ios/Runner.xcodeproj/project.pbxproj
+             ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme (or the scheme for the flavor used)
+
+           To add Swift Package Manager integration manually, please use the following instructions:
+           https://docs.flutter.dev/to/add-swift-package-manager-manually
+
+           You can also disable Swift Package Manager for the project by following these instructions:
+             https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers#how-to-turn-off-swift-package-manager
+           Disabling Swift Package Manager will not be allowed in a future version of Flutter.
+
+[  +15 ms] 
+           #0      throwToolExit (package:flutter_tools/src/base/common.dart:34:3)
+           #1      SwiftPackageManagerIntegrationMigration.migrate (package:flutter_tools/src/migrations/swift_package_manager_integration_migration.dart:248:9)
+           <asynchronous suspension>
+           #2      ProjectMigration.run (package:flutter_tools/src/base/project_migrator.dart:86:7)
+           <asynchronous suspension>
+           #3      buildXcodeProject (package:flutter_tools/src/ios/mac.dart:194:3)
+           <asynchronous suspension>
+           #4      _BuildIOSSubCommand.runCommand (package:flutter_tools/src/commands/build_ios.dart:986:37)
+           <asynchronous suspension>
+           #5      FlutterCommand.run.<anonymous closure> (package:flutter_tools/src/runner/flutter_command.dart:1630:27)
+           <asynchronous suspension>
+           #6      AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+           <asynchronous suspension>
+           #7      CommandRunner.runCommand (package:args/command_runner.dart:212:13)
+           <asynchronous suspension>
+           #8      FlutterCommandRunner.runCommand.<anonymous closure> (package:flutter_tools/src/runner/flutter_command_runner.dart:496:9)
+           <asynchronous suspension>
+           #9      AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+           <asynchronous suspension>
+           #10     FlutterCommandRunner.runCommand (package:flutter_tools/src/runner/flutter_command_runner.dart:431:5)
+           <asynchronous suspension>
+           #11     FlutterCommandRunner.run.<anonymous closure> (package:flutter_tools/src/runner/flutter_command_runner.dart:307:33)
+           <asynchronous suspension>
+           #12     run.<anonymous closure>.<anonymous closure> (package:flutter_tools/runner.dart:104:11)
+           <asynchronous suspension>
+           #13     AppContext.run.<anonymous closure> (package:flutter_tools/src/base/context.dart:154:19)
+           <asynchronous suspension>
+           #14     main (package:flutter_tools/executable.dart:103:3)
+           <asynchronous suspension>
+
+
+[   +3 ms] Running 2 shutdown hooks
+[   +4 ms] Shutdown hooks complete
+[   +1 ms] exiting with code 1
