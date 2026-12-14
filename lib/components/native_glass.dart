@@ -92,73 +92,88 @@ class _LiquidGlyphButtonState extends State<_LiquidGlyphButton> {
   }
 }
 
-class LiquidTextButton extends TextButton {
-  final Widget? _leading;
+enum _LiquidButtonKind { text,filled,tonal,outlined }
+class _LiquidStyledButton extends StatelessWidget {
+  const _LiquidStyledButton({super.key,required this.kind,required this.onPressed,
+    required this.child,this.leading,this.onLongPress,this.style,this.focusNode,
+    this.autofocus=false,this.clipBehavior=Clip.none,this.statesController});
+  final _LiquidButtonKind kind;
+  final VoidCallback? onPressed,onLongPress;
+  final Widget? child,leading;
+  final ButtonStyle? style;
+  final FocusNode? focusNode;
+  final bool autofocus;
+  final Clip? clipBehavior;
+  final WidgetStatesController? statesController;
+  @override
+  Widget build(BuildContext context) {
+    final label=child;
+    if(SystemGlass.enabled&&label is Text&&label.data!=null) {
+      return SystemGlass.button(context,label.data!,onPressed,hold:onLongPress,
+        symbol:SystemGlass.symbol(leading),
+        primary:kind==_LiquidButtonKind.filled||kind==_LiquidButtonKind.tonal);
+    }
+    if(kind==_LiquidButtonKind.text) {
+      if(leading!=null)return TextButton.icon(onPressed:onPressed,onLongPress:onLongPress,
+        style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
+        statesController:statesController,icon:leading,label:child!);
+      return TextButton(onPressed:onPressed,onLongPress:onLongPress,
+        style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
+        statesController:statesController,child:child);
+    }
+    if(kind==_LiquidButtonKind.filled) {
+      if(leading!=null)return FilledButton.icon(onPressed:onPressed,onLongPress:onLongPress,
+        style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
+        statesController:statesController,icon:leading,label:child!);
+      return FilledButton(onPressed:onPressed,onLongPress:onLongPress,
+        style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
+        statesController:statesController,child:child);
+    }
+    if(kind==_LiquidButtonKind.tonal) {
+      if(leading!=null)return FilledButton.tonalIcon(onPressed:onPressed,onLongPress:onLongPress,
+        style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
+        statesController:statesController,icon:leading,label:child!);
+      return FilledButton.tonal(onPressed:onPressed,onLongPress:onLongPress,
+        style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
+        statesController:statesController,child:child);
+    }
+    if(kind==_LiquidButtonKind.outlined) {
+      if(leading!=null)return OutlinedButton.icon(onPressed:onPressed,onLongPress:onLongPress,
+        style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
+        statesController:statesController,icon:leading,label:child!);
+      return OutlinedButton(onPressed:onPressed,onLongPress:onLongPress,
+        style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
+        statesController:statesController,child:child);
+    }
+    throw StateError("Unknown button kind");
+  }
+}
+class LiquidTextButton extends _LiquidStyledButton {
   const LiquidTextButton({super.key,required super.onPressed,required super.child,
     super.onLongPress,super.style,super.focusNode,super.autofocus,
-    super.clipBehavior,super.statesController}):_leading=null;
-  LiquidTextButton.icon({super.key,required super.onPressed,required Widget label,Widget? icon,
+    super.clipBehavior,super.statesController}):super(kind:_LiquidButtonKind.text);
+  const LiquidTextButton.icon({super.key,required super.onPressed,required Widget label,Widget? icon,
     super.onLongPress,super.style,super.focusNode,super.autofocus,
-    super.clipBehavior,super.statesController}):_leading=icon,super(child:label);
-  @override
-  Widget build(BuildContext context) {
-    final label=child;
-    if(SystemGlass.enabled&&label is Text&&label.data!=null) {
-      return SystemGlass.button(context,label.data!,onPressed,hold:onLongPress,
-        symbol:SystemGlass.symbol(_leading),primary:false);
-    }
-    if(_leading!=null)return TextButton.icon(onPressed:onPressed,onLongPress:onLongPress,
-      style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
-      statesController:statesController,icon:_leading,label:child!).build(context);
-    return super.build(context);
-  }
+    super.clipBehavior,super.statesController}):super(kind:_LiquidButtonKind.text,child:label,leading:icon);
 }
-
-class LiquidFilledButton extends FilledButton {
-  final Widget? _leading;
+class LiquidFilledButton extends _LiquidStyledButton {
   const LiquidFilledButton({super.key,required super.onPressed,required super.child,
     super.onLongPress,super.style,super.focusNode,super.autofocus,
-    super.clipBehavior,super.statesController}):_leading=null;
+    super.clipBehavior,super.statesController}):super(kind:_LiquidButtonKind.filled);
+  const LiquidFilledButton.icon({super.key,required super.onPressed,required Widget label,Widget? icon,
+    super.onLongPress,super.style,super.focusNode,super.autofocus,
+    super.clipBehavior,super.statesController}):super(kind:_LiquidButtonKind.filled,child:label,leading:icon);
   const LiquidFilledButton.tonal({super.key,required super.onPressed,required super.child,
     super.onLongPress,super.style,super.focusNode,super.autofocus,
-    super.clipBehavior,super.statesController}):_leading=null,super.tonal();
-  LiquidFilledButton.icon({super.key,required super.onPressed,required Widget label,Widget? icon,
-    super.onLongPress,super.style,super.focusNode,super.autofocus,
-    super.clipBehavior,super.statesController}):_leading=icon,super(child:label);
-  @override
-  Widget build(BuildContext context) {
-    final label=child;
-    if(SystemGlass.enabled&&label is Text&&label.data!=null) {
-      return SystemGlass.button(context,label.data!,onPressed,hold:onLongPress,
-        symbol:SystemGlass.symbol(_leading),primary:true);
-    }
-    if(_leading!=null)return FilledButton.icon(onPressed:onPressed,onLongPress:onLongPress,
-      style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
-      statesController:statesController,icon:_leading,label:child!).build(context);
-    return super.build(context);
-  }
+    super.clipBehavior,super.statesController}):super(kind:_LiquidButtonKind.tonal);
 }
-
-class LiquidOutlinedButton extends OutlinedButton {
-  final Widget? _leading;
+class LiquidOutlinedButton extends _LiquidStyledButton {
   const LiquidOutlinedButton({super.key,required super.onPressed,required super.child,
     super.onLongPress,super.style,super.focusNode,super.autofocus,
-    super.clipBehavior,super.statesController}):_leading=null;
-  LiquidOutlinedButton.icon({super.key,required super.onPressed,required Widget label,Widget? icon,
+    super.clipBehavior,super.statesController}):super(kind:_LiquidButtonKind.outlined);
+  const LiquidOutlinedButton.icon({super.key,required super.onPressed,required Widget label,Widget? icon,
     super.onLongPress,super.style,super.focusNode,super.autofocus,
-    super.clipBehavior,super.statesController}):_leading=icon,super(child:label);
-  @override
-  Widget build(BuildContext context) {
-    final label=child;
-    if(SystemGlass.enabled&&label is Text&&label.data!=null) {
-      return SystemGlass.button(context,label.data!,onPressed,hold:onLongPress,
-        symbol:SystemGlass.symbol(_leading),primary:false);
-    }
-    if(_leading!=null)return OutlinedButton.icon(onPressed:onPressed,onLongPress:onLongPress,
-      style:style,focusNode:focusNode,autofocus:autofocus,clipBehavior:clipBehavior,
-      statesController:statesController,icon:_leading,label:child!).build(context);
-    return super.build(context);
-  }
+    super.clipBehavior,super.statesController}):super(kind:_LiquidButtonKind.outlined,child:label,leading:icon);
 }
 
 /// Native two-line chapter control. The original chapter identity is owned by
