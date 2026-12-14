@@ -499,6 +499,10 @@ Future<int?> showSelectDialog({
   required List<String> options,
   int? initialIndex,
 }) async {
+  if (SystemGlass.enabled) {
+    return SystemGlass.choose(App.rootContext, title, options,
+      selected: initialIndex, immediate: false);
+  }
   int? current = initialIndex;
 
   await showDialog(

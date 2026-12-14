@@ -162,6 +162,63 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     jumpToLastReadChapter?.call();
   }
 
+  List<NativeGlassAction> _nativeChapterActions = const [];
+  String _nativeChapterSignature = '';
+  bool _nativeChapterFrame = false;
+  void _registerChapterActions(List<NativeGlassAction> actions) {
+    _nativeChapterActions = actions;
+    final signature = jsonEncode([for(final a in actions)a.toNative()]);
+    if(signature==_nativeChapterSignature)return;
+    _nativeChapterSignature=signature;
+    if(_nativeChapterFrame)return;
+    _nativeChapterFrame=true;
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      _nativeChapterFrame=false;
+      if(mounted)update();
+    });
+  }
+
+  Widget _nativeActionBar() {
+    final actions=<NativeGlassAction>[];
+    final hasHistory=history!=null&&(history!.ep>0||history!.page>0);
+    actions.add(NativeGlassAction('read',hasHistory?'Continue'.tl:'Read'.tl,'book.fill',
+      hasHistory?continueRead:()=>read(),primary:true));
+    if(hasHistory)actions.add(NativeGlassAction('start','Start'.tl,'arrow.counterclockwise',()=>read()));
+    if(data!.isLiked!=null)actions.add(NativeGlassAction('like',
+      '${data!.likesCount==null?(isLiked?'Liked'.tl:'Like'.tl):(data!.likesCount!+(isLiked?1:0))}',
+      isLiked?'heart.fill':'heart',likeOrUnlike,selected:isLiked,loading:isLiking));
+    actions.add(NativeGlassAction('favorite','Favorite'.tl,
+      isFavorite||isAddToLocalFav?'bookmark.fill':'bookmark',openFavPanel,
+      selected:isFavorite||isAddToLocalFav,onHold:quickFavorite));
+    actions.add(NativeGlassAction('later','Read Later'.tl,
+      isInReadLater?'clock.fill':'clock',toggleReadLater,selected:isInReadLater));
+    if(history!=null&&comic.chapters!=null)actions.add(NativeGlassAction('locate',
+      'Locate last chapter'.tl,'scope',()=>locateLastReadChapter()));
+    if(comicSource?.hasComments==true&&!_hideCommentsEntry)actions.add(NativeGlassAction(
+      'comments',(comic.commentCount??'Comments'.tl).toString(),'bubble.left',showComments));
+    if(ImageTranslationService.isEnabledForComic(comic.id,comic.sourceKey)) {
+      final manager=PreTranslationTaskManager.instance;
+      final task=manager.runningTaskFor(comic.id,comic.sourceKey);
+      final progress=task==null?null:(manager.activityOf(task.id)?.liveProgress(task)??task.progress);
+      final label=task==null?'Pre-translate'.tl:progress==null||task.total==0?'Translating'.tl:
+        '${'Translating'.tl} ${(progress*100).clamp(0,100).toStringAsFixed(0)}%';
+      actions.add(NativeGlassAction('translate',label,'translate',preTranslate,
+        selected:task!=null,onHold:showTranslationMenu));
+    }
+    if(_nativeChapterActions.isNotEmpty)actions.add(NativeGlassAction('chapters','Chapters'.tl,'list.bullet',(){
+      final snapshot=List<NativeGlassAction>.of(_nativeChapterActions);
+      showMenuX(context,Offset.zero,[for(final item in snapshot)if(item.enabled&&!item.loading)
+        MenuEntry(text:item.title,isSelected:item.selected,onClick:item.onTap)],title:'Chapters'.tl);
+    }));
+    if((comic.description??'').isNotEmpty)actions.add(NativeGlassAction('description',
+      descriptionExpanded?'Collapse'.tl:'Expand'.tl,descriptionExpanded?'chevron.up':'chevron.down',
+      ()=>setState(()=>descriptionExpanded=!descriptionExpanded),selected:descriptionExpanded));
+    if(showFAB)actions.add(NativeGlassAction('top','Top'.tl,'arrow.up',(){
+      if(scrollController.hasClients)scrollController.animateTo(0,duration:const Duration(milliseconds:200),curve:Curves.ease);
+    }));
+    return NativeGlassActions(identity:'details:${comic.sourceKey}:${comic.id}',actions:actions);
+  }
+
   var scrollController = ScrollController();
 
   bool isDownloaded = false;
@@ -442,9 +499,9 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
       bottomNavigationBar:SystemGlass.enabled ? Material(
         color:Theme.of(context).scaffoldBackgroundColor,
         child:SafeArea(top:false,child:Padding(padding:const EdgeInsets.fromLTRB(12,6,12,6),
-          child:SizedBox(width:double.infinity,child:_buildReadingActions()))),
+          child:SizedBox(width:double.infinity,child:_nativeActionBar()))),
       ) : null,
-      floatingActionButton: showFAB
+      floatingActionButton: showFAB && !SystemGlass.enabled
           ? FloatingActionButton(
               onPressed: () {
                 scrollController.animateTo(
@@ -1065,6 +1122,10 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
   }
 
   Widget buildActions() {
+    if(SystemGlass.enabled) {
+      return SliverToBoxAdapter(child:history==null?const SizedBox.shrink():
+        Padding(padding:const EdgeInsets.symmetric(vertical:12),child:_buildHistorySummary()));
+    }
     final source = ComicSource.find(comic.sourceKey);
     return SliverLazyToBoxAdapter(
       child: Padding(
@@ -1306,7 +1367,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
                   icon: Icons.notes_rounded,
                   title: "Description".tl,
                   horizontalPadding: 0,
-                  trailing: overflows
+                  trailing: overflows && !SystemGlass.enabled
                       ? TextButton.icon(
                           onPressed: () {
                             setState(() {

@@ -32,6 +32,13 @@ class Select extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(tokens.controlRadius),
         onTap: () {
+          if (SystemGlass.enabled) {
+            SystemGlass.choose(context, current ?? '', values,
+              selected: values.indexOf(current ?? '')).then((i) {
+                if (i != null && context.mounted) onTap?.call(i);
+              });
+            return;
+          }
           var renderBox = context.findRenderObject() as RenderBox;
           var offset = renderBox.localToGlobal(Offset.zero);
           var size = renderBox.size;

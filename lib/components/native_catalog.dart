@@ -4,7 +4,9 @@ part of 'components.dart';
 /// scrolling viewport, including all gestures and the cover grid.
 class NativeCatalog extends StatefulWidget {
   const NativeCatalog({super.key, required this.data, required this.books,
-    required this.command});
+    required this.command,this.inset=80,this.fitContent=false});
+  final bool fitContent;
+  final double inset;
   final Map<String, Object?> data;
   final List<Comic> books;
   final void Function(String operation, int row, int index, String key) command;
@@ -15,10 +17,12 @@ class NativeCatalog extends StatefulWidget {
 
 class _NativeCatalogState extends State<NativeCatalog> {
   MethodChannel? _bridge;
+  double _contentHeight = 64;
   bool _pending = false;
   final _covers = <ValueNotifier<int>>{};
   final _changes = <Listenable>[HistoryManager(), LocalFavoritesManager(),
     ReadLaterManager(), ComicCollectionStore.changes, appdata.settings];
+  List<int> _visibleIndices = const [];
   List<Comic> _visible = const [];
   List<String> _keys = const [];
 
@@ -61,7 +65,7 @@ class _NativeCatalogState extends State<NativeCatalog> {
   String _key(Comic book) => jsonEncode([book.sourceKey, book.id, book.cover,
       _coverRevision(book).value]);
 
-  Map<String,Object?> _item(Comic book, String key) {
+  Map<String,Object?> _item(Comic book, String key, int sourceIndex) {
     final type = ComicType.fromKey(book.sourceKey);
     final settings = appdata.settings;
     final history = settings['showHistoryStatusOnTile'] == true
@@ -71,6 +75,7 @@ class _NativeCatalogState extends State<NativeCatalog> {
     final text = book.description.isNotEmpty ? book.description : book.subtitle ?? '';
     return {
       'title':book.title, 'key':key,
+      'sourceIndex':sourceIndex,
       'favorite':settings['showFavoriteStatusOnTile'] == true && LocalFavoritesManager().isExist(book.id,type),
       'later':settings['showReadLaterStatusOnTile'] == true && ReadLaterManager().isExist(book.id,type),
       'collection':settings['showCollectionStatusOnTile'] == true && ComicCollectionStore.isMember(book.sourceKey,book.id),
@@ -85,7 +90,9 @@ class _NativeCatalogState extends State<NativeCatalog> {
   Future<void> _publish() async {
     final channel = _bridge;
     if (channel == null || !mounted) return;
-    _visible = widget.books.where((book) => isBlocked(book) == null).toList();
+    final rows=widget.books.indexed.where((row)=>isBlocked(row.$2)==null).toList();
+    _visible=[for(final row in rows)row.$2];
+    _visibleIndices=[for(final row in rows)row.$1];
     final revisions = _visible.map(_coverRevision).toSet();
     for (final item in _covers.difference(revisions)) { item.removeListener(_update); }
     for (final item in revisions.difference(_covers)) { item.addListener(_update); }
@@ -96,8 +103,9 @@ class _NativeCatalogState extends State<NativeCatalog> {
       'paper':Theme.of(context).scaffoldBackgroundColor.toARGB32(),
       'accent':Theme.of(context).colorScheme.primary.toARGB32(),
       'dark':Theme.of(context).brightness == Brightness.dark,
-      'inset':MediaQuery.viewPaddingOf(context).bottom + 80.0,
-      'books':[for (var i=0;i<_visible.length;i++) _item(_visible[i],_keys[i])],
+      'maxControlHeight':MediaQuery.sizeOf(context).height * .34,
+      'inset':MediaQuery.viewPaddingOf(context).bottom + widget.inset,
+      'books':[for (var i=0;i<_visible.length;i++) _item(_visible[i],_keys[i],_visibleIndices[i])],
     };
     try {
       await channel.invokeMethod<void>('snapshot',payload);
@@ -115,6 +123,14 @@ class _NativeCatalogState extends State<NativeCatalog> {
       if (!mounted || channel != _bridge || call.arguments is! Map) return null;
       final args = call.arguments as Map;
       if (args['epoch'] != widget.data['epoch']) return null;
+      if(call.method=='height' && widget.fitContent) {
+        final raw=args['height'];
+        if(raw is num && raw.isFinite && raw>0) {
+          final next=raw.toDouble().clamp(44.0,MediaQuery.sizeOf(context).height * .34).ceilToDouble();
+          if((next-_contentHeight).abs() > .5) setState(()=>_contentHeight=next);
+        }
+        return null;
+      }
       final i = args['i'] as int? ?? -1;
       final key = args['key'] as String? ?? '';
       if (i < 0) return null;
@@ -131,6 +147,7 @@ class _NativeCatalogState extends State<NativeCatalog> {
         final tile = ComicTile(comic:book,forceBriefMode:true);
         if (call.method == 'open') { tile._onTap(); } else { tile.onLongPress(context); }
       } else {
+        if(ModalRoute.of(context)?.isCurrent == false) return null;
         widget.command(call.method,args['row'] as int? ?? -1,i,key);
       }
       return null;
@@ -139,11 +156,14 @@ class _NativeCatalogState extends State<NativeCatalog> {
   }
 
   @override
-  Widget build(BuildContext context) => UiKitView(
+  Widget build(BuildContext context) {
+    final view = UiKitView(
     viewType:'venera/glass',creationParams:const {'kind':'catalog'},
     creationParamsCodec:const StandardMessageCodec(),onPlatformViewCreated:_created,
     gestureRecognizers:<Factory<OneSequenceGestureRecognizer>>{
       Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
     },
-  );
+    );
+    return widget.fitContent ? SizedBox(height:_contentHeight,child:view) : view;
+  }
 }

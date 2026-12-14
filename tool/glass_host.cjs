@@ -16,7 +16,7 @@ dest(project, read(path.join(root,project)).replace(/IPHONEOS_DEPLOYMENT_TARGET 
 const delegate = read('ios/Runner/AppDelegate.swift');
 const core = delegate.slice(delegate.indexOf('final class NativeTabBarFactory'), delegate.indexOf('/// Home-screen quick actions.'));
 const reg = delegate.slice(delegate.indexOf('    NativeTabBarFactory.register'),delegate.indexOf('    ReadingWidgetBridge.register'));
-dest('ios/Runner/AppDelegate.swift',read('ios/Runner/NativeCatalog.swift')+'\n'+read('ios/Runner/NativeGlass.swift')+'\n'+core+`
+dest('ios/Runner/AppDelegate.swift',read('ios/Runner/NativeChoices.swift')+'\n'+read('ios/Runner/NativeCatalog.swift')+'\n'+read('ios/Runner/NativeGlass.swift')+'\n'+core+`
 @main @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var probeRegistrar: FlutterPluginRegistrar?
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
@@ -25,6 +25,12 @@ dest('ios/Runner/AppDelegate.swift',read('ios/Runner/NativeCatalog.swift')+'\n'+
     probeRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "Evidence")
     FlutterMethodChannel(name:"venera/method_channel",binaryMessenger:messenger).setMethodCallHandler { [weak self] call, result in
       if call.method == "supportsGlass" { result(true); return }
+      if call.method == "glassForm", #available(iOS 26.0,*), let parent = self?.probeRegistrar?.viewController {
+        GlassFormHost.show(call.arguments as! [String:Any],on:parent,result:result);return
+      }
+      if call.method == "glassChoice", #available(iOS 26.0,*), let parent = self?.probeRegistrar?.viewController {
+        GlassChoiceHost.show(call.arguments as! [String:Any],on:parent,result:result);return
+      }
       if call.method == "glassSheet", #available(iOS 26.0,*), let parent = self?.probeRegistrar?.viewController {
         GlassSheetHost.show(call.arguments as! [String:Any], on:parent, result:result); return
       }
@@ -34,7 +40,11 @@ dest('ios/Runner/AppDelegate.swift',read('ios/Runner/NativeCatalog.swift')+'\n'+
 }
 `);
 const parts=['navigation_bar','native_tab_bar','native_glass','ios_design','effects'];
-for (const p of parts) dest('lib/'+p+'.dart',read('lib/components/'+p+'.dart'));
+for (const p of parts) {
+  let text=read('lib/components/'+p+'.dart');
+  if(p==='native_glass')text=text.replace(/@immutable[\s\S]*?(?=abstract final class SystemGlass)/,'');
+  dest('lib/'+p+'.dart',text);
+}
 const route=read('lib/foundation/app_page_route.dart').replace(/^import 'package:venera\/foundation\/app.*$/gm,'');
 dest('lib/route.dart',"import 'components.dart' show App, appdata;\n"+route);
 dest('lib/components.dart',read('lib/components/components.dart').split("import 'package:flutter_slidable")[0]+`

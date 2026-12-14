@@ -321,7 +321,7 @@ final class ActionStrip: UIScrollView {
       var c: UIButton.Configuration = active ? .prominentGlass() : .glass()
       c.cornerStyle = .capsule
       c.baseForegroundColor = active ? .white : .label
-      if active { c.baseBackgroundColor = .systemBlue }
+      if active { c.baseBackgroundColor = UIColor(red:0,green:0.32,blue:0.70,alpha:1) }
       if icons.indices.contains(i), !icons[i].isEmpty {
         c.image = UIImage(systemName:icons[i])
         c.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize:tools ? 18 : 15, weight:.medium)

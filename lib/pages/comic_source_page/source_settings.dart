@@ -77,6 +77,12 @@ class _SourceSelectSetting extends StatelessWidget {
       subtitle: Text(current),
       trailing: const Icon(Icons.arrow_drop_down),
       onTap: () {
+        if (SystemGlass.enabled) {
+          SystemGlass.choose(context, title, values, selected: values.indexOf(current)).then((i) {
+            if (i != null && context.mounted) onTap(i);
+          });
+          return;
+        }
         var renderBox = context.findRenderObject() as RenderBox;
         var offset = renderBox.localToGlobal(Offset.zero);
         var size = renderBox.size;

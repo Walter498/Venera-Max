@@ -238,7 +238,17 @@ class _ChapterOrderEditorState extends State<_ChapterOrderEditor> {
                   alignment: WrapAlignment.end,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    PopupMenuButton<_ChapterSort>(
+                    if(SystemGlass.enabled) IconButton(icon:const Icon(Icons.sort),tooltip:'Sort'.tl,
+                      onPressed:()async{
+                        final choices=<_ChapterSort,String>{
+                          _ChapterSort.name:'Name Asc'.tl,_ChapterSort.nameDesc:'Name Desc'.tl,
+                          if(widget.loadModifiedTimes!=null)_ChapterSort.modified:'Modified time (oldest first)'.tl,
+                          if(widget.loadModifiedTimes!=null)_ChapterSort.modifiedDesc:'Modified time (newest first)'.tl,
+                          _ChapterSort.reverse:'Reverse'.tl,
+                        };
+                        final i=await SystemGlass.choose(context,'Sort'.tl,choices.values.toList());
+                        if(i!=null&&mounted)_sort(choices.keys.elementAt(i));
+                      }) else PopupMenuButton<_ChapterSort>(
                       tooltip: "Sort".tl,
                       onSelected: _sort,
                       icon: const Icon(Icons.sort),

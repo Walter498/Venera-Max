@@ -407,7 +407,49 @@ class _ImageFavoritesPageState extends State<ImageFavoritesPage> {
     );
   }
 
+  Future<void> _nativeSort() async {
+    final currentTime=switch(timeFilterSelect){
+      TimeRange.all=>TimeRangeType.all,TimeRange.lastWeek=>TimeRangeType.lastWeek,
+      TimeRange.lastMonth=>TimeRangeType.lastMonth,TimeRange.lastHalfYear=>TimeRangeType.lastHalfYear,
+      TimeRange.lastYear=>TimeRangeType.lastYear,_=>TimeRangeType.custom,
+    };
+    final end=timeFilterSelect.end??DateTime.now();
+    final start=currentTime==TimeRangeType.custom?end.subtract(timeFilterSelect.duration):end;
+    final values=await SystemGlass.form(context,'Sort'.tl,[
+      {'id':'sort','title':'Sort'.tl,'options':[for(final s in ImageFavoriteSortType.values)s.value.tl],'selected':sortType.index},
+      {'id':'time','title':'Time Filter'.tl,'options':[for(final t in TimeRangeType.values)t.value.tl],'selected':currentTime.index},
+      {'id':'number','title':'Image Favorites Greater Than'.tl,'options':[for(final n in numFilterList)'$n'],
+        'selected':numFilterList.indexOf(numFilterSelect)},
+      {'id':'start','title':'Start Time'.tl,'type':'date','when':'time','equals':TimeRangeType.custom.index,'value':start.millisecondsSinceEpoch},
+      {'id':'end','title':'End Time'.tl,'type':'date','when':'time','equals':TimeRangeType.custom.index,'value':end.millisecondsSinceEpoch},
+    ]);
+    if(values==null||!mounted)return;
+    final sort=values['sort'],time=values['time'],number=values['number'];
+    if(sort is! int || time is! int || number is! int || sort<0 || sort>=ImageFavoriteSortType.values.length ||
+        time<0 || time>=TimeRangeType.values.length || number<0 || number>=numFilterList.length)return;
+    final selectedTime=TimeRangeType.values[time];
+    TimeRange range;
+    if(selectedTime==TimeRangeType.custom){
+      final start=values['start'],end=values['end'];
+      if(start is! int || end is! int || start>end)return;
+      final finish=DateTime.fromMillisecondsSinceEpoch(end);
+      range=TimeRange(end:finish,duration:finish.difference(DateTime.fromMillisecondsSinceEpoch(start)));
+    }else{
+      range=switch(selectedTime){
+        TimeRangeType.all=>TimeRange.all,TimeRangeType.lastWeek=>TimeRange.lastWeek,
+        TimeRangeType.lastMonth=>TimeRange.lastMonth,TimeRangeType.lastHalfYear=>TimeRange.lastHalfYear,
+        TimeRangeType.lastYear=>TimeRange.lastYear,_=>TimeRange.all,
+      };
+    }
+    setState((){sortType=ImageFavoriteSortType.values[sort];timeFilterSelect=range;numFilterSelect=numFilterList[number];});
+    appdata.implicitData['image_favorites_sort']=sortType.value;
+    appdata.implicitData['image_favorites_time_filter']=range.toString();
+    appdata.implicitData['image_favorites_number_filter']=numFilterSelect;
+    appdata.writeImplicitData();sortImageFavorites();
+  }
+
   void sort() {
+    if(SystemGlass.enabled){_nativeSort();return;}
     showDialog(
       context: context,
       builder: (context) {

@@ -243,6 +243,17 @@ class _ShelfFavTabState extends State<_ShelfFavTab> {
   }
 
   void _pickFolder(List<String> folders) {
+    if (SystemGlass.enabled) {
+      final labels = ['全部漫画', ...folders];
+      SystemGlass.choose(context, '收藏文件夹', labels,
+        selected: _folder == null ? 0 : folders.indexOf(_folder!) + 1).then((i) {
+          if (i == null || !mounted) return;
+          final folder = i == 0 ? null : folders[i - 1];
+          if (folder != null && !LocalFavoritesManager().folderNames.contains(folder)) return;
+          setState(() => _folder = folder);
+        });
+      return;
+    }
     showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
@@ -332,6 +343,21 @@ class _ShelfFavTabState extends State<_ShelfFavTab> {
   void showSortDialog() {
     // 注意：選中的臨時值必須放在 builder【外面】——
     // 放在 StatefulBuilder 內每次重建都會被重置回原值，導致點不動
+    if (SystemGlass.enabled) {
+      final folder = _folder;
+      final options = <LocalSortType,String>{LocalSortType.defaultSort:'Default'.tl, LocalSortType.name:'Name Asc'.tl, LocalSortType.nameDesc:'Name Desc'.tl, LocalSortType.timeDesc:'Newest First'.tl, LocalSortType.timeAsc:'Oldest First'.tl, LocalSortType.author:'Author'.tl, LocalSortType.lastRead:'Last Read'.tl};
+      SystemGlass.choose(context, 'Sort'.tl, options.values.toList(),
+        selected: options.keys.toList().indexOf(_sortType), immediate: false,
+        secondary: folder == null ? null : 'Apply to All Folders'.tl).then((i) {
+          if (i == null || !mounted || _folder != folder) return;
+          final selected = options.keys.elementAt(i % options.length);
+          setState(() {
+            if (i >= options.length) { _applySortToAllFolders(selected); }
+            else { _sortType = selected; }
+          });
+        });
+      return;
+    }
     var current = _sortType;
     showDialog(
       context: context,

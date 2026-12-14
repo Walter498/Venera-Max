@@ -378,6 +378,24 @@ class _LocalFavoritesPageState extends State<_LocalFavoritesPage>
   }
 
   void showSortDialog() {
+    if (SystemGlass.enabled) {
+      final folder = widget.folder;
+      final options = <LocalSortType,String>{LocalSortType.defaultSort:'Default'.tl, LocalSortType.name:'Name Asc'.tl, LocalSortType.nameDesc:'Name Desc'.tl, LocalSortType.timeDesc:'Newest First'.tl, LocalSortType.timeAsc:'Oldest First'.tl, LocalSortType.author:'Author'.tl, LocalSortType.lastRead:'Last Read'.tl};
+      SystemGlass.choose(context, 'Sort'.tl, options.values.toList(),
+        selected: options.keys.toList().indexOf(favSortType), immediate: false,
+        secondary: 'Apply to All Folders'.tl).then((i) {
+          if (i == null || !mounted || folder != widget.folder) return;
+          final selected = options.keys.elementAt(i % options.length);
+          if (i >= options.length) {
+            FavoriteFolderSort.setGlobal(appdata.implicitData, selected);
+          } else {
+            FavoriteFolderSort.setFolder(appdata.implicitData, folder, selected);
+          }
+          appdata.writeImplicitData();
+          setState(() { favSortType = selected; updateFilteredComics(); });
+        });
+      return;
+    }
     showDialog(
       context: context,
       builder: (context) {

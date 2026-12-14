@@ -7,6 +7,7 @@ import 'package:venera/foundation/appdata.dart';
 import 'package:venera/foundation/comic_source/comic_source.dart';
 import 'package:venera/foundation/home_layout.dart';
 import 'package:venera/utils/ext.dart';
+import 'package:venera/pages/search_page.dart';
 import 'package:venera/utils/translations.dart';
 
 /// ⑩ 首頁「源內容」區塊：把「首頁顯示源」的推薦內容直接鋪在首頁。
@@ -14,7 +15,16 @@ import 'package:venera/utils/translations.dart';
 /// 對應設計圖（圖七）：頂部源分頁 → 分區標題 → 三列網格 → 「换一换 / 更多」。
 /// 內容來自每個源自己的探索頁資料（multiPart 探索頁的每個 part 就是一個分區）。
 class HomeSourceFeed extends StatefulWidget {
-  const HomeSourceFeed({super.key});
+  const HomeSourceFeed({super.key,this.nativeViewport=false,this.onEdit,
+    this.nativeSections=const [],this.nativeBooks=const [],this.nativeCommand,
+    this.nativeOrder=const [],this.nativeSync=const {}});
+  final bool nativeViewport;
+  final VoidCallback? onEdit;
+  final List<String> nativeOrder;
+  final Map<String,Object?> nativeSync;
+  final List<Map<String,Object?>> nativeSections;
+  final List<Comic> nativeBooks;
+  final void Function(String)? nativeCommand;
 
   @override
   State<HomeSourceFeed> createState() => _HomeSourceFeedState();
@@ -138,7 +148,20 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
     return source.explorePages.isEmpty ? null : source.explorePages.first;
   }
 
+  @override
+  void didUpdateWidget(HomeSourceFeed oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if(widget.nativeViewport && oldWidget.nativeOrder.contains('sourceHome')!=widget.nativeOrder.contains('sourceHome')) {
+      _load();
+    }
+  }
+
   Future<void> _load() async {
+    if(widget.nativeViewport&&!widget.nativeOrder.contains('sourceHome')) {
+      ++_loadGeneration;
+      if(mounted)setState((){_loading=false;_error=null;});
+      return;
+    }
     final generation = ++_loadGeneration;
     _sourceSignature = _sources.map((source) => '${source.key}:${source.version}').join('|');
     final source = _source;
@@ -220,8 +243,74 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
     _load();
   }
 
+  Widget _nativeFeed() {
+    final sources=_sources;
+    final books=<Comic>[];
+    final groups=<Map<String,Object?>>[];
+    final original=<ExplorePagePart>[];
+    void add(ExplorePagePart part,List<Comic> list,{bool actions=false,List<(int,ExplorePagePart)>? weeks}) {
+      final index=original.length;
+      original.add(part);
+      final start=books.length;
+      books.addAll(list);
+      groups.add({'id':'source:$index','title':weeks==null?part.title:'周期更新',
+        'indices':[for(var i=start;i<books.length;i++)i],'actions':actions,
+        if(weeks!=null)'weekdays':[for(final w in weeks)_weekdayNames[w.$1]],
+        if(weeks!=null)'weekday':weeks.indexWhere((w)=>w.$1==_weekday)});
+    }
+    final showSource=widget.nativeOrder.contains('sourceHome');
+    final recs=showSource?_recommendParts:<ExplorePagePart>[];
+    for(var i=0;i<recs.length;i++) {
+      add(recs[i],i==0?_pick(recs[i],kHomeFeedMaxPerSection):recs[i].comics.take(kHomeFeedMaxPerSection).toList(),actions:i==0);
+    }
+    final weeks=showSource?_weekdayParts:<(int,ExplorePagePart)>[];
+    if(weeks.isNotEmpty) {
+      final current=weeks.firstWhere((w)=>w.$1==_weekday,orElse:()=>weeks.first);
+      add(current.$2,_pick(current.$2,kHomeWeekdayMaxPerSection),actions:true,weeks:weeks);
+    }
+    final offset=books.length;
+    books.addAll(widget.nativeBooks);
+    for(final section in widget.nativeSections) {
+      final copy=Map<String,Object?>.from(section);
+      if(copy['indices'] case final List indices) {
+        copy['indices']=[for(final i in indices)offset+(i as int)];
+      }
+      groups.add(copy);
+    }
+    final ordered=<Map<String,Object?>>[];
+    for(final id in widget.nativeOrder) {
+      if(id=='sourceHome'){ordered.addAll(groups.where((g)=>(g['id'] as String).startsWith('source:')));}
+      else { ordered.addAll(groups.where((g)=>g['id']==id)); }
+    }
+    return NativeCatalog(books:books,data:{'screen':'home','epoch':_loadGeneration,
+      'source':_selected,'sources':[for(final source in sources)source.name],'showSources':showSource,
+      'sections':widget.nativeOrder.isEmpty?groups:ordered,
+      ...widget.nativeSync, 'loading':_loading,'error':_error,
+      'searchLabel':'Search'.tl,'shuffleLabel':'Shuffle'.tl,'moreLabel':'View more'.tl,
+      'emptyLabel':'No items'.tl},command:(op,row,index,key){
+      if(!mounted)return;
+      if(op=='source' && index<sources.length && sources[index].name==key){_select(index);return;}
+      if(op=='refresh'){
+        final source=_source;if(source!=null)_cache.remove(source.key);
+        setState((){_parts=const [];_loading=true;_error=null;});_load();return;
+      }
+      if(op=='search'){context.to(()=>const SearchPage());return;}
+      if(op=='edit'){widget.onEdit?.call();return;}
+      if(op=='launch'){widget.nativeCommand?.call(key);return;}
+      if(op=='sync'){widget.nativeCommand?.call('sync');return;}
+      if(!key.startsWith('source:'))return;
+      final sourceRow=int.tryParse(key.substring(7));
+      if(sourceRow==null||sourceRow<0||sourceRow>=original.length)return;
+      final part=original[sourceRow];
+      if(op=='shuffle'){setState(()=>_seeds[part.title]=_seedFor(part.title)+1);}
+      if(op=='sectionMore'){context.to(()=>HomeSectionListPage(title:part.title,comics:part.comics));}
+      if(op=='weekday'&&index<weeks.length){setState(()=>_weekday=weeks[index].$1);}
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (SystemGlass.enabled && widget.nativeViewport) return _nativeFeed();
     final sources = _sources;
     if (sources.isEmpty) {
       return const SliverToBoxAdapter(child: SizedBox.shrink());

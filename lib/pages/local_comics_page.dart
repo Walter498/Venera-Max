@@ -144,14 +144,14 @@ class _LocalComicsPageState extends State<LocalComicsPage>
         LocalSortType.sizeAsc:"Size Asc".tl,
         LocalSortType.sizeDesc:"Size Desc".tl,
       };
-      showMenuX(context,Offset.zero,[for(final entry in labels.entries)
-        MenuEntry(text:entry.value,isSelected:entry.key==sortType,onClick:(){
-          if(!mounted || sortType==entry.key)return;
-          sortType=entry.key;
-          appdata.implicitData['local_sort']=sortType.value;
+      SystemGlass.choose(context, 'Sort'.tl, labels.values.toList(),
+        selected: labels.keys.toList().indexOf(sortType), immediate: false).then((i) {
+          if (i == null || !mounted) return;
+          sortType = labels.keys.elementAt(i);
+          appdata.implicitData['local_sort'] = sortType.value;
           appdata.writeImplicitData();
           update();
-        })], title:'Sort'.tl);
+        });
       return;
     }
     var selectedSort = sortType;

@@ -370,7 +370,10 @@ class PostCard extends StatelessWidget {
                 Text(liziRelativeTime(post.createdAt),
                     style: TextStyle(
                         fontSize: 13, color: tokens.mutedText)),
-                PopupMenuButton<String>(
+                if(SystemGlass.enabled) MenuButton(entries:[MenuEntry(text:'删除',destructive:true,onClick:()async{
+                  try{await LiziCommunityApi.deletePost(post.id);await onDelete?.call();}
+                  catch(error){if(context.mounted)context.showMessage(message:uf(error));}
+                })]) else PopupMenuButton<String>(
                   icon: Icon(Icons.more_horiz,
                       size: 20, color: tokens.mutedText),
                   padding: EdgeInsets.zero,

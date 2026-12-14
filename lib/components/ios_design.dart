@@ -220,7 +220,7 @@ class VeneraSegmentedControl extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final selected = selectedIndex.clamp(0, labels.length - 1);
     if (SystemGlass.enabled) {
-      return SizedBox(height:44,child:GlassNode({'kind':'segments','labels':labels,'index':selected},pick:onChanged));
+      return SystemGlass.strip(labels,selected,onChanged,stretch:true);
     }
     return DecoratedBox(
       decoration: BoxDecoration(

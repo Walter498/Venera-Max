@@ -154,6 +154,7 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
   }
 
   void enterSelectMode() {
+    if(!mounted)return;
     setState(() {
       selectMode = true;
       selected.clear();
@@ -161,6 +162,7 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
   }
 
   void exitSelectMode() {
+    if(!mounted)return;
     setState(() {
       selectMode = false;
       selected.clear();
@@ -168,6 +170,7 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
   }
 
   void toggleSelect(String key) {
+    if(!mounted)return;
     setState(() {
       if (!selected.remove(key)) {
         selected.add(key);
@@ -176,12 +179,14 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
   }
 
   void selectAll() {
+    if(!mounted)return;
     setState(() {
       selected.addAll(selectableKeys);
     });
   }
 
   void invertSelection() {
+    if(!mounted)return;
     setState(() {
       final keys = selectableKeys;
       final next = keys.where((k) => !selected.contains(k)).toSet();
@@ -193,6 +198,7 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
 
   /// Apply read/unread to the current selection, persist, and refresh.
   void _applyMark(bool read) {
+    if(!mounted)return;
     if (selected.isEmpty) {
       exitSelectMode();
       return;
@@ -216,7 +222,28 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
   }
 
   /// The toolbar shown in place of the title row while selecting.
+  void _nativeSaveDate(String value) async {
+    final source=ComicSource.find(pageState.comic.sourceKey);
+    if(source==null)return;
+    try {
+      await source.setBookDateSource(pageState.comic.id,value);
+      if(mounted){setState((){});pageState.update();}
+    } catch(error) {
+      if(mounted)context.showMessage(message:'日期来源保存失败，请重试');
+    }
+  }
+
   Widget buildSelectionBar(BuildContext context) {
+    if(SystemGlass.enabled) {
+      pageState._registerChapterActions([
+        NativeGlassAction('cancel','Cancel'.tl,'xmark',exitSelectMode),
+        NativeGlassAction('all','Select All'.tl,'checkmark.circle',selectAll),
+        NativeGlassAction('invert','Invert Selection'.tl,'arrow.triangle.2.circlepath',invertSelection),
+        NativeGlassAction('read','Mark as read'.tl,'checkmark',()=>_applyMark(true),enabled:selected.isNotEmpty),
+        NativeGlassAction('unread','Mark as unread'.tl,'minus.circle',()=>_applyMark(false),enabled:selected.isNotEmpty),
+      ]);
+      return Text('Selected @count'.tlParams({'count':selected.length}),style:Theme.of(context).textTheme.titleMedium);
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth < 520;
@@ -322,6 +349,32 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
   }) {
     final gridMode = appdata.settings['chapterCoverGrid'] == true;
     final sortByNumber = appdata.settings['chapterSortByNumber'] == true;
+    if(SystemGlass.enabled) {
+      final source=ComicSource.find(pageState.comic.sourceKey);
+      final date=source?.chapterDateSourceFor(pageState.comic.id)??'tencent';
+      pageState._registerChapterActions([
+        NativeGlassAction('custom','Customize chapter order'.tl,'list.number',customizeChapterOrder),
+        NativeGlassAction('date','日期来源：${date=='manjiemao'?'漫界猫':date=='lizi'?'栗子':'腾讯'}','calendar',()async{
+          const keys=['tencent','manjiemao','lizi'];
+          const labels=['腾讯发布日期及点赞','漫界猫日期','栗子日期'];
+          final i=await SystemGlass.choose(context,'日期来源',labels,selected:keys.indexOf(date));
+          if(i!=null&&mounted)_nativeSaveDate(keys[i]);
+        }),
+        NativeGlassAction('covers','Preview covers'.tl,'square.grid.2x2',(){
+          setState(()=>appdata.settings['chapterCoverGrid']=!gridMode);appdata.saveData();
+        },selected:gridMode),
+        NativeGlassAction('sort',sortByNumber?'Use source order'.tl:'Sort by chapter number'.tl,'line.3.horizontal.decrease',(){
+          setState(()=>appdata.settings['chapterSortByNumber']=!sortByNumber);appdata.saveData();
+        },selected:sortByNumber),
+        NativeGlassAction('expand',(showAll?'Collapse':'Expand').tl,'chevron.down',onToggleShowAll,selected:showAll),
+        NativeGlassAction('reverse',(reverse?'Oldest first':'Newest first').tl,'arrow.up.arrow.down',(){
+          onToggleOrder();appdata.settings['reverseChapterOrder']=!reverse;appdata.saveData();
+        },selected:reverse),
+        NativeGlassAction('select','Select'.tl,'checkmark.circle',enterSelectMode),
+      ]);
+      return _ComicSectionHeader(icon:Icons.view_list_rounded,title:'Chapters'.tl,horizontalPadding:0,
+        titleBadge:pageState.isDetailsLoading?const _ChaptersUpdatingIndicator():null);
+    }
     return _ComicSectionHeader(
       icon: Icons.view_list_rounded,
       title: "Chapters".tl,
@@ -1052,6 +1105,7 @@ class _GroupedComicChaptersState extends State<_GroupedComicChapters>
   /// the matching flat key so the chapter doesn't stay greyed out.
   @override
   void _applyMark(bool read) {
+    if(!mounted)return;
     if (selected.isEmpty) {
       exitSelectMode();
       return;

@@ -1,5 +1,37 @@
 part of 'components.dart';
 
+@immutable
+class NativeGlassAction {
+  const NativeGlassAction(this.id,this.title,this.symbol,this.onTap,
+    {this.onHold,this.primary=false,this.selected=false,this.loading=false,this.enabled=true});
+  final String id,title,symbol;
+  final VoidCallback onTap;
+  final VoidCallback? onHold;
+  final bool primary,selected,loading,enabled;
+  Map<String,Object?> toNative()=>{'id':id,'title':title,'icon':symbol,'primary':primary,
+    'selected':selected,'loading':loading,'enabled':enabled&&!loading,'hold':onHold!=null};
+}
+
+class NativeGlassActions extends StatelessWidget {
+  const NativeGlassActions({super.key,required this.actions,required this.identity});
+  final List<NativeGlassAction> actions;
+  final String identity;
+  @override
+  Widget build(BuildContext context) {
+    final snapshot=List<NativeGlassAction>.unmodifiable(actions);
+    return NativeCatalog(key:ValueKey(identity),books:const [],fitContent:true,inset:0,
+      data:{'screen':'detailControls','epoch':identity.hashCode,
+        'tools':[for(final action in snapshot)action.toNative()]},
+      command:(op,row,index,key){
+        if(index<0||index>=snapshot.length||snapshot[index].id!=key)return;
+        final item=snapshot[index];
+        if(!item.enabled||item.loading)return;
+        if(op=='tool')item.onTap();
+        if(op=='toolHold')item.onHold?.call();
+      });
+  }
+}
+
 abstract final class SystemGlass {
   static String? symbol(Widget? icon) => icon is Icon ? _glassSymbol(icon.icon) : null;
   static const bridge = MethodChannel('venera/method_channel');
@@ -12,6 +44,48 @@ abstract final class SystemGlass {
       App.systemGlassAvailable = _available;
     } on PlatformException { _available = false; }
       on MissingPluginException { _available = false; }
+  }
+
+  static Future<Map<String,dynamic>?> form(BuildContext context,String title,
+      List<Map<String,Object?>> fields) async {
+    final route=ModalRoute.of(context);
+    try {
+      final result=await bridge.invokeMapMethod<String,dynamic>('glassForm',{
+        'title':title,'fields':fields,'cancel':'Cancel'.tl,'confirm':'Confirm'.tl,
+        'invalid':'开始日期须早于结束日期','dark':Theme.of(context).brightness==Brightness.dark,
+      });
+      if(!context.mounted || route?.isCurrent==false)return null;
+      return result;
+    } on PlatformException catch(error) {
+      if(context.mounted)context.showMessage(message:error.message??'选项面板暂时无法打开');
+      return null;
+    } on MissingPluginException {
+      if(context.mounted)context.showMessage(message:'原生表单组件未注册');
+      return null;
+    }
+  }
+
+  static Future<int?> choose(BuildContext context, String title, List<String> labels,
+      {int? selected, String? confirm, String? secondary, bool immediate = true}) async {
+    if (labels.isEmpty || !context.mounted) return null;
+    final route = ModalRoute.of(context);
+    int? value;
+    try { value = await bridge.invokeMethod<int>('glassChoice', {
+      'title': title, 'options': labels, 'selected': selected,
+      'confirm': confirm ?? 'Confirm'.tl, 'cancel': 'Cancel'.tl,
+      'secondary': secondary, 'immediate': immediate,
+      'dark': Theme.of(context).brightness == Brightness.dark,
+    }); } on PlatformException catch(error) {
+      if(context.mounted) context.showMessage(message:error.message??'选择菜单暂时无法打开');
+      return null;
+    } on MissingPluginException {
+      if(context.mounted) context.showMessage(message:'原生选择器组件未注册');
+      return null;
+    }
+    if (!context.mounted || route?.isCurrent == false || value == null) return null;
+    if (value >= 0 && value < labels.length) return value;
+    if (secondary != null && value >= labels.length && value < labels.length * 2) return value;
+    return null;
   }
 
   static Widget button(BuildContext context, String title, VoidCallback? tap, {
@@ -140,8 +214,9 @@ String? _glassSymbol(IconData? glyph) => switch(glyph) {
 Future<Object?> _sheetPreview(BuildContext context, ImageProvider provider, {Duration timeout = const Duration(milliseconds:120)}) async {
   final stream = provider.resolve(createLocalImageConfiguration(context));
   final ready = Completer<ImageInfo?>();
+  bool closed = false;
   final listener = ImageStreamListener((info, _) {
-    if (!ready.isCompleted) { ready.complete(info); } else { info.dispose(); }
+    if (!closed && !ready.isCompleted) { ready.complete(info); } else { info.dispose(); }
   }, onError:(Object e,StackTrace? stack){ if (!ready.isCompleted) ready.complete(null); });
   stream.addListener(listener);
   try {
@@ -160,5 +235,8 @@ Future<Object?> _sheetPreview(BuildContext context, ImageProvider provider, {Dur
         } finally { preview.dispose(); }
       } finally { picture.dispose(); }
     } finally { info.dispose(); }
-  } catch (_) { return null; } finally { stream.removeListener(listener); }
+  } catch (_) { return null; } finally {
+    closed = true;
+    stream.removeListener(listener);
+  }
 }

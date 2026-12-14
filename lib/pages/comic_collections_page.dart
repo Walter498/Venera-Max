@@ -300,7 +300,14 @@ class _ComicCollectionsPageState extends State<ComicCollectionsPage>
       }
     }
 
-    final batchMenu = PopupMenuButton<String>(
+    final nativeBatch=<String,String>{'selectAll':'Select All'.tl,'deselect':'Deselect'.tl,
+      'invert':'Invert Selection'.tl,
+      if(selectedItems.isNotEmpty)'delete':'Delete'.tl,
+      if(selectedItems.isNotEmpty)'favorite':'Add to favorites'.tl,
+      if(selectedItems.isNotEmpty)'readLater':'Read later'.tl,
+      if(selectedItems.length==1)'edit':'Edit'.tl};
+    final batchMenu = SystemGlass.enabled ? MenuButton(entries:[for(final entry in nativeBatch.entries)
+      MenuEntry(text:entry.value,destructive:entry.key=='delete',onClick:()=>handleBatchAction(entry.key))]) : PopupMenuButton<String>(
       tooltip: 'Batch manage'.tl,
       icon: const Icon(Icons.more_vert),
       onSelected: handleBatchAction,
@@ -377,7 +384,11 @@ class _ComicCollectionsPageState extends State<ComicCollectionsPage>
                     ? null
                     : () => setState(() => multiSelectMode = true),
               ),
-              PopupMenuButton<String>(
+              if(SystemGlass.enabled) IconButton(tooltip:'Sort'.tl,icon:const Icon(Icons.sort),onPressed:()async{
+                const keys=['manual','name','count','created'];
+                final i=await SystemGlass.choose(context,'Sort'.tl,keys.map(_sortLabel).toList(),selected:keys.indexOf(sortMode));
+                if(i!=null&&mounted)setState(()=>sortMode=keys[i]);
+              }) else PopupMenuButton<String>(
                 tooltip: 'Sort'.tl,
                 icon: const Icon(Icons.sort),
                 initialValue: sortMode,

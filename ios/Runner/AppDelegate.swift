@@ -60,6 +60,18 @@ import Foundation // 添加此行
         let style: UIAlertAction.Style = data["destructive"] as? Bool == true ? .destructive : .default
         alert.addAction(UIAlertAction(title:data["ok"] as? String,style:style) { _ in result(true) })
         parent.present(alert,animated:true)
+      } else if call.method == "glassForm", #available(iOS 26.0, *) {
+        guard let parent = self.flutterViewController, parent.presentedViewController == nil,
+              parent.viewIfLoaded?.window != nil, let data = call.arguments as? [String: Any] else {
+          result(FlutterError(code: "presentation", message: "A native panel is already open", details: nil)); return
+        }
+        GlassFormHost.show(data, on: parent, result: result)
+      } else if call.method == "glassChoice", #available(iOS 26.0, *) {
+        guard let parent = self.flutterViewController, parent.presentedViewController == nil,
+              parent.viewIfLoaded?.window != nil, let data = call.arguments as? [String: Any] else {
+          result(FlutterError(code: "presentation", message: "A native panel is already open", details: nil)); return
+        }
+        GlassChoiceHost.show(data, on: parent, result: result)
       } else if call.method == "glassSheet", #available(iOS 26.0, *) {
         guard let presenter = self.flutterViewController, presenter.presentedViewController == nil,
               let args = call.arguments as? [String: Any], presenter.viewIfLoaded?.window != nil else {

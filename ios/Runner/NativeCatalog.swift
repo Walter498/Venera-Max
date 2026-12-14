@@ -68,12 +68,17 @@ private struct GlassChoice: View {
   let selected: Bool
   let action: () -> Void
   @ViewBuilder var body: some View {
-    let label = Text(title).font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
-      .fixedSize(horizontal:false,vertical:true).frame(minHeight:32)
+    let label = HStack(spacing: 6) {
+      if selected { Image(systemName: "checkmark").font(.caption.weight(.bold)) }
+      Text(title).font(.subheadline.weight(selected ? .semibold : .medium))
+        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+    }.frame(minHeight: 32)
     if selected {
-      Button(action:action) { label }.buttonStyle(.glassProminent).accessibilityAddTraits(.isSelected)
+      Button(action: action) { label.foregroundStyle(.white) }
+        .buttonStyle(.glassProminent).tint(Color(red: 0.0, green: 0.32, blue: 0.70))
+        .accessibilityAddTraits(.isSelected)
     } else {
-      Button(action:action) { label }.buttonStyle(.glass)
+      Button(action: action) { label.foregroundStyle(.primary) }.buttonStyle(.glass)
     }
   }
 }
@@ -195,7 +200,9 @@ private struct LibraryList: View {
 private struct NativeScreen: View {
   @ObservedObject var model: CatalogState
   var body: some View {
-    if model.data["screen"] as? String == "libraries" { LibraryList(model:model) }
+    if model.data["screen"] as? String == "home" { HomeFeedScreen(model:model) }
+    else if model.data["screen"] as? String == "detailControls" { DetailControlScreen(model:model) }
+    else if model.data["screen"] as? String == "libraries" { LibraryList(model:model) }
     else if !model.data.isEmpty { CatalogScreen(model:model) }
     else { ProgressView() }
   }
@@ -341,6 +348,7 @@ final class CatalogPlatformView: NSObject, FlutterPlatformView {
       }
       self.root.overrideUserInterfaceStyle = data["dark"] as? Bool == true ? .dark : .light
       self.root.host.overrideUserInterfaceStyle = self.root.overrideUserInterfaceStyle
+      self.root.host.safeAreaRegions = data["screen"] as? String == "detailControls" ? [] : .container
       self.model.data = data
       self.root.backgroundColor = self.model.paper
       self.root.host.view.backgroundColor = self.model.paper
@@ -350,4 +358,193 @@ final class CatalogPlatformView: NSObject, FlutterPlatformView {
   }
   func view() -> UIView { root }
   deinit { model.channel.setMethodCallHandler(nil) }
+}
+
+
+@available(iOS 26.0, *)
+private struct HomeFeedScreen: View {
+  @ObservedObject var model: CatalogState
+  @Environment(\.dynamicTypeSize) private var typeSize
+  private var sections: [[String:Any]] { model.data["sections"] as? [[String:Any]] ?? [] }
+  private var sources: [String] { model.data["sources"] as? [String] ?? [] }
+  @ViewBuilder private func books(_ section: [String:Any]) -> some View {
+    let indices = section["indices"] as? [Int] ?? []
+    let rows = model.books
+    let available = rows.indices.filter { indices.contains(rows[$0]["sourceIndex"] as? Int ?? -1) }
+    let ranks = Dictionary(indices.enumerated().map { ($1,$0) }, uniquingKeysWith: { first,_ in first })
+    let ordered = available.sorted {
+      (ranks[rows[$0]["sourceIndex"] as? Int ?? -1] ?? 0) <
+      (ranks[rows[$1]["sourceIndex"] as? Int ?? -1] ?? 0)
+    }
+    let columns = Array(repeating:GridItem(.flexible(minimum:0),spacing:8,alignment:.top),count:typeSize.isAccessibilitySize ? 2 : 4)
+    LazyVGrid(columns:columns,alignment:.leading,spacing:14) {
+      ForEach(ordered,id:\.self) { index in
+        CatalogBook(model:model,index:index,book:rows[index]).id(rows[index]["key"] as? String ?? String(index))
+      }
+    }
+  }
+  @ViewBuilder private func section(_ data: [String:Any], index: Int) -> some View {
+    let id = data["id"] as? String ?? ""
+    VStack(alignment:.leading,spacing:14) {
+      if data["launch"] as? Bool == true {
+        Button { model.send("launch",0,id,index) } label: {
+          HStack { Text(data["title"] as? String ?? ""); Spacer(); Image(systemName:"chevron.right") }
+            .font(.headline).foregroundStyle(.primary).frame(minHeight:34)
+        }.buttonStyle(.glass)
+      } else {
+        Text(data["title"] as? String ?? "").font(.title3.weight(.semibold))
+      }
+      if let labels = data["weekdays"] as? [String], !labels.isEmpty {
+        ScrollView(.horizontal,showsIndicators:false) {
+          GlassEffectContainer(spacing:8) {
+            HStack(spacing:10) {
+              ForEach(labels.indices,id:\.self) { i in
+                GlassChoice(title:labels[i],selected:i == (data["weekday"] as? Int)) {
+                  model.send("weekday",i,id,index)
+                }
+              }
+            }.padding(.vertical,5)
+          }
+        }
+      }
+      books(data)
+      if data["actions"] as? Bool == true {
+        GlassEffectContainer(spacing:12) {
+          ViewThatFits(in:.horizontal) {
+            HStack(spacing:12) { sectionActions(id,index) }
+            VStack(spacing:10) { sectionActions(id,index) }
+          }
+        }
+      }
+    }.padding(.horizontal,14)
+  }
+  @ViewBuilder private func sectionActions(_ id:String,_ index:Int) -> some View {
+    Button { model.send("shuffle",0,id,index) } label: {
+      Label(model.data["shuffleLabel"] as? String ?? "换一换",systemImage:"arrow.triangle.2.circlepath")
+        .font(.body.weight(.medium)).frame(maxWidth:.infinity,minHeight:34)
+    }.buttonStyle(.glass)
+    Button { model.send("sectionMore",0,id,index) } label: {
+      Label(model.data["moreLabel"] as? String ?? "查看更多",systemImage:"chevron.right")
+        .font(.body.weight(.medium)).frame(maxWidth:.infinity,minHeight:34)
+    }.buttonStyle(.glass)
+  }
+  var body: some View {
+    ScrollViewReader { reader in
+      ScrollView {
+        VStack(alignment:.leading,spacing:20) {
+          HStack(spacing:10) {
+            Button { model.send("search") } label: {
+              Label(model.data["searchLabel"] as? String ?? "搜索",systemImage:"magnifyingglass")
+                .frame(maxWidth:.infinity,minHeight:36,alignment:.leading).padding(.horizontal,8)
+            }.buttonStyle(.glass)
+            if model.data["hasSync"] as? Bool == true {
+              Button { model.send("sync") } label: {
+                if model.data["syncBusy"] as? Bool == true { ProgressView().frame(width:28,height:36) }
+                else { Image(systemName:"arrow.triangle.2.circlepath").frame(width:28,height:36) }
+              }.buttonStyle(.glass).disabled(model.data["syncBusy"] as? Bool == true)
+                .accessibilityLabel(Text(model.data["syncLabel"] as? String ?? "同步"))
+            }
+            Button { model.send("edit") } label: {
+              Image(systemName:"slider.horizontal.3").frame(width:28,height:36)
+            }.buttonStyle(.glass).accessibilityLabel(Text("编辑首页"))
+          }.padding(.horizontal,14).id("homeTop")
+          if model.data["showSources"] as? Bool != false { HStack(spacing:8) {
+            ScrollView(.horizontal,showsIndicators:false) {
+              GlassEffectContainer(spacing:6) {
+                HStack(spacing:10) {
+                  let labels = self.sources
+                  ForEach(labels.indices,id:\.self) { i in
+                    GlassChoice(title:labels[i],selected:i == (model.data["source"] as? Int)) {
+                      model.send("source",i,labels[i])
+                    }
+                  }
+                }.padding(.horizontal,14).padding(.vertical,5)
+              }
+            }
+            Button { model.send("refresh") } label: {
+              Image(systemName:"arrow.clockwise").frame(width:28,height:36)
+            }.buttonStyle(.glass).padding(.trailing,14).accessibilityLabel(Text("刷新"))
+          }}
+          if model.data["loading"] as? Bool == true { ProgressView().frame(maxWidth:.infinity).padding() }
+          if let error = model.data["error"] as? String {
+            Text(error).font(.footnote).foregroundStyle(.secondary).padding(.horizontal,16)
+            Button("重试") { model.send("refresh") }.buttonStyle(.glass).padding(.horizontal,16)
+          }
+          let groups = self.sections
+          ForEach(groups.indices,id:\.self) { i in section(groups[i],index:i) }
+          if groups.isEmpty && model.data["loading"] as? Bool != true {
+            Text(model.data["emptyLabel"] as? String ?? "暂无内容").foregroundStyle(.secondary).padding()
+          }
+        }.padding(.top,8).padding(.bottom,16)
+      }.onChange(of:model.data["source"] as? Int) { _,_ in reader.scrollTo("homeTop",anchor:.top) }
+    }.background(Color(uiColor:model.paper))
+  }
+}
+
+@available(iOS 26.0, *)
+private struct NativeToolButton: View {
+  let model: CatalogState
+  let data: [String:Any]
+  let index: Int
+  private var id: String { data["id"] as? String ?? "" }
+  private var enabled: Bool { data["enabled"] as? Bool ?? true }
+  private var primary: Bool { data["primary"] as? Bool == true }
+  private var selected: Bool { data["selected"] as? Bool == true }
+  private var hasHold: Bool { data["hold"] as? Bool == true }
+  @ViewBuilder private var label: some View {
+    HStack(spacing:6) {
+      if data["loading"] as? Bool == true { ProgressView().controlSize(.small) }
+      else if let icon = data["icon"] as? String { Image(systemName:icon) }
+      Text(data["title"] as? String ?? "").lineLimit(2).fixedSize(horizontal:false,vertical:true)
+      if selected && !primary { Image(systemName:"checkmark").font(.caption.weight(.bold)) }
+    }.font(.subheadline.weight(.medium)).frame(minHeight:32).padding(.horizontal,2)
+  }
+  @ViewBuilder private var control: some View {
+    if primary {
+      Button { model.send("tool",index,id) } label: { label.foregroundStyle(.white) }
+        .buttonStyle(.glassProminent).tint(Color(red:0,green:0.32,blue:0.70))
+    } else {
+      Button { model.send("tool",index,id) } label: { label.foregroundStyle(.primary) }.buttonStyle(.glass)
+    }
+  }
+  var body: some View {
+    if hasHold {
+      control.disabled(!enabled).accessibilityAddTraits(selected ? .isSelected : [])
+        .highPriorityGesture(LongPressGesture(minimumDuration:0.5).exclusively(before:TapGesture()).onEnded { gesture in
+          guard enabled else { return }
+          switch gesture {
+          case .first: model.send("toolHold",index,id)
+          case .second: model.send("tool",index,id)
+          }
+        })
+        .accessibilityAction { if enabled { model.send("tool",index,id) } }
+        .accessibilityAction(named:Text("更多")) { if enabled { model.send("toolHold",index,id) } }
+    } else { control.disabled(!enabled).accessibilityAddTraits(selected ? .isSelected : []) }
+  }
+}
+
+@available(iOS 26.0, *)
+private struct DetailControlScreen: View {
+  @ObservedObject var model: CatalogState
+  private var rows: [[String:Any]] { model.data["tools"] as? [[String:Any]] ?? [] }
+  var body: some View {
+    let tools = self.rows
+    ScrollView {
+      VStack(alignment:.leading,spacing:8) {
+        GlassEffectContainer(spacing:8) {
+          FilterFlow {
+            ForEach(tools.indices,id:\.self) { i in NativeToolButton(model:model,data:tools[i],index:i) }
+          }
+        }
+      }.padding(.horizontal,12).padding(.vertical,8)
+        .frame(maxWidth:.infinity,alignment:.leading)
+        .fixedSize(horizontal:false,vertical:true)
+        .onGeometryChange(for:CGFloat.self,of:{ $0.size.height }) { height in
+          if height.isFinite && height > 0 {
+            let maximum = (model.data["maxControlHeight"] as? NSNumber)?.doubleValue ?? 280
+            model.channel.invokeMethod("height",arguments:["epoch":model.epoch,"height":min(Double(height),maximum)])
+          }
+        }
+    }.scrollBounceBehavior(.basedOnSize).background(Color(uiColor:model.paper))
+  }
 }

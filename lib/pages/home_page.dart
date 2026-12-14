@@ -176,20 +176,28 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   bool editMode = false;
 
+  final _nativeData=<Listenable>[HistoryManager(),ReadLaterManager(),LocalManager(),
+    TranslationStore(),ImageTranslationService.instance,ComicCollectionStore.changes,DataSync()];
+  void _nativeChanged(){if(mounted&&SystemGlass.enabled&&!editMode)setState((){});}
   late List<HomeSectionConfig> layout;
 
   @override
   void initState() {
     layout = normalizeHomeLayout();
     appdata.settings.addListener(_onSettingsChanged);
+    for(final owner in _nativeData){owner.addListener(_nativeChanged);}
     super.initState();
   }
 
   @override
   void dispose() {
     appdata.settings.removeListener(_onSettingsChanged);
+    _releaseNativeData();
     super.dispose();
   }
+
+  // Native-only shelf subscriptions live exactly as long as the HomePage.
+  void _releaseNativeData(){for(final owner in _nativeData){owner.removeListener(_nativeChanged);}}
 
   void _onSettingsChanged() {
     // Re-read the layout when settings change (e.g. edited from the Appearance
@@ -281,8 +289,56 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Widget _nativeHome() {
+    final books=<Comic>[];
+    final sections=<Map<String,Object?>>[];
+    for(final config in layout.where((c)=>c.visible && c.id!='sourceHome')) {
+      final meta=homeSectionMetaById(config.id);
+      if(meta==null)continue;
+      final rows=<Comic>[];
+      switch(config.id) {
+        case 'history': rows.addAll(HistoryManager().getRecent().take(8));
+        case 'readLater': rows.addAll(ReadLaterManager().getRecent().take(8));
+        case 'local': rows.addAll(LocalManager().getRecent().take(8));
+        case 'collections': rows.addAll(ComicCollectionStore.all().take(8).map(_collectionAsComic));
+        case 'translatedComics':
+          rows.addAll(ImageTranslationService.translatedComics.take(8).map((x)=>Comic(x.title,x.cover,x.comicId,null,const [],'',x.sourceKey,null,null)));
+      }
+      final start=books.length;books.addAll(rows);
+      sections.add({'id':config.id,'title':meta.titleKey.tl,'launch':true,
+        'indices':[for(var i=start;i<books.length;i++)i]});
+    }
+    return HomeSourceFeed(key:const ValueKey('native-home-feed'),nativeViewport:true,
+      onEdit:_enterEditMode,nativeBooks:books,nativeSections:sections,
+      nativeOrder:[for(final config in layout)if(config.visible)config.id],
+      nativeSync:{'hasSync':DataSync().isConfigured,'syncBusy':DataSync().isUploading||DataSync().isDownloading,
+        'syncLabel':DataSync().lastError!=null?'Error'.tl:'Sync Data'.tl},
+      nativeCommand:(id){
+        switch(id) {
+          case 'sync':
+            if(DataSync().lastError!=null){
+              showDialogMessage(context,'Error'.tl,DataSync().lastError!);
+            }else{maybePromptBatteryOptimization();DataSync().syncData();}
+          case 'history': context.to(()=>const HistoryPage());
+          case 'readLater': context.to(()=>const ReadLaterPage());
+          case 'local': context.to(()=>const LocalComicsPage());
+          case 'translatedComics': context.to(()=>const TranslatedComicsPage());
+          case 'collections': context.to(()=>const ComicCollectionsPage());
+          case 'comicSource': context.to(()=>const ComicSourcePage());
+          case 'followUpdates': context.to(()=>const FollowUpdatesPage());
+          case 'imageFavorites': context.to(()=>const ImageFavoritesPage());
+          case 'webdavLibrary':
+            context.to(()=>Scaffold(appBar:Appbar(title:Text('WebDAV Library'.tl)),
+              body:SmoothCustomScrollView(slivers:[_sectionWidget(id)])));
+        }
+      });
+  }
+
   @override
   Widget build(BuildContext context) {
+    if(SystemGlass.enabled && !editMode && homeTab==0) {
+      return Column(children:[_buildHomeTabs(),Expanded(child:_nativeHome())]);
+    }
     Widget withTabs(Widget content) => !SystemGlass.enabled ? content : Column(children:[
       _buildHomeTabs(),Expanded(child:content),
     ]);

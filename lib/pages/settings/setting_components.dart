@@ -364,7 +364,11 @@ class _DoubleLineSelectSettingsState extends State<_DoubleLineSelectSettings> {
         var offset = renderBox.localToGlobal(Offset.zero);
         var size = renderBox.size;
         var rect = offset & size;
-        final selection = App.isMobile
+        final selection = SystemGlass.enabled
+            ? SystemGlass.choose(context, widget.title, widget.optionTranslation.values.toList(),
+                selected: widget.optionTranslation.keys.toList().indexOf(value))
+                .then((i) => i == null ? null : widget.optionTranslation.keys.elementAt(i))
+            : App.isMobile
             ? showModalBottomSheet<String>(
                 context: context,
                 useSafeArea: true,

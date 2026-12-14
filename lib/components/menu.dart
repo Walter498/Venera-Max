@@ -23,7 +23,7 @@ Future<void> showMenuX(
         actions[entry.action!]!,
   ];
   if (resolved.isEmpty) return;
-  if (SystemGlass.enabled && (leading == null || coverProvider != null)) {
+  if (SystemGlass.enabled) {
     final route = ModalRoute.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final cover = coverProvider == null ? null : await _sheetPreview(context, coverProvider);
@@ -48,10 +48,12 @@ Future<void> showMenuX(
         resolved[index].onClick();
       }
       return;
-    } on PlatformException {
-      if (!context.mounted) return;
+    } on PlatformException catch(error) {
+      if(context.mounted) context.showMessage(message:error.message??'菜单暂时无法打开');
+      return;
     } on MissingPluginException {
-      if (!context.mounted) return;
+      if(context.mounted) context.showMessage(message:'原生菜单组件未注册');
+      return;
     }
   }
   final MenuEntry? selected;
