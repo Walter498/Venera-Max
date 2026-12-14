@@ -330,7 +330,7 @@ abstract final class SystemGlass {
           ]))),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:Text('Cancel'.tl)),
           if(!immediate)TextButton(onPressed:current<0?null:()=>Navigator.pop(context,current),child:Text(confirm??'Confirm'.tl)),
           if(secondary!=null)TextButton(onPressed:current<0?null:()=>Navigator.pop(context,current+labels.length),child:Text(secondary)),
-        ])))));
+        ]))));
     }
     final route = ModalRoute.of(context);
     int? value;
