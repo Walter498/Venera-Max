@@ -319,6 +319,18 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
   }
 
   Widget _buildTabs(List<ComicSource> sources) {
+    if (SystemGlass.enabled) {
+      return Row(children:[
+        Expanded(child:SystemGlass.strip([for (final s in sources)s.name],_selected,_select)),
+        SystemGlass.button(context,'',(){
+          final source=_source;
+          if(source!=null) _cache.remove(source.key);
+          setState(() { _parts=const []; _loading=true; });
+          _load();
+        },symbol:'arrow.clockwise',hint:'Refresh'.tl),
+        const SizedBox(width:12),
+      ]);
+    }
     return SizedBox(
       height: 52,
       child: Row(
@@ -388,6 +400,11 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
 
   /// 周期更新的星期分頁。
   Widget _buildWeekdayChips(List<(int, ExplorePagePart)> weeks) {
+    if (SystemGlass.enabled) {
+      return SystemGlass.strip([for(final w in weeks)_weekdayNames[w.$1]],
+        max(0,weeks.indexWhere((e)=>e.$1==_weekday)),
+        (i)=>setState(()=>_weekday=weeks[i].$1));
+    }
     return SizedBox(
       height: 46,
       child: ListView.separated(
@@ -414,6 +431,12 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
   }
 
   Widget _buildActions(ExplorePagePart part) {
+    if (SystemGlass.enabled) {
+      return SystemGlass.strip(['Shuffle'.tl,'View more'.tl],-1,(i){
+        if (i==0) { setState(()=>_seeds[part.title]=_seedFor(part.title)+1); }
+        else { context.to(()=>HomeSectionListPage(title:part.title,comics:part.comics)); }
+      },symbols:const ['arrow.triangle.2.circlepath','chevron.right'],stretch:true);
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Row(

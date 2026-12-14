@@ -1,4 +1,3 @@
-import 'package:venera/components/components.dart' show SystemGlass;
 import 'package:flutter/material.dart';
 import 'package:venera/foundation/comic_source/comic_source.dart';
 import 'package:venera/pages/settings/qingman_profile.dart';
@@ -30,7 +29,10 @@ class _CommentProviderSelectorState extends State<CommentProviderSelector> {
     final options = widget.source.commentProviderOptions;
     if (options.isEmpty) return const SizedBox.shrink();
     final value = widget.comicId == null ? widget.source.commentProviderValue : widget.source.commentProviderFor(widget.comicId!);
-    Future<void> selectProvider(String selected) async {
+    return PopupMenuButton<String>(
+      tooltip: widget.comicId == null ? '评论接口' : '本漫画的评论接口',
+      initialValue: value,
+      onSelected: (selected) async {
         if (selected == '\u0000profile') {
           await Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => const QingmanProfilePage()));
@@ -45,17 +47,7 @@ class _CommentProviderSelectorState extends State<CommentProviderSelector> {
               const SnackBar(content: Text('评论接口设置保存失败，请重试')));
           }
         }
-    }
-    if (SystemGlass.enabled) {
-      final choices = {...options, if (options.containsKey('qingman')) '\u0000profile':'青漫连接配置'};
-      return SystemGlass.button(context,options[value] ?? '评论接口',null,
-        symbol:'chevron.down',labels:choices.values.toList(),index:value == null ? -1 : choices.keys.toList().indexOf(value),
-        pick:(i)=>selectProvider(choices.keys.elementAt(i)));
-    }
-    return PopupMenuButton<String>(
-      tooltip: widget.comicId == null ? '评论接口' : '本漫画的评论接口',
-      initialValue: value,
-      onSelected: selectProvider,
+      },
       itemBuilder: (_) => [
         for (final option in options.entries)
           CheckedPopupMenuItem(value: option.key, checked: option.key == value,

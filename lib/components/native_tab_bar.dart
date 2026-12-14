@@ -68,6 +68,16 @@ class _NativeIosTabBarState extends State<_NativeIosTabBar> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final labels = widget.items.map((item) => item.label).toList(growable: false);
+    if (SystemGlass.enabled) {
+      return SizedBox(height:NaviPaneState._kBottomBarHeight + bottomInset,
+        child:UiKitView(key:ValueKey(labels.join('\u0000')),viewType:_viewType,
+          gestureRecognizers:<Factory<OneSequenceGestureRecognizer>>{
+            Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
+          },
+          creationParams:{'labels':labels,'selectedIndex':widget.selectedIndex,
+            'dark':Theme.of(context).brightness == Brightness.dark},
+          creationParamsCodec:const StandardMessageCodec(),onPlatformViewCreated:_onPlatformViewCreated));
+    }
     final radius = _usesSystemGlass == false
         ? const BorderRadius.vertical(top: Radius.circular(28)) : BorderRadius.zero;
     return SizedBox(
@@ -121,11 +131,6 @@ class _NativeIosTabBarState extends State<_NativeIosTabBar> {
               key: ValueKey(labels.join('\u0000')),
               viewType: _viewType,
               hitTestBehavior: PlatformViewHitTestBehavior.opaque,
-              gestureRecognizers: SystemGlass.enabled
-                  ? <Factory<OneSequenceGestureRecognizer>>{
-                      Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
-                    }
-                  : null,
               creationParams: <String, Object>{
                 'labels': labels,
                 'selectedIndex': widget.selectedIndex,

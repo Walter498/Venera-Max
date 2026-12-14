@@ -16,9 +16,6 @@ class BlurEffect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (SystemGlass.enabled) {
-      return SystemGlass.layer(child, radius:borderRadius?.topLeft.x ?? 0);
-    }
     return ClipRRect(
       borderRadius: borderRadius ?? BorderRadius.zero,
       child: BackdropFilter(

@@ -58,6 +58,7 @@ part 'message.dart';
 part 'navigation_bar.dart';
 part 'native_tab_bar.dart';
 part 'native_glass.dart';
+part 'native_catalog.dart';
 part 'ios_design.dart';
 part 'pop_up_widget.dart';
 part 'scroll.dart';

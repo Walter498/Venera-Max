@@ -277,8 +277,8 @@ class NaviPaneState extends State<NaviPane>
         const SizedBox(width:16),
         Expanded(child: Text(widget.paneItems[currentPage].label, maxLines:1,
           overflow:TextOverflow.ellipsis,style:Theme.of(context).textTheme.headlineLarge)),
-        SizedBox(width: entries.length * 44.0 + 32, child:GlassNode({
-          'kind':'toolbar', 'labels':[for(final e in entries)e.label],
+        if (entries.isNotEmpty) SizedBox(height:_kTopBarHeight, width: math.min(entries.length * 48.0 + 8.0, math.max(0.0,MediaQuery.sizeOf(context).width - 108.0)), child:GlassNode({
+          'kind':'tools', 'labels':[for(final e in entries)e.label],
           'symbols':[for(final e in entries) switch(e.icon){
             Icons.search => 'magnifyingglass', Icons.style_outlined => 'shuffle',
             Icons.assignment_outlined => 'checklist', Icons.settings => 'gearshape',
@@ -876,7 +876,7 @@ class _NaviMainViewState extends State<_NaviMainView> {
             // Keep content under the translucent navigation material. Reserving
             // 88px here made the native blur sample an empty, solid rectangle.
             child: SizedBox.expand(
-              child: AnimatedSwitcher(
+              child: SystemGlass.enabled ? state.buildMainViewContent() : AnimatedSwitcher(
                 duration: _fastAnimationDuration,
                 child: state.buildMainViewContent(),
               ),

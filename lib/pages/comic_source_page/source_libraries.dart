@@ -286,6 +286,7 @@ class SourceLibrariesPage extends StatefulWidget {
 
 class _SourceLibrariesPageState extends State<SourceLibrariesPage> {
   List<ComicSourceLibrary> libraries = [];
+  int _libraryEpoch = 0;
 
   @override
   void initState() {
@@ -295,6 +296,7 @@ class _SourceLibrariesPageState extends State<SourceLibrariesPage> {
 
   void _reload() {
     setState(() {
+      _libraryEpoch++;
       libraries = ComicSourceLibraryManager.all();
     });
   }
@@ -475,6 +477,38 @@ class _SourceLibrariesPageState extends State<SourceLibrariesPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (SystemGlass.enabled) {
+      return Scaffold(body:SafeArea(top:false,bottom:false,child:NativeCatalog(
+        books:const [],data:{'screen':'libraries','epoch':_libraryEpoch,
+          'title':'Source Libraries'.tl,'back':'Back'.tl,'refresh':'Check updates'.tl,
+          'add':'Add library'.tl,'delete':'Delete library'.tl,'edit':'Edit library'.tl,
+          'empty':'No source libraries yet'.tl,
+          'rows':[for(final item in libraries){
+            'id':item.id,'name':item.name,'enabled':item.enabled,
+            'host':Uri.tryParse(item.url)?.host ?? '',
+            'detail':'${_lastCheckedText(item)} · '+ '@c sources'.tlParams({'c':_sourceCountFor(item)}),
+          }],
+        },command:(method,destination,i,key){
+          if (!mounted) return;
+          if(method=='back') { Navigator.maybePop(context); return; }
+          if(method=='add') { _addLibrary(); return; }
+          if(method=='refresh') { _refreshLibrary(); return; }
+          if(i<0 || i>=libraries.length || libraries[i].id!=key) return;
+          final item=libraries[i];
+          switch(method){
+            case 'enable': case 'disable':
+              ComicSourceLibraryManager.setEnabled(item.id,method=='enable'); _reload();
+            case 'move':
+              if(destination>=0 && destination<libraries.length){
+                ComicSourceLibraryManager.reorder(i,destination); _reload();
+              }
+            case 'browse': _browseLibrary(item);
+            case 'edit': _editLibrary(item);
+            case 'delete': _deleteLibrary(item);
+          }
+        },
+      )));
+    }
     return Scaffold(
       appBar: Appbar(
         title: Text("Source Libraries".tl),

@@ -265,8 +265,8 @@ class _AppbarState extends State<Appbar> {
       child: Row(
         children: [
           const SizedBox(width: 4),
-          widget.leading ?? (SystemGlass.enabled ? SystemGlass.button(context,'',
-                ()=>Navigator.maybePop(context),symbol:'chevron.backward',hint:'Back'.tl) : Tooltip(
+          widget.leading ??
+              Tooltip(
                 message: "Back".tl,
                 child: IconButton(
                   icon: Icon(
@@ -277,7 +277,7 @@ class _AppbarState extends State<Appbar> {
                   ),
                   onPressed: () => Navigator.maybePop(context),
                 ),
-              )),
+              ),
           const SizedBox(width: 12),
           Expanded(
             child: DefaultTextStyle(
@@ -295,7 +295,6 @@ class _AppbarState extends State<Appbar> {
         ],
       ).paddingTop(context.padding.top),
     );
-    if (SystemGlass.enabled) return content;
     if (widget.style == AppbarStyle.shadow) {
       return Material(
         color:
@@ -418,9 +417,6 @@ class _MySliverAppBarDelegate extends SliverPersistentHeaderDelegate {
       ],
     ).paddingTop(topPadding);
 
-    if (SystemGlass.enabled) {
-      return SizedBox.expand(child:Material(color:context.colorScheme.surface,child:body));
-    }
     if (style == AppbarStyle.blur) {
       return SizedBox.expand(
         child: BlurEffect(
@@ -597,14 +593,6 @@ class _AppTabBarState extends State<AppTabBar> {
   }
 
   Widget buildTabBar(BuildContext context, Widget? _) {
-    if (SystemGlass.enabled && widget.tabs.length >= 2 && widget.tabs.length <= 4 &&
-        widget.tabs.every((t)=>t.text != null && t.icon == null && t.child == null) &&
-        widget.actionButton == null && widget.trailing == null &&
-        widget.tabs.every((t)=>t.text!.length <= 8)) {
-      return SizedBox(height:_kTabHeight,child:Padding(padding:const EdgeInsets.symmetric(horizontal:12,vertical:2),
-        child:GlassNode({'kind':'segments','labels':[for(final t in widget.tabs)t.text!],
-          'index':_controller.index},pick:onTabClicked)));
-    }
     var scrollable = SmoothScrollProvider(
       controller: scrollController,
       builder: (context, controller, physics) {

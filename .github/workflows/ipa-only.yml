@@ -24,11 +24,11 @@ jobs:
       - name: Shared providers, date separation and explicit preferences
         run: |
           set -o pipefail
-          flutter test test/client_tls_test.dart test/unified_source_facts_test.dart test/book_provider_preferences_test.dart test/reader_chrome_test.dart test/global_button_contrast_test.dart test/settings_slider_save_test.dart --reporter expanded 2>&1 | tee checks.log
+          flutter test test/client_tls_test.dart test/unified_source_facts_test.dart test/book_provider_preferences_test.dart test/reader_chrome_test.dart test/global_button_contrast_test.dart test/settings_slider_save_test.dart test/filter_group_capability_test.dart test/settings_redesign_layout_test.dart --reporter expanded 2>&1 | tee checks.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: compatibility-checks-3006
+          name: compatibility-checks-3007
           path: checks.log
   native-tabs:
     runs-on: macos-26
@@ -56,7 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-tabs-3006
+          name: native-tabs-3007
           path: |
             build/native-tab-evidence/*.png
             build/native-tab-evidence/*.json
@@ -100,12 +100,12 @@ jobs:
           mkdir -p out/Payload
           cp -R build/ios/iphoneos/Runner.app out/Payload/
           cd out
-          zip -qry "VeneraX-ios-3.0.0+3006.ipa" Payload
-          shasum -a 256 "VeneraX-ios-3.0.0+3006.ipa" | tee SHA256.txt
+          zip -qry "VeneraX-ios-3.0.0+3007.ipa" Payload
+          shasum -a 256 "VeneraX-ios-3.0.0+3007.ipa" | tee SHA256.txt
           ls -lh
       - uses: actions/upload-artifact@v4
         with:
-          name: ipa-3006
+          name: ipa-3007
           path: |
             out/*.ipa
             out/SHA256.txt

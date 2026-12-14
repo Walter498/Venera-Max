@@ -123,14 +123,6 @@ class _AppSearchFieldState extends State<AppSearchField> {
       );
     }
 
-    if (SystemGlass.enabled) {
-      if (widget.onTap != null) {
-        return SystemGlass.button(context,hint,widget.onTap,symbol:'magnifyingglass',
-          width:double.infinity,height:height,tint:tokens.mutedText);
-      }
-      return SystemGlass.layer(Material(type:MaterialType.transparency,
-        child:SizedBox(height:height,child:GlassGroup(child:content))),radius:height/2);
-    }
     final surfaceColor = tokens.controlSurface;
     final surface = DecoratedBox(
       decoration: BoxDecoration(

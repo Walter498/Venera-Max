@@ -11,7 +11,11 @@ final class GlassControlFactory: NSObject, FlutterPlatformViewFactory {
     FlutterStandardMessageCodec.sharedInstance()
   }
   func create(withFrame frame: CGRect, viewIdentifier id: Int64, arguments args: Any?) -> FlutterPlatformView {
-    GlassControl(frame, id, args as? [String: Any] ?? [:], messenger)
+    let options = args as? [String:Any] ?? [:]
+    if options["kind"] as? String == "catalog" {
+      return CatalogPlatformView(frame,id,messenger)
+    }
+    return GlassControl(frame,id,options,messenger)
   }
 }
 
@@ -26,16 +30,9 @@ private final class GlassControl: NSObject, FlutterPlatformView {
   init(_ frame: CGRect, _ id: Int64, _ args: [String: Any], _ messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: "venera/glass/\(id)", binaryMessenger: messenger)
     switch args["kind"] as? String {
-    case "surface":
-      let effect = UIGlassEffect(style: .regular)
-      let v = UIVisualEffectView(effect: effect)
-      v.isUserInteractionEnabled = false
-      v.accessibilityElementsHidden = true
-      node = v
+    case "strip", "tools": node = ActionStrip(frame:.zero)
     case "segments": node = UISegmentedControl(items: args["labels"] as? [String] ?? [])
     case "slider": node = UISlider()
-    case "toggle": node = UISwitch()
-    case "toolbar": node = UIToolbar()
     default: node = UIButton(type: .system)
     }
     super.init()
@@ -77,12 +74,10 @@ private final class GlassControl: NSObject, FlutterPlatformView {
                      blue: CGFloat(c & 255)/255, alpha: CGFloat(c >> 24)/255)
     }
     (node as? UIControl)?.isEnabled = enabled
-    if let surface = node as? UIVisualEffectView {
-      let r = CGFloat((data["radius"] as? NSNumber)?.doubleValue ?? 22)
-      surface.cornerConfiguration = .uniformCorners(radius: .fixed(r))
-      let effect = UIGlassEffect(style: .regular)
-      effect.tintColor = color
-      surface.effect = effect
+    if let strip = node as? ActionStrip {
+      strip.configure(data) { [weak self] index in
+        self?.channel.invokeMethod("pick",arguments:index)
+      }
     } else if let segments = node as? UISegmentedControl {
       if segments.selectedSegmentIndex != selected { segments.selectedSegmentIndex = selected }
     } else if let slider = node as? UISlider {
@@ -91,21 +86,6 @@ private final class GlassControl: NSObject, FlutterPlatformView {
       slider.minimumValue = 0
       slider.maximumValue = Float(data["steps"] as? Int ?? 1)
       if !slider.isTracking { slider.value = Float(selected) }
-    } else if let toggle = node as? UISwitch {
-      toggle.accessibilityLabel = title
-      toggle.onTintColor = color
-      toggle.setOn(selected == 1, animated: node.window != nil && !UIAccessibility.isReduceMotionEnabled)
-    } else if let toolbar = node as? UIToolbar {
-      let symbols = data["symbols"] as? [String] ?? []
-      toolbar.items = labels.enumerated().map { i, label in
-        let image = symbols.indices.contains(i) ? UIImage(systemName: symbols[i]) : nil
-        let item = UIBarButtonItem(image: image, style: .plain, target: self, action: #selector(tool(_:)))
-        item.tag = i
-        item.accessibilityLabel = label
-        item.tintColor = .label
-        if image == nil { item.title = label }
-        return item
-      }
     } else if let button = node as? UIButton {
       let strong = data["primary"] as? Bool == true
       var config: UIButton.Configuration = strong ? .prominentGlass() : .glass()
@@ -154,10 +134,9 @@ private final class GlassControl: NSObject, FlutterPlatformView {
     channel.invokeMethod("hold", arguments: nil)
   }
   @objc private func changed() {
-    let i = (node as? UISegmentedControl)?.selectedSegmentIndex ?? ((node as? UISwitch)?.isOn == true ? 1 : 0)
-    channel.invokeMethod("pick", arguments: i)
+    guard let segments = node as? UISegmentedControl else { return }
+    channel.invokeMethod("pick", arguments:segments.selectedSegmentIndex)
   }
-  @objc private func tool(_ item: UIBarButtonItem) { channel.invokeMethod("pick", arguments: item.tag) }
 }
 
 @available(iOS 26.0, *)
@@ -294,4 +273,97 @@ final class GlassSheetHost: NSObject, UIAdaptivePresentationControllerDelegate {
     send?(value)
   }
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) { finish(nil) }
+}
+
+
+/// A complete row of native buttons. Only the row participates in Flutter composition.
+@available(iOS 26.0, *)
+final class ActionStrip: UIScrollView {
+  private var buttons: [UIButton] = []
+  private var tools = false
+  private var stretch = false
+  private var selectedIndex = -1
+  private var revealSelection = false
+  private var listener: ((Int) -> Void)?
+
+  override init(frame: CGRect) {
+    super.init(frame: frame)
+    showsHorizontalScrollIndicator = false
+    contentInsetAdjustmentBehavior = .never
+    delaysContentTouches = false
+    canCancelContentTouches = true
+    isDirectionalLockEnabled = true
+    scrollsToTop = false
+    backgroundColor = .clear
+  }
+  required init?(coder: NSCoder) { fatalError() }
+  override func touchesShouldCancel(in view: UIView) -> Bool { true }
+
+  func configure(_ data: [String:Any], pick: @escaping (Int)->Void) {
+    listener = pick
+    tools = data["kind"] as? String == "tools"
+    stretch = data["stretch"] as? Bool == true
+    let labels = data["labels"] as? [String] ?? []
+    let icons = data["symbols"] as? [String] ?? []
+    let selected = data["index"] as? Int ?? -1
+    if selectedIndex != selected { revealSelection = true }
+    selectedIndex = selected
+    while buttons.count > labels.count { buttons.removeLast().removeFromSuperview() }
+    while buttons.count < labels.count {
+      let b = UIButton(type:.system)
+      b.tag = buttons.count
+      b.addTarget(self, action:#selector(chose(_:)), for:.primaryActionTriggered)
+      addSubview(b)
+      buttons.append(b)
+    }
+    for (i, b) in buttons.enumerated() {
+      let active = selected == i
+      var c: UIButton.Configuration = active ? .prominentGlass() : .glass()
+      c.cornerStyle = .capsule
+      c.baseForegroundColor = active ? .white : .label
+      if active { c.baseBackgroundColor = .systemBlue }
+      if icons.indices.contains(i), !icons[i].isEmpty {
+        c.image = UIImage(systemName:icons[i])
+        c.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize:tools ? 18 : 15, weight:.medium)
+        c.imagePadding = tools ? 0 : 6
+      }
+      c.title = tools && c.image != nil ? nil : labels[i]
+      c.contentInsets = .init(top:0,leading:tools ? 0 : 14,bottom:0,trailing:tools ? 0 : 14)
+      b.configuration = c
+      b.accessibilityLabel = labels[i]
+      b.accessibilityIdentifier = (tools ? "tool-" : "choice-") + String(i)
+      if active { b.accessibilityTraits.insert(.selected) } else { b.accessibilityTraits.remove(.selected) }
+      b.titleLabel?.adjustsFontForContentSizeCategory = true
+      b.titleLabel?.numberOfLines = 1
+    }
+    setNeedsLayout()
+  }
+  @objc private func chose(_ button: UIButton) { listener?(button.tag) }
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard bounds.width > 0, bounds.height > 0, !buttons.isEmpty else { return }
+    let gap: CGFloat = tools ? 4 : 10
+    let inset: CGFloat = tools ? 4 : 12
+    let width = bounds.width - 2 * inset - gap * CGFloat(buttons.count-1)
+    let share = floor(width / CGFloat(buttons.count))
+    let height = min(bounds.height,44)
+    let sizes = buttons.map { b -> CGFloat in
+      if tools { return 44 }
+      let size = b.sizeThatFits(CGSize(width:10000,height:height))
+      return max(44,ceil(size.width)+2)
+    }
+    let equal = stretch && sizes.allSatisfy { $0 <= share }
+    var x = inset
+    for (i,b) in buttons.enumerated() {
+      let w = equal ? share : sizes[i]
+      b.frame = CGRect(x:x,y:floor((bounds.height-height)/2),width:w,height:height)
+      x += w+gap
+    }
+    let required = CGSize(width:max(bounds.width,x-gap+inset),height:bounds.height)
+    if contentSize != required { contentSize = required }
+    if revealSelection, buttons.indices.contains(selectedIndex) {
+      revealSelection = false
+      scrollRectToVisible(buttons[selectedIndex].frame.insetBy(dx:-inset,dy:0), animated:false)
+    }
+  }
 }

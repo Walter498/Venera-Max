@@ -16,7 +16,7 @@ dest(project, read(path.join(root,project)).replace(/IPHONEOS_DEPLOYMENT_TARGET 
 const delegate = read('ios/Runner/AppDelegate.swift');
 const core = delegate.slice(delegate.indexOf('final class NativeTabBarFactory'), delegate.indexOf('/// Home-screen quick actions.'));
 const reg = delegate.slice(delegate.indexOf('    NativeTabBarFactory.register'),delegate.indexOf('    ReadingWidgetBridge.register'));
-dest('ios/Runner/AppDelegate.swift',read('ios/Runner/NativeGlass.swift')+'\n'+core+`
+dest('ios/Runner/AppDelegate.swift',read('ios/Runner/NativeCatalog.swift')+'\n'+read('ios/Runner/NativeGlass.swift')+'\n'+core+`
 @main @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var probeRegistrar: FlutterPluginRegistrar?
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
@@ -65,6 +65,9 @@ dest('pubspec.yaml',read(path.join(root,'pubspec.yaml')).replace('  uses-materia
 dest('lib/main.dart',`import 'dart:io';
 import 'package:flutter/material.dart';
 import 'components.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart';
 void mark(String s) => File('\${Directory.systemTemp.path}/events').writeAsStringSync('$s\\n',mode: FileMode.append);
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -82,6 +85,7 @@ class Page extends StatelessWidget {
   const Page(this.i,{super.key}); final int i;
   @override Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_){if(context.mounted) mark('shown:$i');});
+    if(i==3 || i==1) return CatalogFixture(libraries:i==1);
     return ListView(padding:const EdgeInsets.all(18),children:[
       VeneraSegmentedControl(labels:const ['首页','更新','排行'],selectedIndex:0,onChanged:(i)=>mark('segment:$i')),
       const SizedBox(height:16),Text('页面 $i',style:Theme.of(context).textTheme.headlineMedium),const SizedBox(height:16),
@@ -90,10 +94,54 @@ class Page extends StatelessWidget {
         final v=await SystemGlass.bridge.invokeMethod<int>('glassSheet',{'title':'漫画操作','close':'关闭','entries':[{'text':'阅读','primary':true},{'text':'收藏'},{'text':'下载'},{'text':'移除','destructive':true}]});
         mark('result:$v');
       }),const SizedBox(height:16),
-      SystemGlass.layer(TextButton(onPressed:()=>mark('through'),child:const Text('详情'))),
+      TextButton(onPressed:()=>mark('through'),child:const Text('详情')),
       SystemGlass.slider(min:0,max:10,value:5,divisions:10,onChanged:(v)=>mark('slide:$v')),
+      SystemGlass.strip(['换一换','查看更多'], -1,(i)=>mark('group:$i'),symbols:['shuffle','chevron.right'],stretch:true),
       for(int n=0;n<14;n++) ListTile(title:Text('第 \${n+1} 话')),
     ]);
   }
-}`);
-run('flutter',['build','ios','--simulator','--debug'],root);
+ }
+class CatalogFixture extends StatefulWidget {
+  const CatalogFixture({required this.libraries});
+  final bool libraries;
+  @override State<CatalogFixture> createState()=>FixtureState();
+}
+class FixtureState extends State<CatalogFixture> {
+  MethodChannel? channel;
+  int source = 0, choice = 0;
+  bool expanded = false;
+  void publish(){
+    final data = widget.libraries ? {
+      'screen':'libraries','title':'来源库','back':'返回','refresh':'刷新','add':'添加','edit':'编辑','delete':'删除',
+      'rows':[for(int n=0;n<14;n++){'name':'我的漫画库 $n','host':'example.org','detail':'已安装 3 个来源','enabled':true,'id':'lib$n'}],
+    } : {
+      'sources':['栗子漫画','漫界猫','漫画人'],'source':source,'epoch':1,
+      'rows':[{'title':'题材','labels':['全部','冒险','热血','格斗','武侠','魔幻','魔法','爱情','搞笑','生活','校园','悬疑'],'selected':[choice],'expanded':expanded},
+        {'title':'地区','labels':['全部','国漫','日漫','韩漫'],'selected':[0]},
+        {'title':'状态','labels':['全部','连载','完结'],'selected':[0]}],
+      'books':[for(int n=0;n<40;n++){'key':'$source-$choice-$n','title':'分卷 $n','note':'第 $n 话'}],
+      'summary':'已加载 40 本','inset':110.0,
+    };
+    channel?.invokeMethod<void>('snapshot',{...data,'dark':Theme.of(context).brightness==Brightness.dark});
+  }
+  void created(int id){
+    channel = MethodChannel('venera/catalog/$id');
+    channel!.setMethodCallHandler((call)async{
+      if(!mounted)return null;
+      if(call.method=='cover')return (await rootBundle.load('probe.png')).buffer.asUint8List();
+      final i=call.arguments['i'] as int;
+      mark(call.method+':$i');
+      if(call.method=='filter')choice=i;
+      if(call.method=='source')source=i;
+      if(call.method=='expand')expanded=!expanded;
+      publish();return null;
+    });
+    publish();
+  }
+  @override void dispose(){channel?.setMethodCallHandler(null);super.dispose();}
+  @override Widget build(BuildContext context) => UiKitView(viewType:'venera/glass',
+    creationParams:const {'kind':'catalog'},creationParamsCodec:const StandardMessageCodec(),
+    gestureRecognizers:{Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new)},onPlatformViewCreated:created);
+}
+`);
+run('flutter',['build' ,'ios','--simulator','--debug'],root);

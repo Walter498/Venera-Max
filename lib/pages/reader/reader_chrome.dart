@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:venera/components/components.dart' show SystemGlass, GlassGroup;
 import 'package:flutter/material.dart';
 
 /// Slides inside the card's own clip, not toward the screen's safe-area edge.
@@ -128,12 +127,6 @@ class ReaderBottomGlass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (SystemGlass.enabled) {
-      return SystemGlass.layer(GlassGroup(child:IconTheme.merge(
-        data:const IconThemeData(color:Colors.white),child:DefaultTextStyle.merge(
-          style:const TextStyle(color:Colors.white),child:child))),
-        radius:borderRadius.topLeft.x > 0 ? borderRadius.topLeft.x : borderRadius.bottomLeft.x,dark:true,tint:const Color(0x55000000));
-    }
     return ClipRRect(
       borderRadius: borderRadius,
       child: Stack(
@@ -226,12 +219,6 @@ class ReaderHudPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (SystemGlass.enabled) {
-      return SystemGlass.layer(GlassGroup(child:IconTheme.merge(
-        data:const IconThemeData(color:Colors.white),child:DefaultTextStyle.merge(
-          style:const TextStyle(color:Colors.white),child:child))),
-        radius:borderRadius.topLeft.x > 0 ? borderRadius.topLeft.x : borderRadius.bottomLeft.x,dark:true,tint:const Color(0x55000000));
-    }
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
@@ -291,12 +278,6 @@ class ReaderTopGlass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (SystemGlass.enabled) {
-      return SystemGlass.layer(GlassGroup(child:IconTheme.merge(
-        data:const IconThemeData(color:Colors.white),child:DefaultTextStyle.merge(
-          style:const TextStyle(color:Colors.white),child:child))),
-        radius:borderRadius.topLeft.x > 0 ? borderRadius.topLeft.x : borderRadius.bottomLeft.x,dark:true,tint:const Color(0x55000000));
-    }
     return ClipRRect(
       borderRadius: borderRadius,
       child: Stack(

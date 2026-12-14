@@ -49,6 +49,17 @@ import Foundation // 添加此行
     methodChannel.setMethodCallHandler { (call, result) in
       if call.method == "supportsGlass" {
         if #available(iOS 26.0, *) { result(true) } else { result(false) }
+      } else if call.method == "confirmAction", #available(iOS 26.0, *) {
+        guard let parent = self.flutterViewController, parent.presentedViewController == nil,
+              parent.viewIfLoaded?.window != nil, let data = call.arguments as? [String:Any] else {
+          result(FlutterError(code:"presentation",message:nil,details:nil)); return
+        }
+        let alert = UIAlertController(title:data["title"] as? String, message:data["body"] as? String, preferredStyle:.alert)
+        alert.overrideUserInterfaceStyle = data["dark"] as? Bool == true ? .dark : .light
+        alert.addAction(UIAlertAction(title:data["cancel"] as? String,style:.cancel) { _ in result(false) })
+        let style: UIAlertAction.Style = data["destructive"] as? Bool == true ? .destructive : .default
+        alert.addAction(UIAlertAction(title:data["ok"] as? String,style:style) { _ in result(true) })
+        parent.present(alert,animated:true)
       } else if call.method == "glassSheet", #available(iOS 26.0, *) {
         guard let presenter = self.flutterViewController, presenter.presentedViewController == nil,
               let args = call.arguments as? [String: Any], presenter.viewIfLoaded?.window != nil else {

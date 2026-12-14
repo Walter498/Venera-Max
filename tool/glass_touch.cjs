@@ -6,7 +6,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const out = path.resolve('build/native-tab-evidence');
 const app = path.resolve('build/glassprobe/build/ios/iphonesimulator/Runner.app');
-const exec = (tool,...args) => cp.execFileSync(tool,args.map(String),{encoding:'utf8',timeout:240000}).trim();
+const exec = (tool,...args) => cp.execFileSync(tool,args.map(String),{encoding:'utf8',timeout:args.includes('bootstatus') ? 650000 : 90000}).trim();
 const sim = (...args) => exec('xcrun','simctl',...args);
 const wait = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms);
 const runtime = JSON.parse(sim('list','runtimes','-j')).runtimes.filter(r=>r.isAvailable && r.name.startsWith('iOS ') && parseInt(r.version)>=26).sort((a,b)=>b.version.localeCompare(a.version,'en',{numeric:true}))[0];
@@ -42,6 +42,7 @@ function input(expected,...args) {
 }
 try {
   sim('boot',device);
+  console.log('Booting',runtime.version,device);
   sim('bootstatus',device,'-b');
   sim('install',device,app);
   sim('launch',device,bundle);
@@ -58,7 +59,17 @@ try {
   const xs=[65,155,247,337];
   for(const [idx,y] of [[1,810],[2,832],[3,810],[0,832]]) {
     input('shown:'+idx,'tap','-x',xs[idx],'-y',y);
+    wait(800);
     shot('tab-'+idx);
+    if(idx===1 || idx===3){
+      if(idx===3){
+        input('source:1','tap','--id','source-1','--wait-timeout',6);
+        input('filter:1','tap','--id','filter-0-1','--wait-timeout',6);
+        shot('filtered');
+      }
+      axe('swipe','--start-x',210,'--start-y',680,'--end-x',210,'--end-y',240,'--duration',0.6);
+      wait(950); shot('scrolled-'+idx);
+    }
   }
   input('shown:3','swipe','--start-x',xs[0],'--start-y',816,'--end-x',xs[3],'--end-y',816,'--duration',0.65);
   input('shown:0','tap','-x',xs[0],'-y',816);
@@ -67,6 +78,7 @@ try {
   shot('dark');
   input('segment:1','tap','-x',201,'-y',150);
   input('through','tap','-x',201,'-y',298);
+  input('group:1','tap','-x',288,'-y',390);
   input('favorite','tap','-x',201,'-y',245);
   input('hold','tap','-x',201,'-y',245,'--hold',1.2);
   shot('sheet');
@@ -76,6 +88,7 @@ try {
   input('result:0','tap','--label','阅读','--wait-timeout',5);
   assert.equal(events().filter(e=>e==='favorite').length,1);
   shot('dismissed');
+  assert(!events().some(e=>e.startsWith('error:')));
   fs.writeFileSync(out+'/touch-pass.json',JSON.stringify({runtime:runtime.version,device:'iPhone 16 Pro',events:events()},null,2));
 } catch(err) {
   try { shot('failed'); } catch {}

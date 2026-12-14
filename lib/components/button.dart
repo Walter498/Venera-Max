@@ -169,12 +169,6 @@ class _ButtonState extends State<Button> {
 
   @override
   Widget build(BuildContext context) {
-    final label = widget.child is Text ? (widget.child as Text).data : null;
-    if (SystemGlass.enabled && label != null && widget.onPressedAt == null) {
-      return SystemGlass.button(context,label,widget.onPressed,loading:isLoading,
-        width:widget.width,height:widget.height ?? 44,tint:widget.color,
-        primary: widget.type == ButtonType.filled);
-    }
     var padding = widget.padding ?? const EdgeInsets.symmetric(horizontal: 16);
     var width = widget.width;
     if (width != null) {
@@ -226,12 +220,12 @@ class _ButtonState extends State<Button> {
           scale: isPressed && !isLoading ? 0.97 : 1,
           duration: const Duration(milliseconds: 120),
           curve: Curves.easeOutCubic,
-          child: SystemGlass.layer(AnimatedContainer(
+          child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             padding: padding,
             constraints: const BoxConstraints(minWidth: 76, minHeight: 44),
             decoration: BoxDecoration(
-              color: SystemGlass.enabled && widget.type != ButtonType.filled ? Colors.transparent : buttonColor,
+              color: buttonColor,
               borderRadius: BorderRadius.circular(
                 VeneraDesignTokens.of(context).controlRadius,
               ),
@@ -265,7 +259,7 @@ class _ButtonState extends State<Button> {
                 child: Center(widthFactor: 1, child: child),
               ),
             ),
-          )),
+          ),
         ),
       ),
     );
@@ -377,7 +371,7 @@ class _IconButtonState extends State<_IconButton> {
           if (widget.isLoading) return;
           widget.onPressed();
         },
-        child: SystemGlass.layer(Tooltip(
+        child: Tooltip(
           message: widget.tooltip ?? "",
           child: ConstrainedBox(
             constraints: const BoxConstraints(
@@ -395,7 +389,7 @@ class _IconButtonState extends State<_IconButton> {
               child: icon,
             ),
           ),
-        )),
+        ),
       ),
     );
   }

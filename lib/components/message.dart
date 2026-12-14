@@ -158,8 +158,20 @@ Future<void> showConfirmDialog({
   required void Function() onConfirm,
   String confirmText = "Confirm",
   Color? btnColor,
-}) {
-  return showDialog(
+}) async {
+  if (SystemGlass.enabled) {
+    try {
+      final approved = await SystemGlass.bridge.invokeMethod<bool>('confirmAction',{
+        'title':title,'body':content,'cancel':'Cancel'.tl,'ok':confirmText.tl,
+        'destructive':btnColor == context.colorScheme.error,
+        'dark':Theme.of(context).brightness == Brightness.dark,
+      });
+      if (approved == true && context.mounted) onConfirm();
+      return;
+    } on PlatformException { if (!context.mounted) return; }
+      on MissingPluginException { if (!context.mounted) return; }
+  }
+  await showDialog(
     context: context,
     builder: (context) => ContentDialog(
       title: title,
@@ -347,18 +359,18 @@ class ContentDialog extends StatelessWidget {
     );
     return Dialog(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SystemGlass.enabled ? 28 : 8),
-        side: !SystemGlass.enabled && context.brightness == Brightness.dark
+        borderRadius: BorderRadius.circular(8),
+        side: context.brightness == Brightness.dark
             ? BorderSide(color: context.colorScheme.outlineVariant)
             : BorderSide.none,
       ),
       insetPadding: context.width < 400
           ? const EdgeInsets.symmetric(horizontal: 4)
           : const EdgeInsets.symmetric(horizontal: 16),
-      elevation: SystemGlass.enabled ? 0 : 2,
+      elevation: 2,
       shadowColor: context.colorScheme.shadow,
-      backgroundColor: SystemGlass.enabled ? Colors.transparent : context.colorScheme.surface,
-      child: SystemGlass.layer(AnimatedSize(
+      backgroundColor: context.colorScheme.surface,
+      child: AnimatedSize(
         duration: const Duration(milliseconds: 200),
         alignment: Alignment.topCenter,
         child: IntrinsicWidth(
@@ -375,7 +387,7 @@ class ContentDialog extends StatelessWidget {
             ),
           ),
         ),
-      ),radius:28),
+      ),
     );
   }
 }

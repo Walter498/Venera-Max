@@ -97,6 +97,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
         if (ComicSource.find(key) case final source?) source,
     ];
     _availableSources = list;
+    _rows = const [];
+    _expandedRows.clear();
     _sourceIndex = 0;
     _source = list.isNotEmpty ? list.first : null;
     _buildRows();
@@ -163,7 +165,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
 
   List<String> _optionsFor(String rowTitle) => _optionsCache[rowTitle] ?? const [];
 
-  Future<void> _loadOptionsForRows() async {
+  bool _preparing = false;
+  Future<void> _loadOptionsForRows(int epoch) async {
     final data = _source?.categoryComicsData;
     if (data == null) return;
     for (final row in _rows) {
@@ -190,6 +193,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
           ];
         }
       } catch (_) {}
+      if (!mounted || epoch != _requestGeneration) return;
       _optionsCache[row.title] = values;
     }
   }
@@ -218,7 +222,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
   }
 
   Future<void> _reload() async {
-    ++_requestGeneration;
+    final epoch = ++_requestGeneration;
+    _preparing = true;
     setState(() {
       _comics = [];
       _page = 1;
@@ -227,12 +232,14 @@ class _CategoriesPageState extends State<CategoriesPage> {
       _error = null;
       _total = null;
     });
-    await _loadOptionsForRows();
+    await _loadOptionsForRows(epoch);
+    if(!mounted || _requestGeneration != epoch) return;
+    setState(() => _preparing = false);
     await _loadMore();
   }
 
   Future<void> _loadMore() async {
-    if (_loading || !_hasMore) return;
+    if (_preparing || _loading || !_hasMore) return;
     final data = _source?.categoryComicsData;
     if (data == null || _rows.isEmpty) return;
     final generation = _requestGeneration;
@@ -289,8 +296,66 @@ class _CategoriesPageState extends State<CategoriesPage> {
     }
   }
 
+  void _selectFilter(_FilterRow row, _FilterOption opt) {
+    final allowsMulti = row.allowsMulti;
+    if (allowsMulti) {
+      // Explicit multi-select group: "全部" clears the group.
+      final selected = _selected.putIfAbsent(row.title, () => <String>{});
+      if (opt.param == null) {
+        selected.clear();
+      } else if (!selected.remove(opt.param)) {
+        selected.add(opt.param!);
+      }
+    } else {
+      // Native single-select group: selecting a new item replaces
+      // the previous value instead of creating a guessed OR/AND.
+      final selected = _selected.putIfAbsent(row.title, () => <String>{});
+      selected
+        ..clear()
+        ..addAll(opt.param == null ? const <String>{} : {opt.param!});
+    }
+    setState(() {});
+    _reload();
+  }
+
+  Widget _nativePage() {
+    final sources = _availableSources;
+    return NativeCatalog(books:_comics, data:{
+      'epoch':_requestGeneration, 'source':_sourceIndex,
+      'sources':[for(final s in sources) s.name],
+      'loading':_loading || _preparing, 'error':_error,
+      'more':_hasMore && _rows.isNotEmpty && !_preparing,
+      'summary':_total == null ? (_comics.isEmpty ? '' : '已加载 ${_comics.length} 本')
+          : '共 $_total 本 · 已加载 ${_comics.length} 本',
+      'rows':[for(final row in _rows) {
+        'title':row.title, 'expanded':_expandedRows.contains(row.title),
+        'labels':[for(final o in row.options) o.label],
+        'selected':[for(final (i,o) in row.options.indexed)
+          if (o.param == null ? (_selected[row.title]?.isEmpty ?? true)
+              : (_selected[row.title]?.contains(o.param) ?? false)) i],
+      }],
+    }, command:(op,r,i,key){
+      if(!mounted) return;
+      if(op == 'source' && i < sources.length && sources[i].name == key) {
+        _switchSource(i);
+      } else if(op == 'more' && !_preparing) {
+        _loadMore();
+      } else if(op == 'retry') {
+        if(_comics.isEmpty) { _reload(); } else { _hasMore=true; _loadMore(); }
+      } else if(r >= 0 && r < _rows.length && _rows[r].title == key) {
+        final row = _rows[r];
+        if(op == 'filter' && i < row.options.length) {
+          _selectFilter(row,row.options[i]);
+        } else if(op == 'expand') {
+          setState(() { if(!_expandedRows.remove(key)) _expandedRows.add(key); });
+        }
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (SystemGlass.enabled) return _nativePage();
     return Material(
       child: SmoothCustomScrollView(
         controller: _scroll,
@@ -352,7 +417,6 @@ class _CategoriesPageState extends State<CategoriesPage> {
   }
 
   Widget _buildRow(_FilterRow row) {
-    final allowsMulti = row.allowsMulti;
     final selectedParams = _selected[row.title] ?? <String>{};
     // Only a source-marked tag row is multi-select. Other rows mirror a
     // native single-select filter; the host must not guess their semantics.
@@ -375,24 +439,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                   ? selectedParams.isEmpty
                   : selectedParams.contains(opt.param),
               onTap: () {
-                if (allowsMulti) {
-                  // Explicit multi-select group: "全部" clears the group.
-                  final selected = _selected.putIfAbsent(row.title, () => <String>{});
-                  if (opt.param == null) {
-                    selected.clear();
-                  } else if (!selected.remove(opt.param)) {
-                    selected.add(opt.param!);
-                  }
-                } else {
-                  // Native single-select group: selecting a new item replaces
-                  // the previous value instead of creating a guessed OR/AND.
-                  final selected = _selected.putIfAbsent(row.title, () => <String>{});
-                  selected
-                    ..clear()
-                    ..addAll(opt.param == null ? const <String>{} : {opt.param!});
-                }
-                setState(() {});
-                _reload();
+                _selectFilter(row,opt);
               },
             ),
           if (expandable)

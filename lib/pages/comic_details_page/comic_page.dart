@@ -803,16 +803,13 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
         child: Text(comic.title),
       ),
       actions: [
-        SystemGlass.enabled ? SystemGlass.button(context,'',share,hint:'Share'.tl,symbol:'square.and.arrow.up') : IconButton(
-          onPressed: share,
-          icon: const Icon(Icons.share_outlined),
-          tooltip: 'Share'.tl,
-        ),
-        SystemGlass.enabled ? SystemGlass.button(context,'',showMoreActions,hint:'more'.tl,symbol:'ellipsis') : IconButton(
-          onPressed: showMoreActions,
-          icon: const Icon(Icons.more_horiz),
-          tooltip: 'More'.tl,
-        ),
+        if (SystemGlass.enabled) SizedBox(width:104,height:48,child:GlassNode({
+          'kind':'tools','labels':['Share'.tl,'More'.tl],
+          'symbols':['square.and.arrow.up','ellipsis'],
+        },pick:(i){if(i==0){share();}else{showMoreActions();}})) else ...[
+          IconButton(onPressed:share,icon:const Icon(Icons.share_outlined),tooltip:'Share'.tl),
+          IconButton(onPressed:showMoreActions,icon:const Icon(Icons.more_horiz),tooltip:'More'.tl),
+        ],
       ],
     );
 
@@ -989,6 +986,11 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     // the history list shows one (issue #135).
     final hasHistory =
         history != null && (history!.ep > 0 || history!.page > 0);
+    if(SystemGlass.enabled && hasHistory && !isWide) {
+      return SystemGlass.strip(['Continue'.tl,'Start'.tl],0,(i){
+        if(i==0){continueRead();}else{read();}
+      },symbols:const ['book.fill','arrow.counterclockwise'],stretch:true);
+    }
     if (!hasHistory) {
       // 单按钮：宽屏下独占整个封面高度（100%），窄屏保持固定高度。
       return SizedBox(

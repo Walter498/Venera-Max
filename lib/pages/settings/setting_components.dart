@@ -70,7 +70,7 @@ class _SwitchSettingState extends State<_SwitchSetting> {
         },
       ),
       subtitle: widget.subtitle == null ? null : Text(widget.subtitle!),
-      trailing: SystemGlass.toggle(widget.title, value, widget.enabled
+      trailing: SystemGlass.settingSwitch(value, widget.enabled
             ? (value) {
                 setState(() {
                   if (widget.comicId != null) {
@@ -93,8 +93,7 @@ class _SwitchSettingState extends State<_SwitchSetting> {
                   widget.onChanged?.call();
                 });
               }
-            : null,
-      ),
+            : null),
     );
   }
 }
@@ -679,7 +678,7 @@ class _SliderSettingState extends State<_SliderSetting> {
               widget.description!,
               style: Theme.of(context).textTheme.bodySmall,
             ),
-          SystemGlass.slider(
+          Slider(
             value: value,
             onChanged: (value) {
               final steps = ((value - widget.min) / widget.interval).round();

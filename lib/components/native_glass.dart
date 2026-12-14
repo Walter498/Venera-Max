@@ -1,12 +1,5 @@
 part of 'components.dart';
 
-/// Queried once before the first route. Tests and older hosts default to Flutter.
-class GlassGroup extends InheritedWidget {
-  const GlassGroup({required super.child, super.key});
-  @override
-  bool updateShouldNotify(GlassGroup oldWidget) => false;
-}
-
 abstract final class SystemGlass {
   static String? symbol(Widget? icon) => icon is Icon ? _glassSymbol(icon.icon) : null;
   static const bridge = MethodChannel('venera/method_channel');
@@ -30,10 +23,10 @@ abstract final class SystemGlass {
         style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
       textDirection: Directionality.of(context), textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1)..layout();
-    final needed = title.isEmpty ? 44.0 : painter.width.ceilToDouble() + (symbol == null ? 32 : 60);
+    final needed = title.isEmpty ? 44.0 : math.max(44.0,painter.width.ceilToDouble() + (symbol == null ? 32 : 60));
     final h = math.max(height, painter.height + 14);
     painter.dispose();
-    return SizedBox(height: h, width: width ?? needed, child: GlassNode({
+    return SizedBox(height: h, width: math.min(width ?? needed,math.max(44.0,MediaQuery.sizeOf(context).width - 32.0)), child: GlassNode({
       'kind':'button','title':title,'symbol':symbol,'hint':hint ?? title,'long':hold != null,
       'enabled': !loading && (tap != null || pick != null || hold != null),
       'active':active,'primary':primary,'loading':loading,'labels':labels,'index':index,
@@ -57,29 +50,15 @@ abstract final class SystemGlass {
       },hold:()=>onChangeEnd?.call(current)));
   }
 
-  static Widget toggle(String label, bool value, ValueChanged<bool>? changed) {
-    if (!enabled) return Switch(value:value, onChanged:changed);
-    return SizedBox(width: 64, height:44, child: Center(child: SizedBox(width:62, height:31,
-      child:GlassNode({'kind':'toggle','index':value ? 1 : 0,'title':label,
-        'enabled':changed != null},pick:(i)=>changed?.call(i == 1)))));
-  }
+  static Widget settingSwitch(bool value,ValueChanged<bool>? changed) => enabled
+      ? Switch.adaptive(value:value,onChanged:changed)
+      : Switch(value:value,onChanged:changed);
 
-  static Widget layer(Widget child, {double radius = 24, Color? tint, bool? dark}) {
-    if (!enabled) return child;
-    // Only the non-positioned child contributes intrinsic measurements.
-    return Stack(fit: StackFit.passthrough, children:[
-      Positioned.fill(child: IgnorePointer(child: ExcludeSemantics(child: GlassNode({
-        'kind':'surface','radius':radius,'tint':tint?.toARGB32(), 'dark':dark,
-      })))), child,
-    ]);
-  }
+  static Widget strip(List<String> labels, int selected, ValueChanged<int> pick,
+      {List<String>? symbols, bool stretch=false}) => SizedBox(height:52,
+      child:GlassNode({'kind':'strip','labels':labels,'index':selected,
+        'symbols':symbols,'stretch':stretch},pick:pick));
 
-  static Widget background(BuildContext context, Set<WidgetState> states, Widget? child) {
-    final pressed = states.contains(WidgetState.pressed);
-    if (!enabled || states.contains(WidgetState.disabled) || context.dependOnInheritedWidgetOfExactType<GlassGroup>() != null) return child ?? const SizedBox.shrink();
-    return layer(child ?? const SizedBox.shrink(), radius: 22,
-        tint: pressed ? Theme.of(context).colorScheme.primary.withValues(alpha:.17) : null);
-  }
 }
 
 /// Single owner for a platform view's event channel. State updates do not recreate
@@ -133,15 +112,15 @@ class _GlassNodeState extends State<GlassNode> {
     final kind = p['kind'];
     _current = {...p, 'dark':p['dark'] ?? (Theme.of(context).brightness == Brightness.dark)};
     _sync();
-    final surface = kind == 'surface';
+
     return UiKitView(key:ValueKey(jsonEncode([kind,p['labels'],p['long']])),
       viewType:'venera/glass', creationParams:_current,
       creationParamsCodec: const StandardMessageCodec(), onPlatformViewCreated:_created,
-      hitTestBehavior:surface ? PlatformViewHitTestBehavior.transparent : PlatformViewHitTestBehavior.opaque,
-      gestureRecognizers: surface ? null : <Factory<OneSequenceGestureRecognizer>>{
+      hitTestBehavior:PlatformViewHitTestBehavior.opaque,
+      gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
         Factory<TapGestureRecognizer>(() => TapGestureRecognizer()..onTap = () {}),
         if (p['long'] == true) Factory<LongPressGestureRecognizer>(() => LongPressGestureRecognizer()..onLongPress = () {}),
-        if (kind == 'toggle' || kind == 'segments' || kind == 'slider')
+        if (kind == 'tools' || kind == 'strip' || kind == 'segments' || kind == 'slider')
           Factory<HorizontalDragGestureRecognizer>(() => HorizontalDragGestureRecognizer()..onUpdate = (_) {}),
       });
   }
@@ -157,7 +136,7 @@ String? _glassSymbol(IconData? glyph) => switch(glyph) {
   Icons.download => 'arrow.down.circle', Icons.edit => 'pencil', _ => null,
 };
 
-Future<Object?> _sheetPreview(BuildContext context, ImageProvider provider) async {
+Future<Object?> _sheetPreview(BuildContext context, ImageProvider provider, {Duration timeout = const Duration(milliseconds:120)}) async {
   final stream = provider.resolve(createLocalImageConfiguration(context));
   final ready = Completer<ImageInfo?>();
   final listener = ImageStreamListener((info, _) {
@@ -165,7 +144,7 @@ Future<Object?> _sheetPreview(BuildContext context, ImageProvider provider) asyn
   }, onError:(Object e,StackTrace? stack){ if (!ready.isCompleted) ready.complete(null); });
   stream.addListener(listener);
   try {
-    final info = await ready.future.timeout(const Duration(milliseconds:120),onTimeout:()=>null);
+    final info = await ready.future.timeout(timeout,onTimeout:()=>null);
     if (info == null) return null;
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
