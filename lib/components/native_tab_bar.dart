@@ -1,8 +1,7 @@
 part of 'components.dart';
 
 /// The iOS home shell uses a real UIKit UITabBar for items and interaction.
-/// The shared backdrop is painted below it in Flutter so the blur can sample
-/// the page texture; the platform view itself has no opaque background.
+/// Only legacy iOS receives a Flutter backdrop. UIKit owns all modern touches.
 class _NativeIosTabBar extends StatefulWidget {
   const _NativeIosTabBar({
     required this.items,
@@ -45,8 +44,11 @@ class _NativeIosTabBarState extends State<_NativeIosTabBar> {
 
   void _onPlatformViewCreated(int viewId) {
     final channel = MethodChannel('venera/native_tab_bar/$viewId');
+    if (!mounted) return;
+    _channel?.setMethodCallHandler(null);
     _channel = channel;
     channel.setMethodCallHandler((call) async {
+      if (!mounted || !identical(_channel, channel)) return;
       if (call.method != 'onTabSelected') return;
       final index = call.arguments is int ? call.arguments as int : -1;
       if (index < 0 || index >= widget.items.length) return;
@@ -118,6 +120,12 @@ class _NativeIosTabBarState extends State<_NativeIosTabBar> {
             UiKitView(
               key: ValueKey(labels.join('\u0000')),
               viewType: _viewType,
+              hitTestBehavior: PlatformViewHitTestBehavior.opaque,
+              gestureRecognizers: SystemGlass.enabled
+                  ? <Factory<OneSequenceGestureRecognizer>>{
+                      Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
+                    }
+                  : null,
               creationParams: <String, Object>{
                 'labels': labels,
                 'selectedIndex': widget.selectedIndex,

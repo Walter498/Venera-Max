@@ -347,18 +347,18 @@ class ContentDialog extends StatelessWidget {
     );
     return Dialog(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: context.brightness == Brightness.dark
+        borderRadius: BorderRadius.circular(SystemGlass.enabled ? 28 : 8),
+        side: !SystemGlass.enabled && context.brightness == Brightness.dark
             ? BorderSide(color: context.colorScheme.outlineVariant)
             : BorderSide.none,
       ),
       insetPadding: context.width < 400
           ? const EdgeInsets.symmetric(horizontal: 4)
           : const EdgeInsets.symmetric(horizontal: 16),
-      elevation: 2,
+      elevation: SystemGlass.enabled ? 0 : 2,
       shadowColor: context.colorScheme.shadow,
-      backgroundColor: context.colorScheme.surface,
-      child: AnimatedSize(
+      backgroundColor: SystemGlass.enabled ? Colors.transparent : context.colorScheme.surface,
+      child: SystemGlass.layer(AnimatedSize(
         duration: const Duration(milliseconds: 200),
         alignment: Alignment.topCenter,
         child: IntrinsicWidth(
@@ -375,7 +375,7 @@ class ContentDialog extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      ),radius:28),
     );
   }
 }

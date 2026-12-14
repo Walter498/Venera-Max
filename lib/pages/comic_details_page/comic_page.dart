@@ -803,12 +803,12 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
         child: Text(comic.title),
       ),
       actions: [
-        IconButton(
+        SystemGlass.enabled ? SystemGlass.button(context,'',share,hint:'Share'.tl,symbol:'square.and.arrow.up') : IconButton(
           onPressed: share,
           icon: const Icon(Icons.share_outlined),
           tooltip: 'Share'.tl,
         ),
-        IconButton(
+        SystemGlass.enabled ? SystemGlass.button(context,'',showMoreActions,hint:'more'.tl,symbol:'ellipsis') : IconButton(
           onPressed: showMoreActions,
           icon: const Icon(Icons.more_horiz),
           tooltip: 'More'.tl,
@@ -993,7 +993,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
       // 单按钮：宽屏下独占整个封面高度（100%），窄屏保持固定高度。
       return SizedBox(
         height: isWide && maxHeight != null ? maxHeight : 52,
-        child: FilledButton.icon(
+        child: SystemGlass.enabled ? SystemGlass.button(context,'Read'.tl,read,symbol:'play.fill',primary:true,height:52) : FilledButton.icon(
           onPressed: read,
           style: filledStyle,
           icon: const Icon(Icons.play_arrow_rounded),
@@ -1004,13 +1004,13 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     // With reading history: "Continue" (resume progress) sits on top and
     // "Start" (from the beginning) below it.（2026-09-17 用戶要求互換位置）
     // Continue keeps the filled/primary emphasis despite being the upper button.
-    final startButton = OutlinedButton.icon(
+    final startButton = SystemGlass.enabled ? SystemGlass.button(context,'Start'.tl,read,symbol:'arrow.counterclockwise',primary:false,height:52) : OutlinedButton.icon(
       onPressed: read,
       style: outlinedStyle,
       icon: const Icon(Icons.restart_alt_rounded),
       label: Text("Start".tl),
     );
-    final continueButton = FilledButton.icon(
+    final continueButton = SystemGlass.enabled ? SystemGlass.button(context,'Continue'.tl,continueRead,symbol:'book.fill',primary:true,height:52) : FilledButton.icon(
       onPressed: continueRead,
       style: filledStyle,
       icon: const Icon(Icons.menu_book_rounded),
@@ -2023,6 +2023,11 @@ class _ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final active = isActive ?? false;
+    if (SystemGlass.enabled) {
+      return SystemGlass.button(context,text,onPressed,
+        symbol:SystemGlass.symbol(active ? activeIcon ?? icon : icon),
+        active:active,hold:onLongPressed,loading:isLoading ?? false);
+    }
     final foreground = active
         ? context.colorScheme.primary
         : context.colorScheme.onSurface;

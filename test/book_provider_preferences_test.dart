@@ -47,7 +47,7 @@ void main() {
     ''');
   });
   setUp(() {source.data.clear();});
-  tearDownAll(() async {await source.saveData();JsEngine().dispose();root.deleteSync(recursive:true);});
+  tearDownAll(() {JsEngine().dispose();root.deleteSync(recursive:true);});
   test('new books ignore the former source/global preference and default to Tencent',() {
     source.data['settings']={'unifiedComments':'manjiemao'};
     appdata.settings['chapterDateSourceV2']='lizi';
@@ -94,7 +94,19 @@ void main() {
     await tester.pumpWidget(MaterialApp(home:Scaffold(body:CommentProviderSelector(source:source,comicId:'A'))));
     await tester.pumpAndSettle();await tester.tap(find.byType(PopupMenuButton<String>));await tester.pumpAndSettle();
     await tester.tap(find.textContaining('本站原接口'));await tester.pumpAndSettle();
-    await tester.runAsync(() async {await Future<void>.delayed(const Duration(milliseconds:100));});await tester.pumpAndSettle();
+    // Pump the binding's fake queue between real file operations, then
+    // verify the same record from a fresh source before disposing the fixture.
+    final disk = bookSource('native_fixture');
+    for (var i = 0; i < 60; i++) {
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+        await disk.loadData();
+      });
+      await tester.pump(const Duration(milliseconds: 25));
+      if (disk.commentProviderFor('A') == 'native') break;
+    }
+    await tester.pumpAndSettle();
+    expect(disk.commentProviderFor('A'), 'native');
     expect(source.commentProviderFor('A'),'native');expect(source.commentProviderFor('B'),'tencent');
     await tester.pumpWidget(const SizedBox.shrink());
   });

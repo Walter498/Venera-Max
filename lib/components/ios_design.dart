@@ -219,6 +219,10 @@ class VeneraSegmentedControl extends StatelessWidget {
     final tokens = VeneraDesignTokens.of(context);
     final scheme = Theme.of(context).colorScheme;
     final selected = selectedIndex.clamp(0, labels.length - 1);
+    if (SystemGlass.enabled) {
+      return SizedBox(height:44, child: GlassNode({'kind':'segments',
+        'labels':labels,'index':selected},pick:onChanged));
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: tokens.controlSurface,
@@ -299,6 +303,13 @@ class VeneraIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
+    if (SystemGlass.enabled && icon is Icon) {
+      final glyph = (icon as Icon).icon;
+      if (glyph == Icons.tune_rounded || glyph == Icons.check_rounded) {
+        return SystemGlass.button(context, '', onPressed, width:size, height:size,
+          symbol:glyph == Icons.check_rounded ? 'checkmark' : 'slider.horizontal.3',hint:tooltip);
+      }
+    }
     return Tooltip(
       message: tooltip ?? '',
       child: Material(
@@ -581,6 +592,9 @@ class VeneraGlass extends StatelessWidget {
     final tokens = VeneraDesignTokens.of(context);
     final radius =
         borderRadius ?? BorderRadius.circular(tokens.controlRadius);
+    if (SystemGlass.enabled) {
+      return SystemGlass.layer(GlassGroup(child:child),radius:radius.topLeft.x);
+    }
     final surface = DecoratedBox(
       decoration: BoxDecoration(
         color: App.isIOS

@@ -7,6 +7,7 @@ Future<void> showMenuX(
   String? title,
   String? subtitle,
   Widget? leading,
+  ImageProvider? coverProvider,
 }) async {
   // Keep each action in place while allowing page-specific callbacks to win.
   final actions = <MenuAction, MenuEntry>{};
@@ -22,6 +23,37 @@ Future<void> showMenuX(
         actions[entry.action!]!,
   ];
   if (resolved.isEmpty) return;
+  if (SystemGlass.enabled && (leading == null || coverProvider != null)) {
+    final route = ModalRoute.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final cover = coverProvider == null ? null : await _sheetPreview(context, coverProvider);
+    if (!context.mounted || route?.isCurrent == false) return;
+    try {
+      final index = await SystemGlass.bridge.invokeMethod<int>('glassSheet', {
+        'title':title, 'subtitle':subtitle, 'dark':dark, 'close':'Close'.tl, 'cover':cover,
+        'entries':[for (final e in resolved) {
+          'text':e.text, 'subtitle':e.subtitle, 'group':e.group?.label,
+          'selected':e.isSelected, 'primary':e.role == MenuEntryRole.primary,
+          'destructive':e.destructive, 'color':e.color?.toARGB32(),
+          'icon': switch (e.action) {
+            MenuAction.read => 'book', MenuAction.details => 'info.circle',
+            MenuAction.favorite => 'bookmark', MenuAction.readLater => 'clock',
+            MenuAction.collection => 'folder', MenuAction.select => 'checkmark.circle',
+            MenuAction.download => 'arrow.down.circle', MenuAction.migrate => 'arrow.triangle.2.circlepath',
+            MenuAction.remove => 'trash', _ => e.destructive ? 'trash' : _glassSymbol(e.icon),
+          },
+        }],
+      });
+      if (context.mounted && index != null && index >= 0 && index < resolved.length) {
+        resolved[index].onClick();
+      }
+      return;
+    } on PlatformException {
+      if (!context.mounted) return;
+    } on MissingPluginException {
+      if (!context.mounted) return;
+    }
+  }
   final MenuEntry? selected;
   if (App.isMobile) {
     selected = await showModalBottomSheet<MenuEntry>(

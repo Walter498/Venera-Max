@@ -470,6 +470,7 @@ class ComicTile extends StatelessWidget {
       title: comic.title,
       subtitle:
           source?.name ?? (comic.sourceKey == 'local' ? 'Local'.tl : null),
+      coverProvider: SystemGlass.enabled ? findImageProvider(comic) : null,
       leading: ClipRRect(
         borderRadius: BorderRadius.circular(6),
         child: ColoredBox(

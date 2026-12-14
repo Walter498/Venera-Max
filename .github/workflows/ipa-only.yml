@@ -24,23 +24,39 @@ jobs:
       - name: Shared providers, date separation and explicit preferences
         run: |
           set -o pipefail
-          flutter test test/client_tls_test.dart test/unified_source_facts_test.dart test/book_provider_preferences_test.dart --reporter expanded 2>&1 | tee checks.log
+          flutter test test/client_tls_test.dart test/unified_source_facts_test.dart test/book_provider_preferences_test.dart test/reader_chrome_test.dart test/global_button_contrast_test.dart test/settings_slider_save_test.dart --reporter expanded 2>&1 | tee checks.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: compatibility-checks-3005
+          name: compatibility-checks-3006
           path: checks.log
   native-tabs:
     runs-on: macos-26
-    timeout-minutes: 18
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
       - run: python3 tool/select_native_glass_xcode.py
-      - run: python3 tool/native_tab_simulator_probe.py
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          architecture: arm64
+      - name: Compile navigation, Flutter gesture routing and SwiftUI controls
+        run: node tool/glass_host.cjs
+      - name: Exercise actual simulator input and verify Dart frames
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/axetools"
+          curl --retry 3 -fsSL https://github.com/cameroncooke/AXe/releases/download/v2.3.0/AXe-macOS-homebrew-v2.3.0.tar.gz -o "$RUNNER_TEMP/axe.tgz"
+          echo "557bdd7b2b97e1f84ec316e45ab5614f00f37b43f20283a23a50173d039d6c8e  $RUNNER_TEMP/axe.tgz" | shasum -a 256 -c -
+          tar -xzf "$RUNNER_TEMP/axe.tgz" -C "$RUNNER_TEMP/axetools"
+          export AXE="$(rg --files -uu "$RUNNER_TEMP/axetools" | rg '/axe$' | head -n 1)"
+          test -x "$AXE"
+          node tool/glass_touch.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-tabs-3005
+          name: native-tabs-3006
           path: |
             build/native-tab-evidence/*.png
             build/native-tab-evidence/*.json
@@ -84,12 +100,12 @@ jobs:
           mkdir -p out/Payload
           cp -R build/ios/iphoneos/Runner.app out/Payload/
           cd out
-          zip -qry "VeneraX-ios-3.0.0+3005.ipa" Payload
-          shasum -a 256 "VeneraX-ios-3.0.0+3005.ipa" | tee SHA256.txt
+          zip -qry "VeneraX-ios-3.0.0+3006.ipa" Payload
+          shasum -a 256 "VeneraX-ios-3.0.0+3006.ipa" | tee SHA256.txt
           ls -lh
       - uses: actions/upload-artifact@v4
         with:
-          name: ipa-3005
+          name: ipa-3006
           path: |
             out/*.ipa
             out/SHA256.txt

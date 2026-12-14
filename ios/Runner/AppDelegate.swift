@@ -29,6 +29,10 @@ import Foundation // 添加此行
     let messenger = engineBridge.applicationRegistrar.messenger()
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     NativeTabBarFactory.register(with: engineBridge.pluginRegistry.registrar(forPlugin: "VeneraNativeTabBar"), messenger: messenger)
+    if #available(iOS 26.0, *) {
+      engineBridge.pluginRegistry.registrar(forPlugin: "VeneraGlass")?.register(
+        GlassControlFactory(messenger), withId: "venera/glass")
+    }
     ReadingWidgetBridge.register(messenger: messenger)
     flutterRegistrar = engineBridge.pluginRegistry
       .registrar(forPlugin: "VeneraAppDelegate")
@@ -43,7 +47,15 @@ import Foundation // 添加此行
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
     methodChannel.setMethodCallHandler { (call, result) in
-      if call.method == "getProxy" {
+      if call.method == "supportsGlass" {
+        if #available(iOS 26.0, *) { result(true) } else { result(false) }
+      } else if call.method == "glassSheet", #available(iOS 26.0, *) {
+        guard let presenter = self.flutterViewController, presenter.presentedViewController == nil,
+              let args = call.arguments as? [String: Any], presenter.viewIfLoaded?.window != nil else {
+          result(FlutterError(code: "presentation", message: nil, details: nil)); return
+        }
+        GlassSheetHost.show(args, on: presenter, result: result)
+      } else if call.method == "getProxy" {
         if let proxySettings = CFNetworkCopySystemProxySettings()?.takeUnretainedValue() as NSDictionary?,
           let dict = proxySettings.object(forKey: kCFNetworkProxiesHTTPProxy) as? NSDictionary,
           let host = dict.object(forKey: kCFNetworkProxiesHTTPProxy) as? String,
@@ -208,6 +220,7 @@ final class SystemNativeTabBarContainer: UIView, UITabBarControllerDelegate {
     controller.viewControllers = items.map { item in
       let page = UIViewController()
       page.view.backgroundColor = .clear
+      page.view.isUserInteractionEnabled = false
       page.tabBarItem = item
       return page
     }
@@ -215,7 +228,6 @@ final class SystemNativeTabBarContainer: UIView, UITabBarControllerDelegate {
     controller.view.isOpaque = false
     controller.view.frame = bounds
     controller.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    addSubview(controller.view)
     setSelected(selected)
   }
 
@@ -223,7 +235,7 @@ final class SystemNativeTabBarContainer: UIView, UITabBarControllerDelegate {
 
   func setSelected(_ index: Int) {
     guard let pages = controller.viewControllers, pages.indices.contains(index) else { return }
-    controller.selectedIndex = index
+    if controller.selectedIndex != index { controller.selectedIndex = index }
   }
 
   override func didMoveToWindow() {
@@ -238,6 +250,8 @@ final class SystemNativeTabBarContainer: UIView, UITabBarControllerDelegate {
         if controller.parent !== parent {
           detach()
           parent.addChild(controller)
+          controller.view.frame = bounds
+          addSubview(controller.view)
           controller.didMove(toParent: parent)
         }
         break
@@ -256,12 +270,14 @@ final class SystemNativeTabBarContainer: UIView, UITabBarControllerDelegate {
   func detach() {
     guard controller.parent != nil else { return }
     controller.willMove(toParent: nil)
+    controller.view.removeFromSuperview()
     controller.removeFromParent()
   }
 
   func tabBarController(_ tabBarController: UITabBarController,
       didSelect viewController: UIViewController) {
-    onSelect?(tabBarController.selectedIndex)
+    guard let index = tabBarController.viewControllers?.firstIndex(where: { $0 === viewController }) else { return }
+    onSelect?(index)
   }
 }
 

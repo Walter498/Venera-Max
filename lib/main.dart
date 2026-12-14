@@ -55,6 +55,7 @@ void main(List<String> args) {
         ));
         return;
       }
+      await SystemGlass.initialize();
       runApp(const MyApp());
       if (App.isDesktop) {
         await windowManager.ensureInitialized();
@@ -317,6 +318,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       // restrained elevation, no stretched Material look.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundBuilder: SystemGlass.enabled ? SystemGlass.background : null,
           minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(
             horizontal: VeneraDesignTokens.space20,
@@ -332,9 +334,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: tokens.controlSurface,
+          backgroundBuilder: SystemGlass.enabled ? SystemGlass.background : null,
+          backgroundColor: SystemGlass.enabled ? Colors.transparent : tokens.controlSurface,
           foregroundColor: themedColors.onSurface,
-          side: BorderSide(color: tokens.borderStrong, width: 1),
+          side: SystemGlass.enabled ? BorderSide.none : BorderSide(color: tokens.borderStrong, width: 1),
           minimumSize: const Size(0, 44),
           elevation: 0,
           padding: const EdgeInsets.symmetric(
@@ -351,6 +354,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          backgroundBuilder: SystemGlass.enabled ? SystemGlass.background : null,
           minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(
             horizontal: VeneraDesignTokens.space20,
@@ -370,6 +374,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          backgroundBuilder: SystemGlass.enabled ? SystemGlass.background : null,
           minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(
             horizontal: VeneraDesignTokens.space12,
@@ -387,7 +392,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         style: IconButton.styleFrom(
           minimumSize: const Size.square(44),
           shape: const CircleBorder(),
-        ),
+        ).copyWith(backgroundBuilder: SystemGlass.enabled ? SystemGlass.background : null),
       ),
       // Flat, hairline-bordered cards — no heavy Material drop shadows.
       cardTheme: CardThemeData(
@@ -493,7 +498,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         elevation: 0,
         backgroundColor: tokens.controlSurfacePressed,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tokens.sectionRadius),
+          borderRadius: BorderRadius.circular(SystemGlass.enabled ? 28 : tokens.sectionRadius),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(

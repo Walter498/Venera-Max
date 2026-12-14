@@ -271,6 +271,22 @@ class NaviPaneState extends State<NaviPane>
   }
 
   Widget buildTop() {
+    if (SystemGlass.enabled) {
+      final entries = widget.paneActions;
+      return SizedBox(height: _kTopBarHeight, child: Row(children: [
+        const SizedBox(width:16),
+        Expanded(child: Text(widget.paneItems[currentPage].label, maxLines:1,
+          overflow:TextOverflow.ellipsis,style:Theme.of(context).textTheme.headlineLarge)),
+        SizedBox(width: entries.length * 44.0 + 32, child:GlassNode({
+          'kind':'toolbar', 'labels':[for(final e in entries)e.label],
+          'symbols':[for(final e in entries) switch(e.icon){
+            Icons.search => 'magnifyingglass', Icons.style_outlined => 'shuffle',
+            Icons.assignment_outlined => 'checklist', Icons.settings => 'gearshape',
+            _ => 'ellipsis',
+          }],
+        },pick:(i)=>entries[i].onTap())),
+      ]));
+    }
     final tokens = VeneraDesignTokens.of(context);
     final bar = Material(
       color: App.isIOS ? tokens.glassSurface : tokens.contentSurface,
