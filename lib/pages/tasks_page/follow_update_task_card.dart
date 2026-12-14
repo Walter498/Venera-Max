@@ -36,7 +36,7 @@ getTaskTitle('follow_update', {'folder': task.folderLabel}),
           task.finishedAt,
         ),
         trailing: task.isRunning
-            ? TextButton(
+            ? LiquidTextButton(
                 onPressed: () => followUpdateManager.cancel(task.id),
                 child: Text("Cancel".tl),
               )

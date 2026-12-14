@@ -57,7 +57,7 @@ class _SwitchSettingState extends State<_SwitchSetting> {
       value = false;
     }
 
-    return ListTile(
+    return LiquidListTile(
       title: _SettingLabel(
         title: widget.title,
         keys: [widget.settingKey],
@@ -181,7 +181,7 @@ class _PageTurnModeSettingState extends State<_PageTurnModeSetting> {
       });
     }
 
-    return ListTile(
+    return LiquidListTile(
       title: _SettingLabel(
         title: "Page turn mode".tl,
         keys: const ['enableTapToTurnPages', 'reverseTapToTurnPages'],
@@ -314,7 +314,7 @@ class _DoubleLineSelectSettingsState extends State<_DoubleLineSelectSettings> {
         ? appdata.settings.getDeviceReaderSetting(widget.settingKey)
         : appdata.settings[widget.settingKey];
 
-    return ListTile(
+    return LiquidListTile(
       title: Row(
         children: [
           Expanded(
@@ -395,7 +395,7 @@ class _DoubleLineSelectSettingsState extends State<_DoubleLineSelectSettings> {
                             ),
                           ),
                           for (final entry in widget.optionTranslation.entries)
-                            ListTile(
+                            LiquidListTile(
                               title: Text(entry.value),
                               selected: entry.key == value,
                               trailing: entry.key == value
@@ -504,7 +504,7 @@ class _EndSelectorSelectSettingState extends State<_EndSelectorSelectSetting> {
         : widget.useDeviceSettings
         ? appdata.settings.getDeviceReaderSetting(widget.settingKey)
         : appdata.settings[widget.settingKey];
-    return ListTile(
+    return LiquidListTile(
       title: Row(
         children: [
           Expanded(
@@ -656,7 +656,7 @@ class _SliderSettingState extends State<_SliderSetting> {
     final fractionDigits = widget.interval >= 1
         ? 0
         : widget.interval.toString().split('.').last.length;
-    return ListTile(
+    return LiquidListTile(
       title: _SettingLabel(
         title: widget.title,
         keys: [widget.settingsIndex],
@@ -682,7 +682,7 @@ class _SliderSettingState extends State<_SliderSetting> {
               widget.description!,
               style: Theme.of(context).textTheme.bodySmall,
             ),
-          Slider(
+          SystemGlass.slider(
             value: value,
             onChanged: (value) {
               final steps = ((value - widget.min) / widget.interval).round();
@@ -740,7 +740,7 @@ class _PopupWindowSetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return LiquidListTile(
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: const Icon(Icons.arrow_right),
@@ -835,7 +835,7 @@ class _MultiPagesFilterState extends State<_MultiPagesFilter> {
       title: widget.title,
       tailing: [
         if (canAddMore)
-          TextButton.icon(
+          LiquidTextButton.icon(
             label: Text("Add".tl),
             icon: const Icon(Icons.add),
             onPressed: showAddDialog,
@@ -862,7 +862,7 @@ class _MultiPagesFilterState extends State<_MultiPagesFilter> {
           Text("No items".tl, style: ts.s16),
           if (canAddMore) ...[
             const SizedBox(height: 24),
-            FilledButton.icon(
+            LiquidFilledButton.icon(
               icon: const Icon(Icons.add),
               label: Text("Add".tl),
               onPressed: showAddDialog,
@@ -876,7 +876,7 @@ class _MultiPagesFilterState extends State<_MultiPagesFilter> {
   Widget buildItem(String key) {
     Widget removeButton = Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: IconButton(
+      child: LiquidIconButton(
         onPressed: () {
           setState(() {
             keys.remove(key);
@@ -886,7 +886,7 @@ class _MultiPagesFilterState extends State<_MultiPagesFilter> {
       ),
     );
 
-    return ListTile(
+    return LiquidListTile(
       title: Text(widget.pages[key] ?? "(Invalid) $key"),
       key: Key(key),
       trailing: Row(
@@ -942,7 +942,7 @@ class _MultiPagesFilterState extends State<_MultiPagesFilter> {
               ),
               actions: [
                 if (selected.length < canAdd.length)
-                  TextButton(
+                  LiquidTextButton(
                     child: Text("Select All".tl),
                     onPressed: () {
                       setState(() {
@@ -951,7 +951,7 @@ class _MultiPagesFilterState extends State<_MultiPagesFilter> {
                     },
                   )
                 else
-                  TextButton(
+                  LiquidTextButton(
                     child: Text("Deselect All".tl),
                     onPressed: () {
                       setState(() {
@@ -960,7 +960,7 @@ class _MultiPagesFilterState extends State<_MultiPagesFilter> {
                     },
                   ),
                 const SizedBox(width: 8),
-                FilledButton(
+                LiquidFilledButton(
                   onPressed: selected.isNotEmpty
                       ? () {
                           this.setState(() {
@@ -1003,10 +1003,10 @@ class _CallbackSetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return LiquidListTile(
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle!),
-      trailing: TextButton(onPressed: callback, child: Text(actionTitle)),
+      trailing: LiquidTextButton(onPressed: callback, child: Text(actionTitle)),
       onTap: callback,
     );
   }

@@ -168,7 +168,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     12, 6, 12, 6 + MediaQuery.viewInsetsOf(context).bottom),
                 child: Row(children: [
                   Expanded(
-                    child: TextField(
+                    child: LiquidTextField(
                       controller: _commentController,
                       decoration: InputDecoration(
                         isDense: true,
@@ -180,14 +180,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                   ),
                   if (_replyToName != null)
-                    IconButton(
+                    LiquidIconButton(
                       icon: const Icon(Icons.close),
                       onPressed: () => setState(() {
                         _replyToId = null;
                         _replyToName = null;
                       }),
                     ),
-                  IconButton(
+                  LiquidIconButton(
                     icon: _sending
                         ? const SizedBox(
                             width: 18,

@@ -47,7 +47,7 @@ Widget sourceSelectorChips(BuildContext context, VoidCallback onChanged) {
   final keys = effectiveHomeDisplaySourceKeys();
   final current = appdata.settings['rankUpdatesSourceKey'];
   return SizedBox(
-    height: 40,
+    height: 44,
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -59,7 +59,9 @@ Widget sourceSelectorChips(BuildContext context, VoidCallback onChanged) {
         if (source == null) return const SizedBox();
         final selected = (current is String && current == key) ||
             (current == null && HomeSourceScope.currentKey == key);
-        return ChoiceChip(
+        return SystemGlass.enabled ? SystemGlass.button(context,source.name,(){
+          appdata.settings['rankUpdatesSourceKey']=key;appdata.saveData();onChanged();
+        },active:selected) : ChoiceChip(
           label: Text(source.name, style: const TextStyle(fontSize: 12)),
           selected: selected,
           onSelected: (_) {
@@ -198,10 +200,10 @@ Widget _coverGrid(
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 3,
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 0.52,
+      crossAxisCount: 4,
+      mainAxisSpacing: 6,
+      crossAxisSpacing: 6,
+      childAspectRatio: 0.56,
     ),
     itemCount: count,
     itemBuilder: (context, i) {
@@ -268,7 +270,9 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
     if (mounted) setState(() {});
   }
 
+  int _generation=0;
   Future<void> _load() async {
+    final generation=++_generation;
     final source = _currentSource();
     if (source == null) {
       setState(() => _error = '沒有可用的源');
@@ -285,7 +289,7 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
     }
     try {
       final res = await loader('', null, const <String>[], 1);
-      if (!mounted) return;
+      if (!mounted||generation!=_generation) return;
       setState(() {
         if (res.success) {
           _latest = res.data;
@@ -294,7 +298,7 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
         }
       });
     } catch (e) {
-      if (mounted) setState(() => _error = userFacingNetworkError(e));
+      if (mounted&&generation==_generation) setState(() => _error = userFacingNetworkError(e));
     }
   }
 
@@ -302,7 +306,7 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
   Widget build(BuildContext context) {
     final recent = List<History>.from(HistoryManager().getAll())
       ..sort((a, b) => b.time.compareTo(a.time));
-    final recentTop = recent.take(6).toList();
+    final recentTop = recent.take(4).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -337,7 +341,7 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
                   child: Center(child: CircularProgressIndicator()),
                 )
         else
-          _coverGrid(context, _latest!.length, (i) {
+          _coverGrid(context, _latest!.take(4).length, (i) {
             final c = _latest![i];
             final nums = _apiNums(c);
             return (
@@ -393,7 +397,9 @@ class _HomeRankViewState extends State<HomeRankView> {
     return out;
   }
 
+  int _generation=0;
   Future<void> _load() async {
+    final generation=++_generation;
     final source = _currentSource();
     if (source == null) {
       setState(() => _error = '沒有可用的源');
@@ -405,7 +411,7 @@ class _HomeRankViewState extends State<HomeRankView> {
     if (rankLoader != null) {
       try {
         final res = await rankLoader('热门排行', 'rank', const <String>[], 1);
-        if (!mounted) return;
+        if (!mounted||generation!=_generation) return;
         setState(() {
           if (res.error) {
             _error = res.errorMessage ?? '榜單載入失敗';
@@ -417,7 +423,7 @@ class _HomeRankViewState extends State<HomeRankView> {
           }
         });
       } catch (e) {
-        if (mounted) setState(() => _error = userFacingNetworkError(e));
+        if (mounted&&generation==_generation) setState(() => _error = userFacingNetworkError(e));
       }
       return;
     }
@@ -435,7 +441,7 @@ class _HomeRankViewState extends State<HomeRankView> {
           groups.add((label, res.data));
         }
       }
-      if (!mounted) return;
+      if (!mounted||generation!=_generation) return;
       setState(() {
         if (groups.isEmpty) {
           _error = '榜單為空';
@@ -444,13 +450,16 @@ class _HomeRankViewState extends State<HomeRankView> {
         }
       });
     } catch (e) {
-      if (mounted) setState(() => _error = userFacingNetworkError(e));
+      if (mounted&&generation==_generation) setState(() => _error = userFacingNetworkError(e));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_error != null) return _hint(context, _error!);
+    if (_error != null)return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      sourceSelectorChips(context,(){setState((){_groups=null;_error=null;});_load();}),
+      _hint(context,_error!),
+    ]);
     final groups = _groups;
     if (groups == null) {
       return const Padding(
@@ -472,7 +481,10 @@ class _HomeRankViewState extends State<HomeRankView> {
         DefaultTabController(
           length: groups.length,
           child: Column(children: [
-            TabBar(
+            if(SystemGlass.enabled)Builder(builder:(context){final tabs=DefaultTabController.of(context);
+              return AnimatedBuilder(animation:tabs,builder:(context,_)=>SystemGlass.strip(
+                [for(final group in groups)group.$1],tabs.index,(i)=>tabs.animateTo(i),stretch:true));
+            }) else TabBar(
               isScrollable: groups.length > 3,
               tabs: [for (final g in groups) Tab(text: g.$1)],
             ),

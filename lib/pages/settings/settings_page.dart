@@ -235,6 +235,10 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget buildSearchField() {
     final tokens = VeneraDesignTokens.of(context);
+    if(SystemGlass.enabled)return Padding(padding:EdgeInsets.fromLTRB(enableTwoViews?12:20,4,enableTwoViews?12:20,0),
+      child:LiquidTextField(controller:_searchController,focusNode:_searchFocus,
+        textInputAction:TextInputAction.search,decoration:InputDecoration(hintText:'Search settings'.tl),
+        onChanged:(value)=>setState(()=>_searchQuery=value)));
     final radius = BorderRadius.circular(tokens.controlRadius);
     final field = TextField(
       controller: _searchController,
@@ -268,7 +272,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         suffixIcon: _searchQuery.isEmpty
             ? null
-            : IconButton(
+            : LiquidIconButton(
                 tooltip: 'Clear'.tl,
                 icon: const Icon(Icons.close, size: 18),
                 onPressed: () {
@@ -314,7 +318,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             child: Row(
               children: [
-                IconButton(
+                LiquidIconButton(
                   tooltip: 'Back'.tl,
                   icon: const Icon(Icons.arrow_back),
                   onPressed: context.pop,
@@ -406,7 +410,7 @@ class _SettingsPageState extends State<SettingsPage> {
         enableTwoViews && id == (currentPage == 6 ? 7 : currentPage);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: enableTwoViews ? 2 : 0),
-      child: ListTile(
+      child: LiquidListTile(
         key: ValueKey('settings-category-$id'),
         dense: enableTwoViews,
         minTileHeight: enableTwoViews ? 44 : 68,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:venera/components/components.dart';
 import 'package:venera/foundation/comic_source/comic_source.dart';
 import 'package:venera/foundation/image_provider/cached_image.dart';
 import 'package:venera/components/rich_comment_content.dart';
@@ -46,7 +47,7 @@ class CommentPresentation extends StatelessWidget {
         const SizedBox(height: 4),
         CommentContent(text: reply.content, fontSize: fontSize, selectable: selectable),
         if (onReply != null) Align(alignment: Alignment.centerRight,
-          child: TextButton(onPressed: onReply, child: const Text('查看回复详情'))),
+          child: LiquidTextButton(onPressed: onReply, child: const Text('查看回复详情'))),
       ]));
     return Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -115,8 +116,7 @@ class CommentReadOnlyStats extends StatelessWidget {
       spacing: 16, crossAxisAlignment: WrapCrossAlignment.center, children: [
         if (comment.score != null) stat(Icons.favorite_border, '${comment.score}'),
         if (comment.replyCount != null)
-          if (onReply != null) TextButton(onPressed: onReply,
-            child: stat(Icons.chat_bubble_outline, '${comment.replyCount}'))
+          if (onReply != null) LiquidTextButton.icon(onPressed:onReply,icon:const Icon(Icons.chat_bubble_outline),label:Text('${comment.replyCount}'))
           else stat(Icons.chat_bubble_outline, '${comment.replyCount}'),
       ]));
   }

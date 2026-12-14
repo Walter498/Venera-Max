@@ -70,13 +70,19 @@ class _NativeIosTabBarState extends State<_NativeIosTabBar> {
     final labels = widget.items.map((item) => item.label).toList(growable: false);
     if (SystemGlass.enabled) {
       return SizedBox(height:NaviPaneState._kBottomBarHeight + bottomInset,
-        child:UiKitView(key:ValueKey(labels.join('\u0000')),viewType:_viewType,
+        child:Stack(fit:StackFit.expand,children:[
+          IgnorePointer(child:DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(
+            begin:Alignment.topCenter,end:Alignment.bottomCenter,
+            colors:[Theme.of(context).scaffoldBackgroundColor.withValues(alpha:0),
+              Theme.of(context).scaffoldBackgroundColor.withValues(alpha:.32),
+              Theme.of(context).scaffoldBackgroundColor.withValues(alpha:.86)],stops:const [0,.48,1])))),
+          UiKitView(key:ValueKey(labels.join('\u0000')),viewType:_viewType,
           gestureRecognizers:<Factory<OneSequenceGestureRecognizer>>{
             Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
           },
           creationParams:{'labels':labels,'selectedIndex':widget.selectedIndex,
             'dark':Theme.of(context).brightness == Brightness.dark},
-          creationParamsCodec:const StandardMessageCodec(),onPlatformViewCreated:_onPlatformViewCreated));
+          creationParamsCodec:const StandardMessageCodec(),onPlatformViewCreated:_onPlatformViewCreated)]));
     }
     final radius = _usesSystemGlass == false
         ? const BorderRadius.vertical(top: Radius.circular(28)) : BorderRadius.zero;

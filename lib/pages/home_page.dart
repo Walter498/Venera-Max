@@ -175,6 +175,12 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   bool editMode = false;
+  int _browseRevision=0;
+  final _browseScroll=ScrollController();
+  void _refreshBrowse(){
+    if(_browseScroll.hasClients)_browseScroll.jumpTo(0);
+    setState(()=>_browseRevision++);
+  }
 
   final _nativeData=<Listenable>[HistoryManager(),ReadLaterManager(),LocalManager(),
     TranslationStore(),ImageTranslationService.instance,ComicCollectionStore.changes,DataSync()];
@@ -191,6 +197,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    _browseScroll.dispose();
     appdata.settings.removeListener(_onSettingsChanged);
     _releaseNativeData();
     super.dispose();
@@ -297,12 +304,12 @@ class _HomePageState extends State<HomePage> {
       if(meta==null)continue;
       final rows=<Comic>[];
       switch(config.id) {
-        case 'history': rows.addAll(HistoryManager().getRecent().take(8));
-        case 'readLater': rows.addAll(ReadLaterManager().getRecent().take(8));
-        case 'local': rows.addAll(LocalManager().getRecent().take(8));
-        case 'collections': rows.addAll(ComicCollectionStore.all().take(8).map(_collectionAsComic));
+        case 'history': rows.addAll(HistoryManager().getRecent().take(4));
+        case 'readLater': rows.addAll(ReadLaterManager().getRecent().take(4));
+        case 'local': rows.addAll(LocalManager().getRecent().take(4));
+        case 'collections': rows.addAll(ComicCollectionStore.all().take(4).map(_collectionAsComic));
         case 'translatedComics':
-          rows.addAll(ImageTranslationService.translatedComics.take(8).map((x)=>Comic(x.title,x.cover,x.comicId,null,const [],'',x.sourceKey,null,null)));
+          rows.addAll(ImageTranslationService.translatedComics.take(4).map((x)=>Comic(x.title,x.cover,x.comicId,null,const [],'',x.sourceKey,null,null)));
       }
       final start=books.length;books.addAll(rows);
       sections.add({'id':config.id,'title':meta.titleKey.tl,'launch':true,
@@ -346,6 +353,7 @@ class _HomePageState extends State<HomePage> {
       SliverPadding(padding: EdgeInsets.only(top: context.padding.top)),
       if (!SystemGlass.enabled) SliverToBoxAdapter(child: _buildHomeTabs()),
       _SearchBar(
+        onRefresh:homeTab==0?null:_refreshBrowse,
         editing: editMode,
         onEdit: editMode ? _exitEditMode : _enterEditMode,
       ),
@@ -356,8 +364,8 @@ class _HomePageState extends State<HomePage> {
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           sliver: SliverToBoxAdapter(
             child: homeTab == 1
-                ? const HomeUpdatesView(key: ValueKey('updates'))
-                : const HomeRankView(key: ValueKey('rank')),
+                ? HomeUpdatesView(key:ValueKey('updates:$_browseRevision'))
+                : HomeRankView(key:ValueKey('rank:$_browseRevision')),
           ),
         ),
       );
@@ -365,6 +373,7 @@ class _HomePageState extends State<HomePage> {
         SliverPadding(padding: EdgeInsets.only(top: context.padding.bottom)),
       );
       return withTabs(SmoothCustomScrollView(
+        controller:_browseScroll,
         scrollbarTopPadding: context.padding.top,
         slivers: slivers,
       ));
@@ -538,10 +547,11 @@ class _AllHiddenHint extends StatelessWidget {
 }
 
 class _SearchBar extends StatelessWidget {
-  const _SearchBar({required this.editing, required this.onEdit});
+  const _SearchBar({required this.editing, required this.onEdit,this.onRefresh});
 
   final bool editing;
   final VoidCallback onEdit;
+  final VoidCallback? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -561,6 +571,8 @@ class _SearchBar extends StatelessWidget {
                 },
               ),
             ),
+            if(onRefresh!=null)Padding(padding:const EdgeInsets.only(left:6),
+              child:LiquidIconButton(icon:const Icon(Icons.refresh),tooltip:'Refresh'.tl,onPressed:onRefresh)),
             _SyncButton(height: height),
             Padding(
               padding: const EdgeInsets.only(left: 8),

@@ -20,6 +20,8 @@ class Select extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
+    if(SystemGlass.enabled)return SystemGlass.button(context,current??'',null,
+      symbol:'chevron.down',labels:values,index:values.indexOf(current??''),pick:onTap);
     return Container(
       decoration: BoxDecoration(
         color: tokens.controlSurface,

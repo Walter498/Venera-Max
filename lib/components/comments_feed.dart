@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:venera/components/components.dart';
 import 'package:venera/foundation/comments_controller.dart';
 import 'package:venera/foundation/comic_source/comic_source.dart';
 import 'package:venera/utils/translations.dart';
@@ -29,7 +30,7 @@ class CommentsFeed extends StatelessWidget {
       Expanded(child: controller.loading ? const Center(child: CircularProgressIndicator()) :
         controller.error != null ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(controller.error!, textAlign: TextAlign.center),
-          TextButton(onPressed: controller.refresh, child: Text('Retry'.tl)),
+          LiquidTextButton(onPressed: controller.refresh, child: Text('Retry'.tl)),
         ])) : RefreshIndicator(onRefresh: controller.refresh,
           child: NotificationListener<ScrollNotification>(onNotification: (notification) {
             if (notification is ScrollUpdateNotification && notification.metrics.extentAfter < 180 &&
@@ -49,14 +50,14 @@ class CommentsFeed extends StatelessWidget {
               if (controller.pageError != null) {
                 return Padding(padding: const EdgeInsets.all(16),
                   child: Column(children: [Text(controller.pageError!),
-                    TextButton(onPressed: controller.loadMore, child: Text('Retry next page'.tl))]));
+                    LiquidTextButton(onPressed: controller.loadMore, child: Text('Retry next page'.tl))]));
               }
               if (controller.loadingMore) {
                 return const Padding(padding: EdgeInsets.all(16),
                   child: Center(child: CircularProgressIndicator()));
               }
               if (controller.hasMore) {
-                return TextButton(onPressed: controller.loadMore,
+                return LiquidTextButton(onPressed: controller.loadMore,
                   child: Text('Load more comments'.tl));
               }
               if (controller.comments.isEmpty) {

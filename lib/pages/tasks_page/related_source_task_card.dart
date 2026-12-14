@@ -35,13 +35,13 @@ getTaskTitle('related_source', {'folder': task.folder}),
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextButton(
+                  LiquidTextButton(
                     onPressed: task.isRunning
                         ? () => relatedSourceManager.pause(task.id)
                         : () => relatedSourceManager.resume(task.id),
                     child: Text(task.isRunning ? "Pause".tl : "Resume".tl),
                   ),
-                  TextButton(
+                  LiquidTextButton(
                     onPressed: () => relatedSourceManager.cancel(task.id),
                     child: Text("Cancel".tl),
                   ),

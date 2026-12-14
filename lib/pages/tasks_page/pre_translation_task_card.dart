@@ -21,12 +21,12 @@ mixin _PreTranslationTaskCard on _TaskCardCommon {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconButton(
+            LiquidIconButton(
               tooltip: "Pause".tl,
               icon: const Icon(Icons.pause),
               onPressed: () => preTranslationManager.pause(task.id),
             ),
-            IconButton(
+            LiquidIconButton(
               tooltip: "Cancel".tl,
               icon: const Icon(Icons.close),
               onPressed: () => preTranslationManager.cancel(task.id),
@@ -37,12 +37,12 @@ mixin _PreTranslationTaskCard on _TaskCardCommon {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconButton(
+            LiquidIconButton(
               tooltip: "Resume".tl,
               icon: const Icon(Icons.play_arrow),
               onPressed: () => preTranslationManager.resume(task.id),
             ),
-            IconButton(
+            LiquidIconButton(
               tooltip: "Cancel".tl,
               icon: const Icon(Icons.close),
               onPressed: () => preTranslationManager.cancel(task.id),
@@ -53,7 +53,7 @@ mixin _PreTranslationTaskCard on _TaskCardCommon {
         // Finished/canceled/failed jobs live in history. Offer a retry when
         // some pages failed — it re-runs only those, not the whole job.
         if (task.hasFailures) {
-          return IconButton(
+          return LiquidIconButton(
             tooltip: "Retry failed pages".tl,
             icon: const Icon(Icons.refresh),
             onPressed: () => preTranslationManager.retryFailed(task.id),
@@ -146,7 +146,7 @@ getTaskTitle('pre_translate', {'title': task.title}),
           const SizedBox(height: 8),
           buildSourceBox(
             title: "Details".tl,
-            titleTrailing: TextButton.icon(
+            titleTrailing: LiquidTextButton.icon(
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 visualDensity: VisualDensity.compact,

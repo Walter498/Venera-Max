@@ -255,7 +255,11 @@ class _SettingsLink extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) {
+    if(SystemGlass.enabled)return LiquidListTile(title:Text(title.tl),
+      subtitle:subtitle==null?null:Text(subtitle!.tl),onTap:onTap,
+      trailing:const Icon(Icons.chevron_right));
+    return InkWell(
     onTap: onTap,
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 68),
@@ -299,4 +303,5 @@ class _SettingsLink extends StatelessWidget {
       ),
     ),
   );
+  }
 }

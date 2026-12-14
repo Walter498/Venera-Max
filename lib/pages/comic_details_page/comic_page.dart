@@ -1005,9 +1005,11 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     final hasHistory =
         history != null && (history!.ep > 0 || history!.page > 0);
     if(SystemGlass.enabled && hasHistory && !isWide) {
-      return SystemGlass.strip(['Continue'.tl,'Start'.tl],0,(i){
-        if(i==0){continueRead();}else{read();}
-      },symbols:const ['book.fill','arrow.counterclockwise'],stretch:true);
+      return SizedBox(height:56,child:Row(children:[
+        Expanded(child:SystemGlass.button(context,'Continue'.tl,continueRead,symbol:'book.fill',primary:true,width:double.infinity,height:56)),
+        const SizedBox(width:8),
+        Expanded(child:SystemGlass.button(context,'Start'.tl,read,symbol:'arrow.counterclockwise',width:double.infinity,height:56)),
+      ]));
     }
     if (!hasHistory) {
       // 单按钮：宽屏下独占整个封面高度（100%），窄屏保持固定高度。

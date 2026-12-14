@@ -36,13 +36,13 @@ getTaskTitle('source_migration', {'folder': task.folder}),
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (task.isWaitingConfirmation)
-                    TextButton(
+                    LiquidTextButton(
                       onPressed: () {
                         sourceMigrationManager.confirmAll(task.id);
                       },
                       child: Text("Confirm All".tl),
                     ),
-                  TextButton(
+                  LiquidTextButton(
                     onPressed: () => sourceMigrationManager.cancel(task.id),
                     child: Text("Cancel".tl),
                   ),
@@ -125,7 +125,7 @@ getTaskTitle('source_migration', {'folder': task.folder}),
                     ),
                   ),
                   if (task.isWaitingConfirmation && detail.status == 'matched')
-                    TextButton(
+                    LiquidTextButton(
                       onPressed: () {
                         sourceMigrationManager.confirm(task.id, i);
                       },

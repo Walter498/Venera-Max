@@ -209,7 +209,7 @@ class _CommentsPageState extends State<CommentsPage> {
         child: Row(
           children: [
             Expanded(
-              child: TextField(
+              child: LiquidTextField(
                 controller: controller,
                 decoration: InputDecoration(
                     border: InputBorder.none,
@@ -231,7 +231,7 @@ class _CommentsPageState extends State<CommentsPage> {
                 ),
               )
             else
-              IconButton(
+              LiquidIconButton(
                 onPressed: () async {
                   if (controller.text.isEmpty) {
                     return;

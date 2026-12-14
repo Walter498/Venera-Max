@@ -43,16 +43,16 @@ getTaskTitle('webdav_migration', {}),
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (task.isPaused)
-                    TextButton(
+                    LiquidTextButton(
                       onPressed: () => webdavMigrationManager.resume(task.id),
                       child: Text("Resume".tl),
                     )
                   else
-                    TextButton(
+                    LiquidTextButton(
                       onPressed: () => webdavMigrationManager.pause(task.id),
                       child: Text("Pause".tl),
                     ),
-                  TextButton(
+                  LiquidTextButton(
                     onPressed: () => webdavMigrationManager.cancel(task.id),
                     child: Text("Cancel".tl),
                   ),
@@ -201,7 +201,7 @@ getTaskTitle('webdav_migration', {}),
               ),
               Tooltip(
                 message: "Copy failure details".tl,
-                child: IconButton(
+                child: LiquidIconButton(
                   onPressed: () => _copyWebdavMigrationFailures(task),
                   icon: const Icon(Icons.copy, size: 18),
                   visualDensity: VisualDensity.compact,

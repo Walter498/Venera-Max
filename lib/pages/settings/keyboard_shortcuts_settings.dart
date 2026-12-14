@@ -39,7 +39,7 @@ class _KeyboardShortcutsSettingsState extends State<KeyboardShortcutsSettings> {
         actions: [
           Tooltip(
             message: "Reset to Default".tl,
-            child: IconButton(
+            child: LiquidIconButton(
               icon: const Icon(Icons.restart_alt),
               onPressed: _resetAll,
             ),
@@ -73,7 +73,7 @@ class _KeyboardShortcutsSettingsState extends State<KeyboardShortcutsSettings> {
           ? "This combination is in use by another program".tl
           : "Works even while the window is hidden".tl;
     }
-    return ListTile(
+    return LiquidListTile(
       title: Text(action.title.tl),
       subtitle: subtitle == null ? null : Text(subtitle),
       trailing: binding == null
@@ -256,13 +256,13 @@ class _ShortcutRecorderDialogState extends State<_ShortcutRecorderDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => _finish(null), child: Text("Clear".tl)),
-        TextButton(
+        LiquidTextButton(onPressed: () => _finish(null), child: Text("Clear".tl)),
+        LiquidTextButton(
           onPressed: _resetToDefault,
           child: Text("Reset to Default".tl),
         ),
         const SizedBox(width: 8),
-        FilledButton(onPressed: () => context.pop(), child: Text("Cancel".tl)),
+        LiquidFilledButton(onPressed: () => context.pop(), child: Text("Cancel".tl)),
       ],
     );
   }

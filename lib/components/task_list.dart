@@ -80,7 +80,12 @@ class _TaskListViewState extends State<TaskListView>
     required String? value,
     required Map<String, String> options,
     required ValueChanged<String?> onChanged,
-  }) => InputDecorator(
+  }) => SystemGlass.enabled ? Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+    Text(label,style:Theme.of(context).textTheme.labelSmall),const SizedBox(height:4),
+    SystemGlass.button(context,options[value]??'All'.tl,null,width:double.infinity,symbol:'chevron.down',
+      labels:['All'.tl,...options.values],index:value==null?0:options.keys.toList().indexOf(value)+1,
+      pick:(i)=>onChanged(i==0?null:options.keys.elementAt(i-1))),
+  ]) : InputDecorator(
     decoration: InputDecoration(
       labelText: label,
       isDense: true,
@@ -185,7 +190,7 @@ class _TaskListViewState extends State<TaskListView>
                       ),
                     ),
                   ),
-                  IconButton(
+                  LiquidIconButton(
                     tooltip: 'Clear filters'.tl,
                     onPressed: hasFilters ? _clearFilters : null,
                     icon: const Icon(Icons.filter_alt_off_outlined, size: 20),
@@ -228,7 +233,7 @@ class _TaskListViewState extends State<TaskListView>
                         ),
                         if (hasFilters) ...[
                           const SizedBox(height: 16),
-                          TextButton(
+                          LiquidTextButton(
                             onPressed: _clearFilters,
                             child: Text('Clear filters'.tl),
                           ),

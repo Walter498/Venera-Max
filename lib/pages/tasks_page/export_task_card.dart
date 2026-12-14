@@ -38,16 +38,16 @@ getTaskTitle('export', {}),
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (task.isPaused)
-                    TextButton(
+                    LiquidTextButton(
                       onPressed: () => exportManager.resume(task.id),
                       child: Text("Resume".tl),
                     )
                   else
-                    TextButton(
+                    LiquidTextButton(
                       onPressed: () => exportManager.pause(task.id),
                       child: Text("Pause".tl),
                     ),
-                  TextButton(
+                  LiquidTextButton(
                     onPressed: () => exportManager.cancel(task.id),
                     child: Text("Cancel".tl),
                   ),

@@ -44,9 +44,9 @@ private struct FilterFlow: Layout {
     for view in views {
       let fit = view.sizeThatFits(ProposedViewSize(width:width, height:nil))
       let w = min(width,ceil(fit.width)), h = max(44,ceil(fit.height))
-      if x > 0 && x+w > width { y += line+8; x = 0; line = 0 }
+      if x > 0 && x+w > width { y += line+5; x = 0; line = 0 }
       cells.append(CGRect(x:x,y:y,width:w,height:h))
-      x += w+8; line = max(line,h)
+      x += w+5; line = max(line,h)
     }
     return (cells,y+line)
   }
@@ -68,11 +68,11 @@ private struct GlassChoice: View {
   let selected: Bool
   let action: () -> Void
   @ViewBuilder var body: some View {
-    let label = HStack(spacing: 6) {
+    let label = HStack(spacing: 4) {
       if selected { Image(systemName: "checkmark").font(.caption.weight(.bold)) }
-      Text(title).font(.subheadline.weight(selected ? .semibold : .medium))
+      Text(title).font(.system(size:14,weight:selected ? .semibold : .medium))
         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-    }.frame(minHeight: 32)
+    }.frame(minHeight:24)
     if selected {
       Button(action: action) { label.foregroundStyle(.white) }
         .buttonStyle(.glassProminent).tint(Color(red: 0.0, green: 0.32, blue: 0.70))
@@ -353,7 +353,15 @@ final class CatalogPlatformView: NSObject, FlutterPlatformView {
       self.root.backgroundColor = self.model.paper
       self.root.host.view.backgroundColor = self.model.paper
       self.root.host.view.isOpaque = true
-      result(nil)
+      DispatchQueue.main.async { [weak self] in
+        guard let self,self.root.bounds.width>0,self.root.bounds.height>0 else{result(nil);return}
+        self.root.layoutIfNeeded()
+        let format=UIGraphicsImageRendererFormat();format.scale=1
+        let image=UIGraphicsImageRenderer(bounds:self.root.bounds,format:format).image { _ in
+          self.root.drawHierarchy(in:self.root.bounds,afterScreenUpdates:false)
+        }
+        result(image.pngData().map{FlutterStandardTypedData(bytes:$0)})
+      }
     }
   }
   func view() -> UIView { root }

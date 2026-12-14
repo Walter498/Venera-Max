@@ -41,7 +41,7 @@ class _CommentsPartState extends State<_CommentsPart> {
           child: _ComicSectionHeader(
             icon: Icons.forum_outlined,
             title: "Comments".tl,
-            trailing: TextButton(
+            trailing: LiquidTextButton(
               onPressed: widget.showMore, child: Text("View more".tl)),
           ),
         ),

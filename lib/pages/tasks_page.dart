@@ -134,11 +134,11 @@ class _TasksPageState extends State<TasksPage>
         title: Text("Clear History".tl),
         content: Text("Delete all task history?".tl),
         actions: [
-          TextButton(
+          LiquidTextButton(
             onPressed: () => Navigator.pop(context),
             child: Text("Cancel".tl),
           ),
-          TextButton(
+          LiquidTextButton(
             onPressed: () {
               dataSyncManager.clearHistory();
               followUpdateManager.clearHistory();
@@ -216,7 +216,9 @@ class _TasksPageState extends State<TasksPage>
                 Row(
                   children: [
                     Expanded(
-                      child: AppTabBar(
+                      child: SystemGlass.enabled ? AnimatedBuilder(animation:_tabController,builder:(context,_)=>
+                        SystemGlass.strip(["${'Current'.tl} (${current.length})","${'History'.tl} (${history.length})"],
+                          _tabController.index,(i)=>_tabController.animateTo(i),stretch:true)) : AppTabBar(
                         controller: _tabController,
                         tabs: [
                           Tab(text: "${'Current'.tl} (${current.length})"),
@@ -227,7 +229,7 @@ class _TasksPageState extends State<TasksPage>
                     if (_tabController.index == 1)
                       Padding(
                         padding: const EdgeInsets.only(right: VeneraDesignTokens.space8),
-                        child: IconButton(
+                        child: LiquidIconButton(
                           icon: const Icon(Icons.delete_sweep_outlined),
                           tooltip: "Clear History".tl,
                           onPressed: history.isNotEmpty

@@ -219,7 +219,7 @@ class _ProxySettingViewState extends State<_ProxySettingView> {
             },
           ),
           const SizedBox(height: 16),
-          FilledButton(
+          LiquidFilledButton(
             onPressed: () {
               if (formKey.currentState?.validate() ?? false) {
                 appdata.settings['proxy'] = toProxyStr();
@@ -293,7 +293,7 @@ class __DNSOverridesState extends State<_DNSOverrides> {
             ),
             for (var i = 0; i < overrides.length; i++) buildOverride(i),
             const SizedBox(height: 8),
-            TextButton.icon(
+            LiquidTextButton.icon(
               onPressed: () {
                 setState(() {
                   overrides.add((
@@ -346,7 +346,7 @@ class __DNSOverridesState extends State<_DNSOverrides> {
             ).paddingHorizontal(8),
           ),
           Container(width: 1, color: context.colorScheme.outlineVariant),
-          IconButton(
+          LiquidIconButton(
             icon: const Icon(Icons.delete_outline),
             onPressed: () {
               setState(() {

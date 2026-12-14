@@ -32,7 +32,7 @@ getTaskTitle('comic_source_update', {}),
           task.finishedAt,
         ),
         trailing: task.isRunning
-            ? TextButton(
+            ? LiquidTextButton(
                 onPressed: () => comicSourceUpdateManager.cancel(task.id),
                 child: Text("Cancel".tl),
               )

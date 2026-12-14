@@ -29,7 +29,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: compatibility-checks-3010
+          name: compatibility-checks-3011
           path: checks.log
   native-tabs:
     if: github.event_name == 'workflow_dispatch'
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-tabs-3010
+          name: native-tabs-3011
           path: |
             build/native-tab-evidence/*.png
             build/native-tab-evidence/*.json
@@ -79,7 +79,7 @@ jobs:
         run: |
           dart run tool/check_merged_search.dart
           flutter test test/merged_search_test.dart --reporter expanded
-          flutter analyze lib/components/native_glass.dart --no-fatal-infos --no-fatal-warnings
+          flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Swap the unreachable ONNX package for a local one
         run: python3 tool/fix_onnx_spm.py
       - name: Disable code signing
@@ -108,12 +108,12 @@ jobs:
           mkdir -p out/Payload
           cp -R build/ios/iphoneos/Runner.app out/Payload/
           cd out
-          zip -qry "VeneraX-ios-3.0.0+3010.ipa" Payload
-          shasum -a 256 "VeneraX-ios-3.0.0+3010.ipa" | tee SHA256.txt
+          zip -qry "VeneraX-ios-3.0.0+3011.ipa" Payload
+          shasum -a 256 "VeneraX-ios-3.0.0+3011.ipa" | tee SHA256.txt
           ls -lh
       - uses: actions/upload-artifact@v4
         with:
-          name: ipa-3010
+          name: ipa-3011
           path: |
             out/*.ipa
             out/SHA256.txt

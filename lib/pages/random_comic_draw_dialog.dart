@@ -478,7 +478,7 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
               ],
             ),
           ),
-          IconButton(
+          LiquidIconButton(
             key: const ValueKey('draw-quick-reveal'),
             tooltip: 'Quick reveal'.tl,
             isSelected: _quickReveal,
@@ -489,7 +489,7 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
               color: theme.colorScheme.primary,
             ),
           ),
-          IconButton(
+          LiquidIconButton(
             tooltip: 'Close'.tl,
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.close_rounded),
@@ -500,6 +500,8 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
   }
 
   Widget _buildModeControls() {
+    if(SystemGlass.enabled)return SystemGlass.strip(['Single draw'.tl,'Choose from three'.tl],_drawCount==3?1:0,
+      (i){if(!_loading&&!_busy)_changeMode(i==0?1:3);},symbols:const ['rectangle.on.rectangle.angled','rectangle.split.3x1'],stretch:true);
     return Wrap(
       spacing: 8,
       runSpacing: 4,
@@ -526,6 +528,9 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
 
   Widget _buildPoolControl() {
     final colors = Theme.of(context).colorScheme;
+    if(SystemGlass.enabled)return SystemGlass.button(context,
+      '${_selectedFolder??'All favorites'.tl} · ${_readingScopeLabel(_readingScope)} · ${_candidates.length}',
+      _busy?null:()=>setState(()=>_showScope=!_showScope),symbol:'slider.horizontal.3',width:double.infinity);
     return Material(
       color: colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(12),
@@ -579,6 +584,17 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
 
   Widget _buildScopeControls() {
     final disabled = _loading || _busy;
+    if(SystemGlass.enabled)return Padding(padding:const EdgeInsets.only(top:10),child:Column(
+      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      SystemGlass.button(context,_selectedFolder??'All favorites'.tl,null,width:double.infinity,symbol:'folder',
+        labels:['All favorites'.tl,..._folders],index:_selectedFolder==null?0:_folders.indexOf(_selectedFolder!)+1,
+        pick:disabled?null:(i){final folder=i==0?null:_folders[i-1];if(folder==_selectedFolder)return;
+          _selectedFolder=folder;_persistSelection();_loadSelectionScope();}),
+      const SizedBox(height:6),
+      SystemGlass.button(context,_readingScopeLabel(_readingScope),null,width:double.infinity,symbol:'book',
+        labels:RandomComicReadingScope.values.map(_readingScopeLabel).toList(),index:RandomComicReadingScope.values.indexOf(_readingScope),
+        pick:disabled?null:(i){setState((){_readingScope=RandomComicReadingScope.values[i];_applyReadingScope();});_persistSelection();}),
+    ]));
     final folderField = DropdownButtonFormField<String?>(
       key: const ValueKey('draw-folder'),
       initialValue: randomComicAvailableFolder(_selectedFolder, _folders),
@@ -659,7 +675,7 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
               ],
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(
+                child: LiquidTextButton(
                   onPressed: disabled ? null : _resetFilters,
                   child: Text('Reset filters'.tl),
                 ),
@@ -812,7 +828,7 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
                 '${_drawn.length} / ${_candidates.length}',
                 style: theme.textTheme.labelMedium,
               ),
-              IconButton(
+              LiquidIconButton(
                 tooltip: 'Draw rules'.tl,
                 onPressed: _showRules,
                 icon: const Icon(Icons.info_outline_rounded, size: 18),
@@ -843,7 +859,7 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
           ),
           const SizedBox(height: 12),
           if (_hand.isNotEmpty && !_allRevealed) ...[
-            FilledButton.tonalIcon(
+            LiquidFilledButton.tonalIcon(
               key: const ValueKey('draw-reveal-all'),
               onPressed: () => _revealAll(immediate: _busy),
               style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -864,7 +880,7 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
               runSpacing: 8,
               children: [
                 if (_allRevealed)
-                  OutlinedButton.icon(
+                  LiquidOutlinedButton.icon(
                     key: const ValueKey('draw-button'),
                     onPressed: _busy ? null : _drawComics,
                     style: OutlinedButton.styleFrom(
@@ -875,7 +891,7 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
                       (_remaining == 0 ? 'New round' : 'Draw again').tl,
                     ),
                   ),
-                IconButton.outlined(
+                LiquidIconButton(
                   key: const ValueKey('draw-read-later'),
                   tooltip: (inReadLater ? 'In read later' : 'Read later').tl,
                   isSelected: inReadLater,
@@ -883,7 +899,7 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
                   icon: const Icon(Icons.bookmark_add_outlined),
                   selectedIcon: const Icon(Icons.bookmark_added_rounded),
                 ),
-                FilledButton.icon(
+                LiquidFilledButton.icon(
                   key: const ValueKey('draw-read'),
                   onPressed: _savingReadLater
                       ? null
@@ -897,7 +913,7 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
               ],
             )
           else if (_hand.isEmpty)
-            FilledButton.icon(
+            LiquidFilledButton.icon(
               key: const ValueKey('draw-button'),
               onPressed: _loadError
                   ? _loadSelectionScope
@@ -917,7 +933,7 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
               ),
             ),
           if (_candidates.isEmpty && !_loading && !_loadError && hasFilters)
-            TextButton(
+            LiquidTextButton(
               onPressed: _resetFilters,
               child: Text('Reset filters'.tl),
             ),

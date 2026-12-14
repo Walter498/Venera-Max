@@ -28,7 +28,7 @@ mixin _HistoryRefreshTaskCard on _TaskCardCommon {
           task.finishedAt,
         ),
         trailing: task.isRunning
-            ? TextButton(
+            ? LiquidTextButton(
                 onPressed: () => historyRefreshManager.cancel(task.id),
                 child: Text("Cancel".tl),
               )

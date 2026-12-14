@@ -1,7 +1,7 @@
 part of 'settings_page.dart';
 
 /// Shows where a value comes from without creating a second settings store.
-class _SettingLabel extends StatelessWidget {
+class _SettingLabel extends StatelessWidget implements LiquidSettingDescriptor {
   const _SettingLabel({
     required this.title,
     required this.keys,
@@ -18,6 +18,31 @@ class _SettingLabel extends StatelessWidget {
   final bool useDeviceSettings;
   final VoidCallback onReset;
 
+  @override
+  String get liquidTitle=>title;
+  @override
+  String? liquidSubtitle(BuildContext context){
+    if(comicId==null&&!useDeviceSettings)return null;
+    final settings=appdata.settings;
+    final comicScope=comicId!=null&&sourceKey!=null;
+    final own=comicScope?keys.any((key)=>settings.hasComicReaderSetting(comicId!,sourceKey!,key)):
+      useDeviceSettings&&keys.any(settings.hasDeviceReaderSetting);
+    if(own)return (comicScope?'Current comic':'This device').tl;
+    return (keys.any(settings.hasDeviceReaderSetting)?'Inherited from this device':'Inherited from global').tl;
+  }
+  @override
+  VoidCallback? liquidReset(BuildContext context){
+    final settings=appdata.settings;
+    final comicScope=comicId!=null&&sourceKey!=null;
+    final own=comicScope?keys.any((key)=>settings.hasComicReaderSetting(comicId!,sourceKey!,key)):
+      useDeviceSettings&&keys.any(settings.hasDeviceReaderSetting);
+    if(!own)return null;
+    return (){
+      for(final key in keys){if(comicScope){settings.resetComicReaderSetting(comicId!,sourceKey!,key);}
+        else {settings.resetDeviceReaderSetting(key);}}
+      onReset();context.findAncestorStateOfType<_ReaderSettingsState>()?.refreshSettings();appdata.saveData();
+    };
+  }
   @override
   Widget build(BuildContext context) {
     final settings = appdata.settings;
@@ -58,7 +83,7 @@ class _SettingLabel extends StatelessWidget {
           ),
         ),
         if (ownValue)
-          IconButton(
+          LiquidIconButton(
             icon: const Icon(Icons.settings_backup_restore, size: 18),
             tooltip: 'Use inherited value'.tl,
             visualDensity: VisualDensity.compact,

@@ -33,10 +33,13 @@ private final class GlassControl: NSObject, FlutterPlatformView {
     case "strip", "tools": node = ActionStrip(frame:.zero)
     case "segments": node = UISegmentedControl(items: args["labels"] as? [String] ?? [])
     case "slider": node = UISlider()
+    case "input": node = GlassTextInput(effect:nil)
+    case "setting": node = GlassSettingRow(effect:nil)
     default: node = UIButton(type: .system)
     }
     super.init()
     node.frame = frame
+    node.clipsToBounds = true
     if let button = node as? UIButton {
       button.addTarget(self, action: #selector(tapped), for: .primaryActionTriggered)
       if args["long"] as? Bool == true {
@@ -55,7 +58,15 @@ private final class GlassControl: NSObject, FlutterPlatformView {
     channel.setMethodCallHandler { [weak self] call, result in
       if call.method == "update", let data = call.arguments as? [String: Any] {
         self?.apply(data)
-        result(nil)
+        DispatchQueue.main.async { [weak self] in
+          guard let node=self?.node, node.bounds.width>0, node.bounds.height>0 else { result(nil);return }
+          node.layoutIfNeeded()
+          let format=UIGraphicsImageRendererFormat();format.scale=1.5
+          let image=UIGraphicsImageRenderer(bounds:node.bounds,format:format).image { _ in
+            node.drawHierarchy(in:node.bounds,afterScreenUpdates:false)
+          }
+          result(image.pngData().map { FlutterStandardTypedData(bytes:$0) })
+        }
       } else { result(FlutterMethodNotImplemented) }
     }
   }
@@ -74,7 +85,11 @@ private final class GlassControl: NSObject, FlutterPlatformView {
                      blue: CGFloat(c & 255)/255, alpha: CGFloat(c >> 24)/255)
     }
     (node as? UIControl)?.isEnabled = enabled
-    if let strip = node as? ActionStrip {
+    if let input = node as? GlassTextInput {
+      input.configure(data) { [weak self] method,value in self?.channel.invokeMethod(method,arguments:value) }
+    } else if let row = node as? GlassSettingRow {
+      row.configure(data) { [weak self] method in self?.channel.invokeMethod(method,arguments:nil) }
+    } else if let strip = node as? ActionStrip {
       strip.configure(data) { [weak self] index in
         self?.channel.invokeMethod("pick",arguments:index)
       }
@@ -148,6 +163,7 @@ private final class GlassControl: NSObject, FlutterPlatformView {
   }
   @objc private func ended(_ slider: UISlider) {
     slider.value = slider.value.rounded()
+    channel.invokeMethod("text",arguments:String(Int(slider.value)))
     channel.invokeMethod("end", arguments: Int(slider.value))
   }
   @objc private func tapped() {
@@ -199,9 +215,10 @@ private struct ActionSheetContent: View {
   let entries: [SheetEntry]
   let closeLabel: String
   let choose: (Int?) -> Void
+  let resize: (CGFloat)->Void
   @Environment(\.dynamicTypeSize) private var typeSize
   @ViewBuilder private func label(_ entry: SheetEntry) -> some View {
-    HStack(spacing: 10) {
+    HStack(spacing: 7) {
       if let icon = entry.symbol { Image(systemName: icon).frame(width: 23) }
       VStack(alignment: .leading, spacing: 3) {
         Text(entry.title).fontWeight(.medium).fixedSize(horizontal: false, vertical: true)
@@ -211,7 +228,7 @@ private struct ActionSheetContent: View {
       }
       Spacer(minLength: 0)
       if entry.selected { Image(systemName: "checkmark") }
-    }.frame(maxWidth: .infinity, minHeight: 36).multilineTextAlignment(.leading)
+    }.font(.subheadline).frame(maxWidth: .infinity, minHeight: 28).multilineTextAlignment(.leading)
   }
   private var groups: [String] {
     entries.filter { !$0.primary && !$0.destructive }.reduce(into: [String]()) { keys, row in
@@ -221,7 +238,7 @@ private struct ActionSheetContent: View {
   var body: some View {
     NavigationStack {
       ScrollView {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 10) {
           if !title.isEmpty || subtitle != nil || cover != nil {
             HStack(spacing: 14) {
               if let cover {
@@ -236,13 +253,13 @@ private struct ActionSheetContent: View {
           }
           ForEach(entries.filter { $0.primary && !$0.destructive }) { entry in
             Button { choose(entry.id) } label: { label(entry) }
-              .buttonStyle(.glassProminent).controlSize(.large)
+              .buttonStyle(.glassProminent).controlSize(.regular)
           }
           ForEach(groups, id: \.self) { group in
             let rows = entries.filter { !$0.primary && !$0.destructive && $0.group == group }
             if !group.isEmpty { Text(group).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary) }
             GlassEffectContainer(spacing: 6) {
-              LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 280 : 148), spacing: 10)], spacing: 10) {
+              LazyVGrid(columns: Array(repeating:GridItem(.flexible(minimum:0),spacing:8),count:typeSize.isAccessibilitySize ? 1:2), spacing: 8) {
                 ForEach(rows) { entry in
                   Button { choose(entry.id) } label: {
                     label(entry).foregroundStyle(entry.tint ?? (entry.selected ? Color.accentColor : Color.primary))
@@ -255,7 +272,8 @@ private struct ActionSheetContent: View {
             Button(role: .destructive) { choose(entry.id) } label: { label(entry).foregroundStyle(.red) }
               .buttonStyle(.glass)
           }
-        }.padding(.horizontal, 20).padding(.bottom, 24).frame(maxWidth: 700)
+        }.padding(.horizontal, 16).padding(.bottom, 12).frame(maxWidth: 700)
+          .onGeometryChange(for:CGFloat.self,of:{$0.size.height}) { height in resize(height+58) }
       }.navigationBarTitleDisplayMode(.inline)
         .toolbar {
           ToolbarItem(placement: .cancellationAction) {
@@ -271,17 +289,35 @@ final class GlassSheetHost: NSObject, UIAdaptivePresentationControllerDelegate {
   private var callback: FlutterResult?
   private weak var presented: UIViewController?
   private var closing = false
+  private var measuredHeight:CGFloat=320
+  private var resizePending=false
+  private func resize(_ height:CGFloat){
+    guard height.isFinite,height>0,abs(height-measuredHeight)>1 else{return}
+    measuredHeight=height
+    guard !resizePending else{return};resizePending=true
+    DispatchQueue.main.async { [weak self] in
+      guard let self else{return};self.resizePending=false
+      self.presented?.sheetPresentationController?.animateChanges {
+        self.presented?.sheetPresentationController?.invalidateDetents()
+      }
+    }
+  }
   static func show(_ args: [String: Any], on parent: UIViewController, result: @escaping FlutterResult) {
     let handler = GlassSheetHost()
     handler.callback = result
     let rows = (args["entries"] as? [[String: Any]] ?? []).enumerated().map { SheetEntry($0.offset, $0.element) }
     let cover = (args["cover"] as? FlutterStandardTypedData).flatMap { UIImage(data: $0.data) }
     let sheet = ActionSheetContent(title: args["title"] as? String ?? "", subtitle: args["subtitle"] as? String,
-      cover: cover, entries: rows, closeLabel: args["close"] as? String ?? "Close", choose: { handler.close($0) })
+      cover: cover, entries: rows, closeLabel: args["close"] as? String ?? "Close", choose: { handler.close($0) },resize:{handler.resize($0)})
     let host = UIHostingController(rootView: sheet)
     host.overrideUserInterfaceStyle = args["dark"] as? Bool == true ? .dark : .light
     host.modalPresentationStyle = .pageSheet
-    host.sheetPresentationController?.detents = rows.count > 6 ? [.large()] : [.medium(), .large()]
+    let fitted=UISheetPresentationController.Detent.Identifier("fitted-content")
+    host.sheetPresentationController?.detents = [.custom(identifier:fitted) { [weak handler] context in
+      min(context.maximumDetentValue,max(180,handler?.measuredHeight ?? 320))
+    }]
+    host.sheetPresentationController?.selectedDetentIdentifier=fitted
+    host.sheetPresentationController?.prefersScrollingExpandsWhenScrolledToEdge=false
     host.sheetPresentationController?.prefersGrabberVisible = true
     host.presentationController?.delegate = handler
     handler.presented = host
@@ -392,4 +428,138 @@ final class ActionStrip: UIScrollView {
       scrollRectToVisible(buttons[selectedIndex].frame.insetBy(dx:-inset,dy:0), animated:false)
     }
   }
+}
+
+
+/// Complete editable control. UIKit owns typing, marked text and focus; Dart
+/// remains the controller and receives every change/submit on the same channel.
+@available(iOS 26.0, *)
+final class GlassTextInput: UIVisualEffectView, UITextFieldDelegate, UITextViewDelegate {
+  let field = UITextField()
+  private let textView=UITextView(), placeholder=UILabel()
+  private var multiline=false
+  private var activeInput:UIView { multiline ? textView:field }
+  private var event: ((String,String)->Void)?
+  private var focusedOnce = false
+  override init(effect: UIVisualEffect?) {
+    let glass = UIGlassEffect(); glass.isInteractive = true
+    super.init(effect: glass)
+    clipsToBounds = true
+    field.borderStyle = .none
+    field.clearButtonMode = .whileEditing
+    field.font = .preferredFont(forTextStyle: .body)
+    field.adjustsFontForContentSizeCategory = true
+    field.textColor = .label
+    field.delegate = self
+    field.addTarget(self, action:#selector(changed), for:.editingChanged)
+    contentView.addSubview(field)
+    textView.backgroundColor = .clear
+    textView.font = .preferredFont(forTextStyle:.body)
+    textView.adjustsFontForContentSizeCategory=true
+    textView.textColor = .label
+    textView.textContainerInset=UIEdgeInsets(top:10,left:9,bottom:10,right:9)
+    textView.delegate=self
+    textView.isHidden=true
+    contentView.addSubview(textView)
+    placeholder.font = .preferredFont(forTextStyle:.body)
+    placeholder.textColor = .placeholderText
+    placeholder.isUserInteractionEnabled=false
+    contentView.addSubview(placeholder)
+  }
+  required init?(coder:NSCoder) { fatalError() }
+  override func layoutSubviews() {
+    super.layoutSubviews(); layer.cornerRadius = min(22,bounds.height/2)
+    field.frame = bounds.insetBy(dx:14,dy:0)
+    textView.frame=bounds
+    placeholder.frame=CGRect(x:14,y:10,width:max(0,bounds.width-28),height:24)
+  }
+  func configure(_ data:[String:Any], event:@escaping (String,String)->Void) {
+    self.event=event
+    multiline=data["multiline"] as? Bool == true
+    field.isHidden=multiline;textView.isHidden = !multiline
+    placeholder.text=data["hint"] as? String
+    field.placeholder=data["hint"] as? String
+    let next=data["text"] as? String ?? ""
+    if !multiline && field.text != next && field.markedTextRange == nil { field.text=next }
+    if multiline && textView.text != next && textView.markedTextRange == nil { textView.text=next }
+    placeholder.isHidden = !multiline || !textView.text.isEmpty
+    textView.isEditable=data["enabled"] as? Bool != false
+    field.isEnabled=data["enabled"] as? Bool != false
+    field.isSecureTextEntry=data["obscure"] as? Bool == true
+    field.returnKeyType=data["search"] as? Bool == true ? .search : .done
+    field.autocorrectionType=data["search"] as? Bool == true ? .no : .default
+    field.accessibilityLabel=data["hint"] as? String
+    if data["autofocus"] as? Bool == true && !focusedOnce {
+      focusedOnce=true
+      DispatchQueue.main.async { [weak self] in self?.activeInput.becomeFirstResponder() }
+    }
+    if data["requestFocus"] as? Bool == true && !activeInput.isFirstResponder { activeInput.becomeFirstResponder() }
+    if data["dismissFocus"] as? Bool == true { activeInput.resignFirstResponder() }
+  }
+  @objc private func changed(){ event?("text",field.text ?? "") }
+  func textFieldShouldReturn(_ textField:UITextField)->Bool {
+    event?("submit",textField.text ?? ""); textField.resignFirstResponder(); return true
+  }
+  func textFieldDidBeginEditing(_ textField:UITextField){ event?("focus","true") }
+  func textFieldDidEndEditing(_ textField:UITextField){ event?("focus","false") }
+  func textViewDidChange(_ textView:UITextView){placeholder.isHidden = !textView.text.isEmpty;event?("text",textView.text)}
+  func textViewDidBeginEditing(_ textView:UITextView){event?("focus","true")}
+  func textViewDidEndEditing(_ textView:UITextView){event?("focus","false")}
+}
+
+@available(iOS 26.0, *)
+final class GlassSettingRow: UIVisualEffectView {
+  private let button=UIButton(type:.system)
+  private let title=UILabel(), detail=UILabel(), value=UILabel()
+  private let toggle=UISwitch(), arrow=UIImageView(image:UIImage(systemName:"chevron.right"))
+  private let reset=UIButton(type:.system)
+  private var event:((String)->Void)?
+  override init(effect:UIVisualEffect?) {
+    let glass=UIGlassEffect();glass.isInteractive=true
+    super.init(effect:glass);clipsToBounds=true
+    title.font = .preferredFont(forTextStyle:.body);title.numberOfLines=0
+    detail.font = .preferredFont(forTextStyle:.caption1);detail.textColor = .secondaryLabel;detail.numberOfLines=0
+    value.font = .preferredFont(forTextStyle:.subheadline);value.textColor = .secondaryLabel;value.textAlignment = .right
+    title.adjustsFontForContentSizeCategory=true;detail.adjustsFontForContentSizeCategory=true
+    arrow.tintColor = .tertiaryLabel;arrow.contentMode = .scaleAspectFit
+    for view in [button,title,detail,value,toggle,arrow,reset] { contentView.addSubview(view) }
+    title.isUserInteractionEnabled=false;detail.isUserInteractionEnabled=false;value.isUserInteractionEnabled=false
+    button.addTarget(self,action:#selector(tap),for:.primaryActionTriggered)
+    let hold=UILongPressGestureRecognizer(target:self,action:#selector(held(_:)))
+    hold.cancelsTouchesInView=true;button.addGestureRecognizer(hold)
+    toggle.addTarget(self,action:#selector(change),for:.valueChanged)
+    reset.setImage(UIImage(systemName:"arrow.uturn.backward"),for:.normal)
+    reset.accessibilityLabel="Use inherited value"
+    reset.addTarget(self,action:#selector(resetValue),for:.primaryActionTriggered)
+  }
+  required init?(coder:NSCoder){fatalError()}
+  func configure(_ data:[String:Any],event:@escaping(String)->Void) {
+    self.event=event;title.text=data["title"] as? String;detail.text=data["subtitle"] as? String
+    value.text=data["value"] as? String
+    toggle.isHidden=data["toggle"] == nil
+    if let on=data["toggle"] as? Bool, !toggle.isTracking { toggle.isOn=on }
+    reset.isHidden=data["reset"] as? Bool != true
+    arrow.isHidden=data["chevron"] as? Bool != true
+    button.isEnabled=data["enabled"] as? Bool != false
+    toggle.isEnabled=button.isEnabled
+    accessibilityLabel=title.text;setNeedsLayout()
+  }
+  override func layoutSubviews() {
+    super.layoutSubviews();layer.cornerRadius=14;button.frame=bounds
+    var right=bounds.width-14
+    if !toggle.isHidden {toggle.frame=CGRect(x:right-51,y:(bounds.height-31)/2,width:51,height:31);right-=61}
+    if !arrow.isHidden {arrow.frame=CGRect(x:right-12,y:(bounds.height-16)/2,width:12,height:16);right-=22}
+    if !reset.isHidden {reset.frame=CGRect(x:right-36,y:(bounds.height-36)/2,width:36,height:36);right-=40}
+    if !(value.text ?? "").isEmpty {let w=min(bounds.width*0.32,140);value.frame=CGRect(x:right-w,y:10,width:w,height:bounds.height-20);right-=w+8}
+    let width=max(20,right-14)
+    let a=title.sizeThatFits(CGSize(width:width,height:1000)).height
+    let b=(detail.text ?? "").isEmpty ? 0:detail.sizeThatFits(CGSize(width:width,height:1000)).height
+    let top=max(8,(bounds.height-a-b-(b>0 ? 3:0))/2)
+    title.frame=CGRect(x:14,y:top,width:width,height:a)
+    detail.frame=CGRect(x:14,y:top+a+3,width:width,height:b)
+  }
+  @objc private func tap(){event?(toggle.isHidden ? "tap":"toggle")}
+  @objc private func change(){event?("toggle")}
+  @objc private func resetValue(){event?("reset")}
+  @objc private func held(_ gesture:UILongPressGestureRecognizer){if gesture.state == .began {event?("hold")}}
 }

@@ -1311,7 +1311,8 @@ class _SliverSearchBarDelegate extends SliverPersistentHeaderDelegate {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: TextField(
+              child: LiquidTextField(
+                textInputAction:TextInputAction.search,
                 focusNode: focusNode,
                 controller: editingController,
                 contextMenuBuilder: veneraTextContextMenuBuilder,
@@ -1450,7 +1451,8 @@ class _SearchBarState extends State<AppSearchBar> with _SearchBarMixin {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: TextField(
+              child: LiquidTextField(
+                textInputAction:TextInputAction.search,
                 controller: _editingController,
                 contextMenuBuilder: veneraTextContextMenuBuilder,
                 decoration: InputDecoration(

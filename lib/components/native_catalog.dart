@@ -18,6 +18,7 @@ class NativeCatalog extends StatefulWidget {
 class _NativeCatalogState extends State<NativeCatalog> {
   MethodChannel? _bridge;
   double _contentHeight = 64;
+  Uint8List? _routeImage;
   bool _pending = false;
   final _covers = <ValueNotifier<int>>{};
   final _changes = <Listenable>[HistoryManager(), LocalFavoritesManager(),
@@ -108,7 +109,8 @@ class _NativeCatalogState extends State<NativeCatalog> {
       'books':[for (var i=0;i<_visible.length;i++) _item(_visible[i],_keys[i],_visibleIndices[i])],
     };
     try {
-      await channel.invokeMethod<void>('snapshot',payload);
+      final image=await channel.invokeMethod<Uint8List>('snapshot',payload);
+      if(mounted&&channel==_bridge&&image!=null)setState(()=>_routeImage=image);
     } on MissingPluginException {
       if (mounted && _bridge == channel) rethrow;
     }
@@ -164,6 +166,7 @@ class _NativeCatalogState extends State<NativeCatalog> {
       Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
     },
     );
-    return widget.fitContent ? SizedBox(height:_contentHeight,child:view) : view;
+    final content=GlassRouteSnapshot(image:_routeImage,child:view);
+    return widget.fitContent ? SizedBox(height:_contentHeight,child:content) : content;
   }
 }

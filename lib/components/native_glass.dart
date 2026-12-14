@@ -112,6 +112,8 @@ class _LiquidStyledButton extends StatelessWidget {
     if(SystemGlass.enabled&&label is Text&&label.data!=null) {
       return SystemGlass.button(context,label.data!,onPressed,hold:onLongPress,
         symbol:SystemGlass.symbol(leading),
+        height:style?.minimumSize?.resolve(const <WidgetState>{})?.height??44,
+        width:style?.fixedSize?.resolve(const <WidgetState>{})?.width,
         primary:kind==_LiquidButtonKind.filled||kind==_LiquidButtonKind.tonal);
     }
     if(kind==_LiquidButtonKind.text) {
@@ -164,6 +166,9 @@ class LiquidFilledButton extends _LiquidStyledButton {
   const LiquidFilledButton.icon({super.key,required super.onPressed,required Widget label,Widget? icon,
     super.onLongPress,super.style,super.focusNode,super.autofocus,
     super.clipBehavior,super.statesController}):super(kind:_LiquidButtonKind.filled,child:label,leading:icon);
+  const LiquidFilledButton.tonalIcon({super.key,required super.onPressed,required Widget label,Widget? icon,
+    super.onLongPress,super.style,super.focusNode,super.autofocus,super.clipBehavior,super.statesController})
+      :super(kind:_LiquidButtonKind.tonal,child:label,leading:icon);
   const LiquidFilledButton.tonal({super.key,required super.onPressed,required super.child,
     super.onLongPress,super.style,super.focusNode,super.autofocus,
     super.clipBehavior,super.statesController}):super(kind:_LiquidButtonKind.tonal);
@@ -203,12 +208,179 @@ class NativeGlassTools extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tools=List<NativeGlassAction>.unmodifiable(actions);
-    return SizedBox(height:44,child:GlassNode({
-      'kind':'tools','labels':[for(final action in tools)action.title],
-      'symbols':[for(final action in tools)action.symbol],
-      'activeIndices':[for(var i=0;i<tools.length;i++)if(tools[i].selected)i],
-      'disabledIndices':[for(var i=0;i<tools.length;i++)if(!tools[i].enabled||tools[i].loading)i],
-    },pick:(i){if(i>=0&&i<tools.length&&tools[i].enabled&&!tools[i].loading)tools[i].onTap();}));
+    return LayoutBuilder(builder:(context,constraints){
+      final slots=(constraints.maxWidth/48).floor().clamp(1,math.max(1,tools.length));
+      final overflow=tools.length>slots;
+      final shown=tools.take(overflow?slots-1:slots).toList();
+      return SizedBox(height:44,child:GlassNode({
+        'kind':'tools','labels':[for(final item in shown)item.title,if(overflow)'More'.tl],
+        'symbols':[for(final item in shown)item.symbol,if(overflow)'ellipsis'],
+        'activeIndices':[for(var i=0;i<shown.length;i++)if(shown[i].selected)i],
+        'disabledIndices':[for(var i=0;i<shown.length;i++)if(!shown[i].enabled||shown[i].loading)i],
+      },pick:(i){
+        if(i<shown.length){final item=shown[i];if(item.enabled&&!item.loading)item.onTap();}
+        else if(overflow){showMenuX(context,Offset.zero,[for(final item in tools.skip(shown.length))
+          if(item.enabled&&!item.loading)MenuEntry(text:item.title,isSelected:item.selected,onClick:item.onTap)]);}
+      }));
+    });
+  }
+}
+
+/// A complete native field with the existing Dart controller as its data owner.
+class LiquidTextField extends StatefulWidget {
+  const LiquidTextField({super.key,this.controller,this.focusNode,this.autofocus=false,
+    this.decoration=const InputDecoration(),this.onChanged,this.onSubmitted,
+    this.minLines,this.maxLines=1,this.obscureText=false,this.enabled,
+    this.contextMenuBuilder,this.textInputAction,this.keyboardType});
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final bool autofocus,obscureText;
+  final bool? enabled;
+  final InputDecoration decoration;
+  final ValueChanged<String>? onChanged,onSubmitted;
+  final int? minLines,maxLines;
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
+  final TextInputAction? textInputAction;
+  final TextInputType? keyboardType;
+  @override
+  State<LiquidTextField> createState()=>_LiquidTextFieldState();
+}
+class _LiquidTextFieldState extends State<LiquidTextField> {
+  TextEditingController? _owned;
+  TextEditingController get _controller=>widget.controller??(_owned??=TextEditingController());
+  bool _nativeFocus=false;
+  @override
+  void initState(){super.initState();_controller.addListener(_changed);widget.focusNode?.addListener(_changed);}
+  @override
+  void didUpdateWidget(LiquidTextField old){
+    super.didUpdateWidget(old);
+    if(old.controller!=widget.controller){(old.controller??_owned)?.removeListener(_changed);_controller.addListener(_changed);}
+    if(old.focusNode!=widget.focusNode){old.focusNode?.removeListener(_changed);widget.focusNode?.addListener(_changed);}
+  }
+  void _changed(){if(mounted)setState((){});}
+  void _text(String text){
+    if(_controller.text!=text)_controller.value=TextEditingValue(text:text,selection:TextSelection.collapsed(offset:text.length));
+    widget.onChanged?.call(text);
+  }
+  @override
+  void dispose(){_controller.removeListener(_changed);widget.focusNode?.removeListener(_changed);_owned?.dispose();super.dispose();}
+  @override
+  Widget build(BuildContext context){
+    if(!SystemGlass.enabled)return TextField(controller:_controller,focusNode:widget.focusNode,
+      autofocus:widget.autofocus,decoration:widget.decoration,onChanged:widget.onChanged,
+      onSubmitted:widget.onSubmitted,minLines:widget.minLines,maxLines:widget.maxLines,
+      obscureText:widget.obscureText,enabled:widget.enabled,keyboardType:widget.keyboardType,
+      textInputAction:widget.textInputAction,contextMenuBuilder:widget.contextMenuBuilder);
+    final multiline=(widget.maxLines??2)>1;
+    return SizedBox(height:multiline?76:44,child:GlassNode({
+      'kind':'input','text':_controller.text,'hint':widget.decoration.hintText??widget.decoration.labelText??'',
+      'autofocus':widget.autofocus,'enabled':widget.enabled??true,'obscure':widget.obscureText,
+      'search':widget.textInputAction==TextInputAction.search,'multiline':multiline,
+      'requestFocus':widget.focusNode?.hasFocus==true,
+      'dismissFocus':widget.focusNode!=null&&!widget.focusNode!.hasFocus&&_nativeFocus,
+    },text:_text,submit:widget.onSubmitted,focus:(value){
+      _nativeFocus=value;
+      if(value&&widget.focusNode?.hasFocus==false){widget.focusNode?.requestFocus();}
+      if(!value){widget.focusNode?.unfocus();}
+    }));
+  }
+}
+
+/// Freeze native controls into their own rendered images while a route moves.
+/// This removes mixed Flutter/UIKit overlay holes without changing gestures.
+class GlassRouteSnapshot extends StatelessWidget {
+  const GlassRouteSnapshot({super.key,required this.child,this.image});
+  final Widget child;
+  final Uint8List? image;
+  @override
+  Widget build(BuildContext context){
+    final route=ModalRoute.of(context);
+    if(route==null)return child;
+    final animations=[if(route.animation!=null)route.animation!,if(route.secondaryAnimation!=null)route.secondaryAnimation!];
+    return AnimatedBuilder(animation:Listenable.merge(animations),child:child,builder:(context,view){
+      final moving=animations.any((a)=>a.status==AnimationStatus.forward||a.status==AnimationStatus.reverse);
+      return LayoutBuilder(builder:(context,constraints){
+        if(!constraints.hasBoundedWidth||!constraints.hasBoundedHeight)return ClipRect(child:view!);
+        return SizedBox(width:constraints.maxWidth,height:constraints.maxHeight,
+          child:Stack(fit:StackFit.expand,children:[
+            Offstage(offstage:moving,child:view!),
+            if(moving&&image!=null)Positioned.fill(child:Image.memory(image!,fit:BoxFit.fill,gaplessPlayback:true)),
+          ]));
+      });
+    });
+  }
+}
+
+/// Metadata bridge for settings labels that retain their reset/inheritance rules.
+abstract interface class LiquidSettingDescriptor {
+  String get liquidTitle;
+  String? liquidSubtitle(BuildContext context);
+  VoidCallback? liquidReset(BuildContext context);
+}
+
+class LiquidListTile extends ListTile {
+  const LiquidListTile({super.key,super.leading,super.title,super.subtitle,super.trailing,
+    super.isThreeLine,super.dense,super.visualDensity,super.shape,super.style,
+    super.selectedColor,super.iconColor,super.textColor,super.titleTextStyle,
+    super.subtitleTextStyle,super.leadingAndTrailingTextStyle,super.contentPadding,
+    super.enabled,super.onTap,super.onLongPress,super.onFocusChange,super.mouseCursor,
+    super.selected,super.focusColor,super.hoverColor,super.splashColor,super.focusNode,
+    super.autofocus,super.tileColor,super.selectedTileColor,super.enableFeedback,
+    super.horizontalTitleGap,super.minVerticalPadding,super.minLeadingWidth,
+    super.minTileHeight,super.titleAlignment,super.statesController});
+  static String? _text(Widget? widget)=>switch(widget){
+    Text(:final data)=>data,
+    LiquidSettingDescriptor descriptor=>descriptor.liquidTitle,
+    Expanded(:final child)=>_text(child),
+    Flexible(:final child)=>_text(child),
+    Padding(:final child)=>_text(child),
+    Row(:final children)=>children.map(_text).whereType<String>().firstOrNull,
+    _=>null,
+  };
+  static LiquidSettingDescriptor? _descriptor(Widget? widget)=>switch(widget){
+    LiquidSettingDescriptor descriptor=>descriptor,
+    Expanded(:final child)=>_descriptor(child),
+    Padding(:final child)=>_descriptor(child),
+    Row(:final children)=>children.map(_descriptor).whereType<LiquidSettingDescriptor>().firstOrNull,
+    _=>null,
+  };
+  @override
+  Widget build(BuildContext context){
+    final name=_text(title);
+    final control=trailing;
+    final selector=control is Select?control:null;
+    final switchControl=control is Switch?control:null;
+    final descriptor=_descriptor(title);
+    final extra=_text(subtitle);
+    final detail=[if(extra!=null)extra,if(descriptor?.liquidSubtitle(context) case final String value)value].join('\n');
+    VoidCallback? action=onTap;
+    if(action==null&&switchControl!=null&&switchControl.onChanged!=null){
+      action=()=>switchControl.onChanged!(!switchControl.value);
+    }
+    if(action==null&&selector!=null&&selector.onTap!=null){
+      action=()async{
+        final i=await SystemGlass.choose(context,name??'',selector.values,selected:selector.values.indexOf(selector.current??''));
+        if(i!=null&&context.mounted)selector.onTap?.call(i);
+      };
+    }
+    final simpleLabel=title is Text||title is LiquidSettingDescriptor;
+    final supported=simpleLabel&&(subtitle==null||subtitle is Text)&&(control==null||control is Icon||control is Text||selector!=null||switchControl!=null);
+    if(!SystemGlass.enabled||name==null||!supported)return super.build(context);
+    return LayoutBuilder(builder:(context,constraints){
+      final width=constraints.hasBoundedWidth?constraints.maxWidth:MediaQuery.sizeOf(context).width;
+      final textWidth=math.max(80.0,width-140);
+      double measure(String value,double size){final p=TextPainter(text:TextSpan(text:value,style:TextStyle(fontSize:size)),
+        textDirection:Directionality.of(context),textScaler:MediaQuery.textScalerOf(context))..layout(maxWidth:textWidth);
+        final h=p.height;p.dispose();return h;}
+      final height=math.max(minTileHeight??52,measure(name,16)+(detail.isEmpty?0:measure(detail,12)+3)+22);
+      final reset=descriptor?.liquidReset(context);
+      return Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:3),child:SizedBox(height:height,
+        child:GlassNode({'kind':'setting','title':name,'subtitle':detail.isEmpty?null:detail,
+          'value':selector?.current??(control is Text?control.data:null),
+          if(switchControl!=null)'toggle':switchControl.value,
+          'enabled':enabled&&(switchControl==null||switchControl.onChanged!=null),'chevron':action!=null&&switchControl==null,
+          'long':onLongPress!=null,'reset':reset!=null},tap:action,hold:onLongPress,reset:reset)));
+    });
   }
 }
 
@@ -275,18 +447,21 @@ abstract final class SystemGlass {
   }) {
     final theme = Theme.of(context);
     final painter = TextPainter(text: TextSpan(text: title,
-        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
       textDirection: Directionality.of(context), textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1)..layout();
-    final needed = title.isEmpty ? 44.0 : math.max(44.0,painter.width.ceilToDouble() + (symbol == null ? 32 : 60));
+    final needed = title.isEmpty ? 44.0 : math.max(44.0,painter.width.ceilToDouble() + (symbol == null ? 24 : 48));
     final h = math.max(height, painter.height + 14);
     painter.dispose();
-    return SizedBox(height: h, width: math.min(width ?? needed,math.max(44.0,MediaQuery.sizeOf(context).width - 32.0)), child: GlassNode({
-      'kind':'button','title':title,'symbol':symbol,'hint':hint ?? title,'long':hold != null,
-      'enabled': !loading && (tap != null || pick != null || hold != null),
-      'active':active,'primary':primary || active,'loading':loading,'labels':labels,'index':index,
-      'tint':(tint ?? (primary || active ? const Color(0xFF0066CC) : null))?.toARGB32(),
-    }, tap:tap, hold:hold, pick:pick));
+    return LayoutBuilder(builder:(context,constraints){
+      final available=constraints.hasBoundedWidth?constraints.maxWidth:MediaQuery.sizeOf(context).width-32;
+      return SizedBox(height:h,width:math.min(width??needed,math.max(0,available)),child:GlassNode({
+        'kind':'button','title':title,'symbol':symbol,'hint':hint??title,'long':hold!=null,
+        'enabled':!loading&&(tap!=null||pick!=null||hold!=null),
+        'active':active,'primary':primary||active,'loading':loading,'labels':labels,'index':index,
+        'tint':(tint??(primary||active?const Color(0xFF0066CC):null))?.toARGB32(),
+      },tap:tap,hold:hold,pick:pick));
+    });
   }
 
   static Widget slider({required double min, required double max, required double value,
@@ -302,7 +477,8 @@ abstract final class SystemGlass {
       'steps':divisions,'reversed':reversed,'title':label},pick:(i){
         final next = min + i * (max - min) / divisions;
         if (current != next) { current = next; onChanged(next); }
-      },hold:()=>onChangeEnd?.call(current)));
+      },text:(raw){final i=int.tryParse(raw);if(i!=null){current=min+i*(max-min)/divisions;}},
+        hold:()=>onChangeEnd?.call(current)));
   }
 
   static Widget settingSwitch(bool value,ValueChanged<bool>? changed) => enabled
@@ -319,10 +495,13 @@ abstract final class SystemGlass {
 /// Single owner for a platform view's event channel. State updates do not recreate
 /// a pressed button or change the mapping of an open menu to its actions.
 class GlassNode extends StatefulWidget {
-  const GlassNode(this.params,{this.tap,this.hold,this.pick,super.key});
+  const GlassNode(this.params,{this.tap,this.hold,this.pick,this.text,this.submit,this.focus,this.reset,super.key});
   final Map<String,Object?> params;
   final VoidCallback? tap, hold;
   final ValueChanged<int>? pick;
+  final ValueChanged<String>? text,submit;
+  final ValueChanged<bool>? focus;
+  final VoidCallback? reset;
   @override
   State<GlassNode> createState()=>_GlassNodeState();
 }
@@ -331,13 +510,16 @@ class _GlassNodeState extends State<GlassNode> {
   MethodChannel? _channel;
   Map<String,Object?> _current = const {};
   String? _sent;
+  Uint8List? _image;
   void _sync() {
     final channel = _channel;
     if (channel == null) return;
     final next = jsonEncode(_current);
     if (_sent == next) return;
     _sent = next;
-    channel.invokeMethod<void>('update',_current).catchError((Object e) {
+    channel.invokeMethod<Uint8List>('update',_current).then((image){
+      if(mounted&&_channel==channel&&_sent==next&&image!=null)setState(()=>_image=image);
+    }).catchError((Object e) {
       if (mounted && _channel == channel) debugPrint('Glass update: $e');
     });
   }
@@ -348,6 +530,11 @@ class _GlassNodeState extends State<GlassNode> {
     _channel = channel;
     channel.setMethodCallHandler((call) async {
       if (!mounted || _channel != channel || _current['enabled'] == false) return;
+      if (call.method == 'text' && call.arguments is String)widget.text?.call(call.arguments as String);
+      if (call.method == 'submit' && call.arguments is String)widget.submit?.call(call.arguments as String);
+      if (call.method == 'focus')widget.focus?.call(call.arguments=='true');
+      if (call.method == 'reset')widget.reset?.call();
+      if (call.method == 'toggle')widget.tap?.call();
       if (call.method == 'tap') widget.tap?.call();
       if (call.method == 'hold' || call.method == 'end') widget.hold?.call();
       if (call.method == 'pick' && call.arguments is int) {
@@ -368,16 +555,17 @@ class _GlassNodeState extends State<GlassNode> {
     _current = {...p, 'dark':p['dark'] ?? (Theme.of(context).brightness == Brightness.dark)};
     _sync();
 
-    return UiKitView(key:ValueKey(jsonEncode([kind,p['labels'],p['long']])),
+    return GlassRouteSnapshot(image:_image,child:UiKitView(key:ValueKey(jsonEncode([kind,p['labels'],p['long']])),
       viewType:'venera/glass', creationParams:_current,
       creationParamsCodec: const StandardMessageCodec(), onPlatformViewCreated:_created,
       hitTestBehavior:PlatformViewHitTestBehavior.opaque,
       gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+        if(kind=='input')Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
         Factory<TapGestureRecognizer>(() => TapGestureRecognizer()..onTap = () {}),
         if (p['long'] == true) Factory<LongPressGestureRecognizer>(() => LongPressGestureRecognizer()..onLongPress = () {}),
         if (kind == 'tools' || kind == 'strip' || kind == 'segments' || kind == 'slider')
           Factory<HorizontalDragGestureRecognizer>(() => HorizontalDragGestureRecognizer()..onUpdate = (_) {}),
-      });
+      }));
   }
 }
 
@@ -388,7 +576,12 @@ String? _glassSymbol(IconData? glyph) => switch(glyph) {
   Icons.my_location_rounded => 'scope', Icons.chat_bubble_outline_rounded => 'bubble.left',
   Icons.translate_rounded => 'translate', Icons.refresh => 'arrow.clockwise',
   Icons.copy => 'doc.on.doc', Icons.share => 'square.and.arrow.up',
-  Icons.download => 'arrow.down.circle', Icons.edit => 'pencil', _ => null,
+  Icons.download => 'arrow.down.circle', Icons.edit => 'pencil',
+  Icons.sort_rounded => 'line.3.horizontal.decrease',Icons.sort => 'line.3.horizontal.decrease',
+  Icons.refresh_rounded => 'arrow.clockwise',Icons.add => 'plus',Icons.send => 'paperplane',
+  Icons.settings => 'gearshape',Icons.more_horiz => 'ellipsis',
+  Icons.style_rounded => 'rectangle.on.rectangle.angled', Icons.replay_rounded => 'arrow.counterclockwise',
+  Icons.info_outline_rounded => 'info.circle',_ => null,
 };
 
 Future<Object?> _sheetPreview(BuildContext context, ImageProvider provider, {Duration timeout = const Duration(milliseconds:120)}) async {

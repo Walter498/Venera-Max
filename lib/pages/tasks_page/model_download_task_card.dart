@@ -32,7 +32,7 @@ mixin _ModelDownloadTaskCard on _TaskCardCommon {
             ),
           ],
         ),
-        trailing: TextButton(
+        trailing: LiquidTextButton(
           onPressed: () => modelStore.cancelDownload(component),
           child: Text("Cancel".tl),
         ),

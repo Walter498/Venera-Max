@@ -26,7 +26,7 @@ getTaskTitle('import', {'file': task.fileName}),
           task.finishedAt,
         ),
         trailing: importManager.isCancelable(task)
-            ? TextButton(
+            ? LiquidTextButton(
                 onPressed: () => importManager.cancel(task.id),
                 child: Text("Cancel".tl),
               )
