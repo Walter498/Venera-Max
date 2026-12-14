@@ -20,7 +20,6 @@ void main(){
   setUpAll(()async{await AppTranslation.init();});
   tearDown((){debugDefaultTargetPlatformOverride=null;});
   setUp(()async{
-    debugDefaultTargetPlatformOverride=TargetPlatform.iOS;
     appdata.settings['language']='en-US';
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemGlass.bridge,(call)async=>call.method=='supportsGlass'?true:null);
@@ -43,7 +42,7 @@ void main(){
     final source=File('lib/foundation/image_provider/comment_avatar.dart').readAsStringSync();
     expect(source,isNot(contains('getThumbnailLoadingConfig')));
   });
-  testWidgets('one editable input keeps focus through change, keyboard inset, scroll and resume',(tester)async{
+  iosTestWidgets('one editable input keeps focus through change, keyboard inset, scroll and resume',(tester)async{
     final controller=TextEditingController();final focus=FocusNode();var value='';late StateSetter update;
     await tester.pumpWidget(MaterialApp(home:StatefulBuilder(builder:(context,set){update=set;return Scaffold(
       body:ListView(children:[LiquidTextField(controller:controller,focusNode:focus,
@@ -63,7 +62,7 @@ void main(){
     expect(find.byType(UiKitView),findsNothing);
     tester.view.resetViewInsets();await tester.pumpWidget(const SizedBox());controller.dispose();focus.dispose();
   });
-  testWidgets('source manager is opaque plain bounded rows; delete and reorder persist',(tester)async{
+  iosTestWidgets('source manager is opaque plain bounded rows; delete and reorder persist',(tester)async{
     final temp=Directory.systemTemp.createTempSync('source3013-');App.dataPath=temp.path;
     appdata.settings['searchSources']=['a','b','c'];
     await tester.pumpWidget(const MaterialApp(home:SourceOrderSettings(title:'Sources',settingsIndex:'searchSources',
@@ -77,9 +76,10 @@ void main(){
     expect(appdata.settings['searchSources'],['b','c']);
     final reorder=tester.widget<ReorderableListView>(find.byType(ReorderableListView));reorder.onReorder!(0,2);await tester.pumpAndSettle();
     expect(appdata.settings['searchSources'],['c','b']);expect(tester.takeException(),isNull);
-    await tester.pumpWidget(const SizedBox());await appdata.saveData(false);await temp.delete(recursive:true);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(()async{await appdata.saveData(false);await temp.delete(recursive:true);});
   });
-  testWidgets('glass-looking controls remain painted during real back drag without platform views',(tester)async{
+  iosTestWidgets('glass-looking controls remain painted during real back drag without platform views',(tester)async{
     debugDefaultTargetPlatformOverride=TargetPlatform.iOS;await SystemGlass.initialize();
     final nav=GlobalKey<NavigatorState>();final boundary=GlobalKey();
     await tester.pumpWidget(MaterialApp(navigatorKey:nav,home:const Scaffold(body:Text('base'))));
@@ -97,11 +97,24 @@ void main(){
     await gesture.cancel();await tester.pumpAndSettle();expect(tester.takeException(),isNull);
     await tester.pumpWidget(const SizedBox());debugDefaultTargetPlatformOverride=null;
   });
-  testWidgets('comment cards and reply targets are ordinary material',(tester)async{
+  iosTestWidgets('comment cards and reply targets are ordinary material',(tester)async{
     await tester.pumpWidget(MaterialApp(home:Scaffold(body:CommentPresentation(comment:
       Comment.fromJson({'userName':'Reader','content':'Body','score':54,'replyCount':2,
         'replyPreview':{'userName':'Reply','content':'Reply body'}}),onReply:(){}))));await tester.pumpAndSettle();
     expect(find.byType(VeneraGlass),findsNothing);expect(find.byType(CompositedGlassButton),findsNothing);
     expect(find.text('Reply body'),findsOneWidget);expect(tester.takeException(),isNull);
   });
+}
+
+void iosTestWidgets(String description,Future<void> Function(WidgetTester) body){
+  testWidgets(description,(tester)async{
+    debugDefaultTargetPlatformOverride=TargetPlatform.iOS;
+    await SystemGlass.initialize();
+    try {await body(tester);}
+    finally {
+      await tester.pumpWidget(const SizedBox());
+      tester.view.resetViewInsets();
+      debugDefaultTargetPlatformOverride=null;
+    }
+  },timeout:const Timeout(Duration(minutes:1)));
 }

@@ -1,0 +1,33 @@
+name: Compositor regression only
+on:
+  push:
+    branches: [test/compositor-3013]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compositor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          architecture: x64
+          cache: true
+      - name: Verify production source matches the shipped IPA
+        run: git diff --exit-code ac192982 HEAD -- lib ios pubspec.yaml
+      - run: flutter pub get
+      - name: Exercise single-compositor pages, focus, plain sources and avatar routing
+        run: |
+          set -o pipefail
+          flutter test test/compositor_3013_test.dart test/merged_search_test.dart --reporter expanded 2>&1 | tee compositor-test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compositor-3013-recheck
+          path: compositor-test.log
