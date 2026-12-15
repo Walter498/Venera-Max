@@ -31,6 +31,18 @@ void main(){
     final detail=File('lib/pages/comic_details_page/comic_page.dart').readAsStringSync();
     expect(detail,isNot(contains('PlainUiScope(')));
   });
+  test('native text focus is attached and dismissal is a one-shot command',(){
+    final glass=File('lib/components/native_glass.dart').readAsStringSync();
+    expect(glass,contains("FocusNode get _focus"));
+    expect(glass,contains("focusNode:focus"));
+    expect(glass,contains("'dismiss':_dismiss"));
+    expect(glass,isNot(contains("'dismissFocus'")));
+    final swift=File('ios/Runner/NativeGlass.swift').readAsStringSync();
+    expect(swift,contains('lastDismiss'));
+    expect(swift,isNot(contains('dismissFocus')));
+    final route=File('lib/foundation/app_page_route.dart').readAsStringSync();
+    expect(route,isNot(contains('ClipRect(clipBehavior:Clip.hardEdge,child:Material')));
+  });
   testWidgets('plain scope disables native glass only in its subtree',(tester) async {
     var calls=0;
     final binding=TestDefaultBinaryMessengerBinding.instance;

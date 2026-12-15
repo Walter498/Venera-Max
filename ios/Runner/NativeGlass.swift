@@ -441,6 +441,7 @@ final class GlassTextInput: UIVisualEffectView, UITextFieldDelegate, UITextViewD
   private var event: ((String,String)->Void)?
   private var focusedOnce = false
   private var wantsFocus=false
+  private var lastDismiss=0
   override init(effect: UIVisualEffect?) {
     let glass = UIGlassEffect(); glass.isInteractive = true
     super.init(effect: glass)
@@ -492,8 +493,13 @@ final class GlassTextInput: UIVisualEffectView, UITextFieldDelegate, UITextViewD
     field.accessibilityLabel=data["hint"] as? String
     field.accessibilityIdentifier=data["hint"] as? String
     if data["autofocus"] as? Bool == true && !focusedOnce { wantsFocus=true }
-    if data["requestFocus"] as? Bool == true { wantsFocus=true }
-    if data["dismissFocus"] as? Bool == true { wantsFocus=false;activeInput.resignFirstResponder() }
+    if data["requestFocus"] as? Bool == true && !activeInput.isFirstResponder { wantsFocus=true }
+    let dismiss=data["dismiss"] as? Int ?? 0
+    if dismiss != lastDismiss {
+      lastDismiss=dismiss
+      wantsFocus=false
+      activeInput.resignFirstResponder()
+    }
     focusIfReady()
   }
   override func didMoveToWindow(){super.didMoveToWindow();focusIfReady()}

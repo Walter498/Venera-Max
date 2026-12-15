@@ -252,23 +252,46 @@ class LiquidTextField extends StatefulWidget {
 }
 class _LiquidTextFieldState extends State<LiquidTextField> {
   TextEditingController? _owned;
+  FocusNode? _ownedFocus;
   TextEditingController get _controller=>widget.controller??(_owned??=TextEditingController());
-  bool _nativeFocus=false;
+  FocusNode get _focus=>widget.focusNode??(_ownedFocus??=FocusNode(debugLabel:'LiquidTextField'));
+  bool _dartFocused=false;
+  int _dismiss=0;
   @override
-  void initState(){super.initState();_controller.addListener(_changed);widget.focusNode?.addListener(_changed);}
+  void initState(){
+    super.initState();
+    _controller.addListener(_changed);
+    _focus.addListener(_changed);
+    _dartFocused=_focus.hasFocus;
+  }
   @override
   void didUpdateWidget(LiquidTextField old){
     super.didUpdateWidget(old);
     if(old.controller!=widget.controller){(old.controller??_owned)?.removeListener(_changed);_controller.addListener(_changed);}
-    if(old.focusNode!=widget.focusNode){old.focusNode?.removeListener(_changed);widget.focusNode?.addListener(_changed);}
+    if(old.focusNode!=widget.focusNode){
+      (old.focusNode??_ownedFocus)?.removeListener(_changed);
+      _focus.addListener(_changed);
+      _dartFocused=_focus.hasFocus;
+    }
   }
-  void _changed(){if(mounted)setState((){});}
+  void _changed(){
+    final focused=_focus.hasFocus;
+    if(_dartFocused&&!focused)_dismiss++;
+    _dartFocused=focused;
+    if(mounted)setState((){});
+  }
   void _text(String text){
     if(_controller.text!=text)_controller.value=TextEditingValue(text:text,selection:TextSelection.collapsed(offset:text.length));
     widget.onChanged?.call(text);
   }
   @override
-  void dispose(){_controller.removeListener(_changed);widget.focusNode?.removeListener(_changed);_owned?.dispose();super.dispose();}
+  void dispose(){
+    _controller.removeListener(_changed);
+    _focus.removeListener(_changed);
+    _owned?.dispose();
+    _ownedFocus?.dispose();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context){
     if(!SystemGlass.enabled)return TextField(controller:_controller,focusNode:widget.focusNode,
@@ -277,28 +300,35 @@ class _LiquidTextFieldState extends State<LiquidTextField> {
       obscureText:widget.obscureText,enabled:widget.enabled,keyboardType:widget.keyboardType,
       textInputAction:widget.textInputAction,contextMenuBuilder:widget.contextMenuBuilder);
     final multiline=(widget.maxLines??2)>1;
-    return SizedBox(height:multiline?76:44,child:GlassNode({
-      'kind':'input','text':_controller.text,'hint':widget.decoration.hintText??widget.decoration.labelText??'',
-      'autofocus':widget.autofocus,'enabled':widget.enabled??true,'obscure':widget.obscureText,
-      'search':widget.textInputAction==TextInputAction.search,'multiline':multiline,
-      'requestFocus':widget.focusNode?.hasFocus==true,
-      'dismissFocus':widget.focusNode!=null&&!widget.focusNode!.hasFocus&&_nativeFocus,
-    },text:_text,submit:widget.onSubmitted,focus:(value){
-      _nativeFocus=value;
-      if(value&&widget.focusNode?.hasFocus==false){widget.focusNode?.requestFocus();}
-      if(!value){widget.focusNode?.unfocus();}
-    }));
+    final focus=_focus;
+    return SizedBox(height:multiline?76:44,child:Focus(
+      focusNode:focus,skipTraversal:true,includeSemantics:false,
+      canRequestFocus:widget.enabled!=false,
+      child:GlassNode({
+        'kind':'input','text':_controller.text,'hint':widget.decoration.hintText??widget.decoration.labelText??'',
+        'autofocus':widget.autofocus,'enabled':widget.enabled??true,'obscure':widget.obscureText,
+        'search':widget.textInputAction==TextInputAction.search,'multiline':multiline,
+        'requestFocus':focus.hasFocus,
+        // One-shot command only: ordinary rebuilds must never resign a live
+        // UIKit first responder (the keyboard otherwise closes mid-animation).
+        'dismiss':_dismiss,
+      },text:_text,submit:widget.onSubmitted,focus:(value){
+        if(value){if(!focus.hasFocus)focus.requestFocus();}
+        else if(focus.hasFocus)focus.unfocus();
+      })));
   }
 }
 
 /// Keep the same live UIView mounted throughout route animations and app
-/// switcher snapshots. Native views must never be replaced by stale PNGs.
+/// switcher snapshots. Native views must never be replaced by stale PNGs, and
+/// must not sit under a Flutter clip layer: clipping hybrid platform views
+/// creates black rectangular holes at the cut edges.
 class GlassRouteSnapshot extends StatelessWidget {
   const GlassRouteSnapshot({super.key,required this.child,this.image});
   final Widget child;
   final Uint8List? image;
   @override
-  Widget build(BuildContext context)=>ClipRect(clipBehavior:Clip.hardEdge,child:child);
+  Widget build(BuildContext context)=>child;
 }
 
 /// Reader chrome already owns a continuous glass surface. Its children use

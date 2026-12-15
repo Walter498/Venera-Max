@@ -43,18 +43,28 @@ class PopUpWidget<T> extends PopupRoute<T> {
         clipBehavior: showPopUp ? Clip.antiAlias : Clip.none,
         width: showPopUp ? 500 : double.infinity,
         height: showPopUp ? height : double.infinity,
-        child: ClipRect(
-          // Desktop Esc closes inner pages before the dialog itself.
-          child: NavigatorPopHandler(
-            enabled: App.isDesktop,
-            onPopWithResult: (_) => _navigator.currentState?.maybePop(),
-            child: Navigator(
-              key: _navigator,
-              onGenerateRoute: (settings) =>
-                  MaterialPageRoute(builder: (context) => widget),
+        child: App.isIOS && SystemGlass.enabled
+          ? NavigatorPopHandler(
+              enabled: App.isDesktop,
+              onPopWithResult: (_) => _navigator.currentState?.maybePop(),
+              child: Navigator(
+                key: _navigator,
+                onGenerateRoute: (settings) =>
+                    MaterialPageRoute(builder: (context) => widget),
+              ),
+            )
+          : ClipRect(
+              // Desktop Esc closes inner pages before the dialog itself.
+              child: NavigatorPopHandler(
+                enabled: App.isDesktop,
+                onPopWithResult: (_) => _navigator.currentState?.maybePop(),
+                child: Navigator(
+                  key: _navigator,
+                  onGenerateRoute: (settings) =>
+                      MaterialPageRoute(builder: (context) => widget),
+                ),
+              ),
             ),
-          ),
-        ),
       ),
     );
     if (App.isIOS) {
