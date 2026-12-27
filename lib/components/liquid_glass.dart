@@ -322,7 +322,7 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface> {
           ..setFloat(15, fill.g)
           ..setFloat(16, fill.b)
           ..setFloat(17, fill.a);
-        filter = ui.ImageFilter.shader(shader, filterQuality: FilterQuality.low);
+        filter = ui.ImageFilter.shader(shader);
       } else {
         filter = ui.ImageFilter.blur(
           sigmaX: fallbackSigma,
