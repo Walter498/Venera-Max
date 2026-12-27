@@ -149,19 +149,23 @@ String _agoText(int epochSec) {
 }
 
 Widget _coverBadge(BuildContext context, Comic c, String badge) {
+  final placeholder = Container(
+    color: context.colorScheme.surfaceContainerHighest,
+    child: const Icon(Icons.book_outlined),
+  );
   return ClipRRect(
     borderRadius: BorderRadius.circular(8),
     child: Stack(
       fit: StackFit.expand,
       children: [
-        Image(
-          image: CachedImageProvider(c.cover, sourceKey: c.sourceKey, cid: c.id),
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Container(
-            color: context.colorScheme.surfaceContainerHighest,
-            child: const Icon(Icons.book_outlined),
+        if (c.cover.trim().isEmpty)
+          placeholder
+        else
+          Image(
+            image: CachedImageProvider(c.cover, sourceKey: c.sourceKey, cid: c.id),
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => placeholder,
           ),
-        ),
         if (badge.isNotEmpty)
           Positioned(
             left: 0,
