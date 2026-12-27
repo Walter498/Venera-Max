@@ -295,8 +295,21 @@ class _AppbarState extends State<Appbar> {
         ],
       ).paddingTop(context.padding.top),
     );
-    if (SystemGlass.enabled || PlainUiScope.active(context)) {
-      return Material(color:widget.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,child:content);
+    if (PlainUiScope.active(context)) {
+      return Material(
+        color:
+            widget.backgroundColor ??
+            Theme.of(context).scaffoldBackgroundColor,
+        child: content,
+      );
+    }
+    if (LiquidGlass.active(context)) {
+      return BackdropGroup(
+        child: BlurEffect(
+          blur: _scrolledUnder ? tokens.blurSigma : 10,
+          child: content,
+        ),
+      );
     }
     if (widget.style == AppbarStyle.shadow) {
       return Material(
@@ -420,8 +433,32 @@ class _MySliverAppBarDelegate extends SliverPersistentHeaderDelegate {
       ],
     ).paddingTop(topPadding);
 
-    if (SystemGlass.enabled || PlainUiScope.active(context)) {
-      return SizedBox.expand(child:Material(color:Theme.of(context).scaffoldBackgroundColor,child:body));
+    if (PlainUiScope.active(context)) {
+      return SizedBox.expand(
+        child: Material(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          child: body,
+        ),
+      );
+    }
+    if (LiquidGlass.active(context)) {
+      return SizedBox.expand(
+        child: BackdropGroup(
+          child: BlurEffect(
+            blur: VeneraDesignTokens.of(context).blurSigma,
+            child: Material(
+              color:
+                  Theme.of(context).appBarTheme.backgroundColor ??
+                  Theme.of(
+                    context,
+                  ).scaffoldBackgroundColor.withValues(alpha: 0.72),
+              elevation: 0,
+              borderRadius: BorderRadius.circular(radius),
+              child: body,
+            ),
+          ),
+        ),
+      );
     }
     if (style == AppbarStyle.blur) {
       return SizedBox.expand(
@@ -1293,17 +1330,101 @@ class _SliverSearchBarDelegate extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) {
     final tokens = VeneraDesignTokens.of(context);
-    return Container(
+    final useGlass = LiquidGlass.active(context);
+    final searchRow = Row(
+      children: [
+        Expanded(
+          child: LiquidTextField(
+            textInputAction: TextInputAction.search,
+            focusNode: focusNode,
+            controller: editingController,
+            contextMenuBuilder: veneraTextContextMenuBuilder,
+            decoration: InputDecoration(
+              hintText: "Search".tl,
+              border: InputBorder.none,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
+            ),
+            onSubmitted: (text) {
+              controller.onSearch?.call(text);
+            },
+            onChanged: (value) {
+              controller.currentText = value;
+              onChanged?.call(value);
+            },
+          ),
+        ),
+        ListenableBuilder(
+          listenable: editingController,
+          builder: (context, child) {
+            if (editingController.text.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return SizedBox(
+              width: 32,
+              height: 32,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 32,
+                  height: 32,
+                ),
+                iconSize: 18,
+                tooltip: 'Clear'.tl,
+                icon: const Icon(Icons.clear_rounded),
+                onPressed: () {
+                  editingController.clear();
+                  controller.currentText = '';
+                  onChanged?.call("");
+                },
+              ),
+            );
+          },
+        ),
+        const SizedBox(width: 2),
+      ],
+    );
+    final Widget searchField = useGlass
+        ? SizedBox(
+            height: 40,
+            child: LiquidGlassSurface(
+              capsule: true,
+              variant: LiquidGlassVariant.regular,
+              shadow: false,
+              grouped: true,
+              child: searchRow,
+            ),
+          )
+        : Container(
+            height: 40,
+            decoration: BoxDecoration(
+              color: tokens.controlSurface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: tokens.borderSubtle,
+                width: VeneraDesignTokens.hairline,
+              ),
+            ),
+            child: searchRow,
+          );
+    final bar = Container(
       height: _kAppBarHeight + topPadding,
       width: double.infinity,
       padding: EdgeInsets.only(top: topPadding),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
-        ),
+        color: useGlass
+            ? Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.72)
+            : Theme.of(context).colorScheme.surface,
+        border: useGlass
+            ? null
+            : Border(
+                bottom: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
       ),
       child: Row(
         children: [
@@ -1322,84 +1443,19 @@ class _SliverSearchBarDelegate extends SliverPersistentHeaderDelegate {
               onPressed: () => Navigator.maybePop(context),
             ),
           ),
-          const SizedBox(width: 2),
-          Expanded(
-            child: Container(
-              height: 40,
-              decoration: BoxDecoration(
-                color: tokens.controlSurface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: tokens.borderSubtle,
-                  width: VeneraDesignTokens.hairline,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: LiquidTextField(
-                      textInputAction: TextInputAction.search,
-                      focusNode: focusNode,
-                      controller: editingController,
-                      contextMenuBuilder: veneraTextContextMenuBuilder,
-                      decoration: InputDecoration(
-                        hintText: "Search".tl,
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                      ),
-                      onSubmitted: (text) {
-                        controller.onSearch?.call(text);
-                      },
-                      onChanged: (value) {
-                        controller.currentText = value;
-                        onChanged?.call(value);
-                      },
-                    ),
-                  ),
-                  ListenableBuilder(
-                    listenable: editingController,
-                    builder: (context, child) {
-                      if (editingController.text.isEmpty) {
-                        return const SizedBox.shrink();
-                      }
-                      return SizedBox(
-                        width: 32,
-                        height: 32,
-                        child: LiquidIconButton(
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints.tightFor(
-                            width: 32,
-                            height: 32,
-                          ),
-                          iconSize: 18,
-                          tooltip: 'Clear'.tl,
-                          icon: const Icon(Icons.clear_rounded),
-                          onPressed: () {
-                            editingController.clear();
-                            controller.currentText = '';
-                            onChanged?.call("");
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 2),
-                ],
-              ),
-            ),
-          ),
+          const SizedBox(width: 4),
+          Expanded(child: searchField),
           if (action != null) ...[
-            const SizedBox(width: 2),
+            const SizedBox(width: 4),
             action!,
           ],
           const SizedBox(width: 4),
         ],
       ),
     );
+    return useGlass
+        ? BackdropGroup(child: BlurEffect(blur: tokens.blurSigma, child: bar))
+        : bar;
   }
 
   @override
@@ -1484,16 +1540,96 @@ class _SearchBarState extends State<AppSearchBar> with _SearchBarMixin {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
     final tokens = VeneraDesignTokens.of(context);
-    return Container(
+    final useGlass = LiquidGlass.active(context);
+    final searchRow = Row(
+      children: [
+        Expanded(
+          child: LiquidTextField(
+            textInputAction: TextInputAction.search,
+            controller: _editingController,
+            contextMenuBuilder: veneraTextContextMenuBuilder,
+            decoration: InputDecoration(
+              hintText: "Search".tl,
+              border: InputBorder.none,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
+            ),
+            onChanged: (value) => _controller.currentText = value,
+            onSubmitted: (text) {
+              _controller.onSearch?.call(text);
+            },
+          ),
+        ),
+        ListenableBuilder(
+          listenable: _editingController,
+          builder: (context, child) {
+            if (_editingController.text.isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return SizedBox(
+              width: 32,
+              height: 32,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 32,
+                  height: 32,
+                ),
+                iconSize: 18,
+                tooltip: 'Clear'.tl,
+                icon: const Icon(Icons.clear_rounded),
+                onPressed: () {
+                  _editingController.clear();
+                  _controller.currentText = '';
+                },
+              ),
+            );
+          },
+        ),
+        const SizedBox(width: 2),
+      ],
+    );
+    final Widget searchField = useGlass
+        ? SizedBox(
+            height: 40,
+            child: LiquidGlassSurface(
+              capsule: true,
+              variant: LiquidGlassVariant.regular,
+              shadow: false,
+              grouped: true,
+              child: searchRow,
+            ),
+          )
+        : Container(
+            height: 40,
+            decoration: BoxDecoration(
+              color: tokens.controlSurface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: tokens.borderSubtle,
+                width: VeneraDesignTokens.hairline,
+              ),
+            ),
+            child: searchRow,
+          );
+    final bar = Container(
       height: _kAppBarHeight + topPadding,
       width: double.infinity,
       padding: EdgeInsets.only(top: topPadding),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
-        ),
+        color: useGlass
+            ? Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.72)
+            : null,
+        border: useGlass
+            ? null
+            : Border(
+                bottom: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
       ),
       child: Row(
         children: [
@@ -1512,79 +1648,19 @@ class _SearchBarState extends State<AppSearchBar> with _SearchBarMixin {
               onPressed: () => Navigator.maybePop(context),
             ),
           ),
-          const SizedBox(width: 2),
-          Expanded(
-            child: Container(
-              height: 40,
-              decoration: BoxDecoration(
-                color: tokens.controlSurface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: tokens.borderSubtle,
-                  width: VeneraDesignTokens.hairline,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: LiquidTextField(
-                      textInputAction: TextInputAction.search,
-                      controller: _editingController,
-                      contextMenuBuilder: veneraTextContextMenuBuilder,
-                      decoration: InputDecoration(
-                        hintText: "Search".tl,
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                      ),
-                      onChanged: (value) => _controller.currentText = value,
-                      onSubmitted: (text) {
-                        _controller.onSearch?.call(text);
-                      },
-                    ),
-                  ),
-                  ListenableBuilder(
-                    listenable: _editingController,
-                    builder: (context, child) {
-                      if (_editingController.text.isEmpty) {
-                        return const SizedBox.shrink();
-                      }
-                      return SizedBox(
-                        width: 32,
-                        height: 32,
-                        child: LiquidIconButton(
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints.tightFor(
-                            width: 32,
-                            height: 32,
-                          ),
-                          iconSize: 18,
-                          tooltip: 'Clear'.tl,
-                          icon: const Icon(Icons.clear_rounded),
-                          onPressed: () {
-                            _editingController.clear();
-                            _controller.currentText = '';
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 2),
-                ],
-              ),
-            ),
-          ),
+          const SizedBox(width: 4),
+          Expanded(child: searchField),
           if (widget.action != null) ...[
-            const SizedBox(width: 2),
+            const SizedBox(width: 4),
             widget.action!,
           ],
           const SizedBox(width: 4),
         ],
       ),
     );
+    return useGlass
+        ? BackdropGroup(child: BlurEffect(blur: tokens.blurSigma, child: bar))
+        : bar;
   }
 }
 

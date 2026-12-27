@@ -267,19 +267,59 @@ class _PostListViewState extends State<PostListView> {
       ]);
     }
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openCreatePost,
-        label: const Text('發帖'),
-        elevation: 0,
-        backgroundColor: context.colorScheme.primary,
-        foregroundColor: context.colorScheme.onPrimary,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(
-            VeneraDesignTokens.of(context).controlRadius,
-          ),
-        ),
-        icon: const Icon(Icons.add),
-      ),
+      floatingActionButton: LiquidGlass.active(context)
+          ? LiquidGlassInteractive(
+              capsule: true,
+              variant: LiquidGlassVariant.prominent,
+              shadow: true,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  onTap: _openCreatePost,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.edit_note_rounded,
+                          size: 20,
+                          color: context.colorScheme.onPrimary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '發帖',
+                          style: TextStyle(
+                            color: context.colorScheme.onPrimary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : FloatingActionButton.extended(
+              onPressed: _openCreatePost,
+              label: const Text('發帖'),
+              elevation: 0,
+              backgroundColor: context.colorScheme.primary,
+              foregroundColor: context.colorScheme.onPrimary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  VeneraDesignTokens.of(context).controlRadius,
+                ),
+              ),
+              icon: const Icon(Icons.add),
+            ),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView.builder(

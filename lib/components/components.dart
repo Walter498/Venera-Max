@@ -59,6 +59,7 @@ part 'mobile_menu.dart';
 part 'message.dart';
 part 'navigation_bar.dart';
 part 'native_tab_bar.dart';
+part 'liquid_glass.dart';
 part 'native_glass.dart';
 part 'native_catalog.dart';
 part 'ios_design.dart';

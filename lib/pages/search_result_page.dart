@@ -492,102 +492,154 @@ class _SearchResultPageState extends State<SearchResultPage> {
     final groups = _sourceTagGroups();
     final fallback = groups.isEmpty ? _availableTags.toList() : const <String>[];
     var picked = {..._tagFilter};
+    final useGlass = LiquidGlass.active(context);
     await showModalBottomSheet(
       context: context,
-      showDragHandle: true,
+      showDragHandle: !useGlass,
       isScrollControlled: true,
+      backgroundColor: useGlass ? Colors.transparent : null,
+      elevation: useGlass ? 0 : null,
       builder: (sheet) => StatefulBuilder(
         builder: (context, setSheet) {
-          return SafeArea(
+          Widget buildTagChip(String tag, {String? groupKey}) {
+            final selected = picked.contains(tag);
+            void toggle() => setSheet(() {
+              if (!selected) {
+                if (groupKey != null && !_canMultiSelectGroup(groupKey)) {
+                  picked.removeWhere(
+                    (existing) => _tagGroupFor(existing) == groupKey,
+                  );
+                }
+                picked.add(tag);
+              } else {
+                picked.remove(tag);
+              }
+            });
+            if (useGlass) {
+              return VeneraChip(label: tag, selected: selected, onTap: toggle);
+            }
+            return FilterChip(
+              label: Text(tag),
+              selected: selected,
+              onSelected: (_) => toggle(),
+            );
+          }
+
+          final body = SafeArea(
             top: false,
             child: SizedBox(
               height: context.height * .68,
-              child: Column(children: [
-              ListTile(
-                title: Text("Filter by tag".tl),
-                subtitle: Text("Source categories".tl),
-                trailing: LiquidTextButton(
-                  onPressed: () => setSheet(picked.clear),
-                  child: Text("Clear".tl),
-                ),
-              ),
-              Expanded(
-                child: groups.isEmpty && fallback.isEmpty
-                    ? Center(
-                        child: Text(
-                          "This source provides no filter tags".tl,
-                          textAlign: TextAlign.center,
+              child: Column(
+                children: [
+                  if (useGlass)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10, bottom: 2),
+                      child: Container(
+                        width: 38,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
+                          borderRadius: BorderRadius.circular(2),
                         ),
-                      )
-                    : ListView(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        children: [
-                          if (groups.isNotEmpty)
-                            for (final entry in groups.entries) ...[
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
-                                child: Text(
-                                  entry.key,
-                                  style: const TextStyle(fontWeight: FontWeight.w700),
-                                ),
+                      ),
+                    ),
+                  ListTile(
+                    title: Text("Filter by tag".tl),
+                    subtitle: Text("Source categories".tl),
+                    trailing: LiquidTextButton(
+                      onPressed: () => setSheet(picked.clear),
+                      child: Text("Clear".tl),
+                    ),
+                  ),
+                  Expanded(
+                    child: groups.isEmpty && fallback.isEmpty
+                        ? Center(
+                            child: Text(
+                              "This source provides no filter tags".tl,
+                              textAlign: TextAlign.center,
+                            ),
+                          )
+                        : BackdropGroup(
+                            child: ListView(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
                               ),
-                              Wrap(
-                                spacing: 6,
-                                runSpacing: 6,
-                                children: [
-                                  for (final tag in entry.value)
-                                    FilterChip(
-                                      label: Text(tag),
-                                      selected: picked.contains(tag),
-                                      onSelected: (on) => setSheet(() {
-                                        if (on) {
-                                          if (!_canMultiSelectGroup(entry.key)) {
-                                            picked.removeWhere((existing) =>
-                                                _tagGroupFor(existing) == entry.key);
-                                          }
-                                          picked.add(tag);
-                                        } else {
-                                          picked.remove(tag);
-                                        }
-                                      }),
-                                    ),
-                                ],
-                              ),
-                            ]
-                          else
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 6,
                               children: [
-                                for (final tag in fallback)
-                                  FilterChip(
-                                    label: Text(tag),
-                                    selected: picked.contains(tag),
-                                    onSelected: (on) => setSheet(() {
-                                      if (on) picked.add(tag); else picked.remove(tag);
-                                    }),
+                                if (groups.isNotEmpty)
+                                  for (final entry in groups.entries) ...[
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        4,
+                                        10,
+                                        4,
+                                        6,
+                                      ),
+                                      child: Text(
+                                        entry.key,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: [
+                                        for (final tag in entry.value)
+                                          buildTagChip(
+                                            tag,
+                                            groupKey: entry.key,
+                                          ),
+                                      ],
+                                    ),
+                                  ]
+                                else
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      for (final tag in fallback)
+                                        buildTagChip(tag),
+                                    ],
                                   ),
                               ],
                             ),
-                        ],
-                      ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: LiquidFilledButton(
-                    onPressed: () {
-                      setState(() { _tagFilter..clear()..addAll(picked); });
-                      Navigator.pop(sheet);
-                    },
-                    child: Text("Apply".tl),
+                          ),
                   ),
-                ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: LiquidFilledButton(
+                        onPressed: () {
+                          setState(() {
+                            _tagFilter
+                              ..clear()
+                              ..addAll(picked);
+                          });
+                          Navigator.pop(sheet);
+                        },
+                        child: Text("Apply".tl),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              ]),
             ),
           );
+          if (useGlass) {
+            return LiquidGlassSurface(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+              variant: LiquidGlassVariant.regular,
+              shadow: true,
+              child: Material(color: Colors.transparent, child: body),
+            );
+          }
+          return body;
         },
       ),
     );

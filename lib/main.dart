@@ -57,6 +57,7 @@ void main(List<String> args) {
         return;
       }
       await SystemGlass.initialize();
+      await LiquidGlassShader.ensureLoaded();
       runApp(const MyApp());
       if (App.isDesktop) {
         await windowManager.ensureInitialized();

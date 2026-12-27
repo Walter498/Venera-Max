@@ -643,6 +643,61 @@ class _SyncButtonState extends State<_SyncButton> with WidgetsBindingObserver {
         : 'Sync Data'.tl;
 
     final tokens = VeneraDesignTokens.of(context);
+    final inner = InkWell(
+      onTap: syncing
+          ? null
+          : () {
+              if (hasError) {
+                showDialog(
+                  context: App.rootContext,
+                  builder: (context) => ContentDialog(
+                    title: "Error".tl,
+                    // A background op may clear lastError between the tap
+                    // and this dialog building — don't null-assert.
+                    content: Text(
+                      DataSync().lastError ?? "Error".tl,
+                    ).paddingHorizontal(16),
+                    actions: [
+                      Button.text(
+                        onPressed: context.pop,
+                        child: Text("OK".tl),
+                      ),
+                      Button.filled(
+                        onPressed: () {
+                          context.pop();
+                          DataSync().syncData();
+                        },
+                        child: Text("Retry".tl),
+                      ),
+                    ],
+                  ),
+                );
+              } else {
+                maybePromptBatteryOptimization();
+                DataSync().syncData();
+              }
+            },
+      child: Tooltip(
+        message: tooltip,
+        child: SizedBox(
+          width: widget.height,
+          height: widget.height,
+          child: Center(child: icon),
+        ),
+      ),
+    );
+    if (LiquidGlass.active(context)) {
+      return Padding(
+        padding: const EdgeInsets.only(left: 8),
+        child: LiquidGlassInteractive(
+          capsule: true,
+          variant: LiquidGlassVariant.regular,
+          shadow: true,
+          enabled: !syncing,
+          child: Material(color: Colors.transparent, child: inner),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(left: 8),
       child: Material(
@@ -652,49 +707,7 @@ class _SyncButtonState extends State<_SyncButton> with WidgetsBindingObserver {
           side: BorderSide(color: tokens.borderSubtle, width: .7),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: syncing
-              ? null
-              : () {
-                  if (hasError) {
-                    showDialog(
-                      context: App.rootContext,
-                      builder: (context) => ContentDialog(
-                        title: "Error".tl,
-                        // A background op may clear lastError between the tap
-                        // and this dialog building — don't null-assert.
-                        content: Text(
-                          DataSync().lastError ?? "Error".tl,
-                        ).paddingHorizontal(16),
-                        actions: [
-                          Button.text(
-                            onPressed: context.pop,
-                            child: Text("OK".tl),
-                          ),
-                          Button.filled(
-                            onPressed: () {
-                              context.pop();
-                              DataSync().syncData();
-                            },
-                            child: Text("Retry".tl),
-                          ),
-                        ],
-                      ),
-                    );
-                  } else {
-                    maybePromptBatteryOptimization();
-                    DataSync().syncData();
-                  }
-                },
-          child: Tooltip(
-            message: tooltip,
-            child: SizedBox(
-              width: widget.height,
-              height: widget.height,
-              child: Center(child: icon),
-            ),
-          ),
-        ),
+        child: inner,
       ),
     );
   }

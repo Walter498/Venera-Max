@@ -203,6 +203,8 @@ void main() {
       expect(reportedBottomPadding, closeTo(98.0, 0.5));
       // Smooth fade scrim sits behind the native floating tab bar.
       expect(find.byKey(const ValueKey('liquid-tab-bar-scrim')), findsOneWidget);
+      // Top navigation bar renders its action cluster inside a LiquidGlassSurface.
+      expect(find.byType(LiquidGlassSurface), findsAtLeastNWidgets(1));
 
       // Exactly one platform view on screen: the real native UITabBarController.
       final views = find.byType(UiKitView);
@@ -339,6 +341,7 @@ void main() {
       );
 
       expect(find.byType(UiKitView), findsNothing);
+      expect(find.byType(LiquidGlassSurface), findsAtLeastNWidgets(8));
 
       await tester.tap(find.byKey(const ValueKey('plain-icon')));
       await tester.tap(find.byKey(const ValueKey('badged-icon')));
@@ -430,6 +433,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(UiKitView), findsNothing);
+      expect(find.byType(LiquidGlassSurface), findsAtLeastNWidgets(4));
       expect(tester.takeException(), isNull);
 
       final clearRect = tester.getRect(find.byIcon(Icons.clear_rounded));
@@ -485,6 +489,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(UiKitView), findsNothing);
+      expect(find.byType(LiquidGlassSurface), findsAtLeastNWidgets(3));
       expect(find.byKey(const ValueKey('draw-mode-single')), findsOneWidget);
       expect(find.byKey(const ValueKey('draw-mode-three')), findsOneWidget);
       expect(find.byKey(const ValueKey('draw-scope-toggle')), findsOneWidget);

@@ -123,6 +123,20 @@ class _AppSearchFieldState extends State<AppSearchField> {
       );
     }
 
+    if (LiquidGlass.active(context)) {
+      return LiquidGlassInteractive(
+        capsule: true,
+        variant: LiquidGlassVariant.regular,
+        shadow: true,
+        enabled: widget.onTap != null,
+        swellScale: widget.onTap != null ? 1.02 : 1.0,
+        child: Material(
+          color: Colors.transparent,
+          child: SizedBox(height: height, child: content),
+        ),
+      );
+    }
+
     final surfaceColor = tokens.controlSurface;
     final surface = DecoratedBox(
       decoration: BoxDecoration(

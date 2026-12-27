@@ -193,6 +193,52 @@ class _ButtonState extends State<Button> {
     if (width != null || height != null) {
       child = child.toCenter();
     }
+    if (LiquidGlass.active(context) && widget.type != ButtonType.text) {
+      final isFilled = widget.type == ButtonType.filled;
+      return MouseRegion(
+        onEnter: (_) => setState(() => isHover = true),
+        onExit: (_) => setState(() => isHover = false),
+        cursor: SystemMouseCursors.click,
+        child: LiquidGlassInteractive(
+          capsule: true,
+          variant: isFilled
+              ? LiquidGlassVariant.prominent
+              : LiquidGlassVariant.regular,
+          tint: widget.color,
+          shadow: isFilled,
+          grouped: true,
+          enabled: !isLoading,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+              onTap: () {
+                if (isLoading) return;
+                widget.onPressed();
+                if (widget.onPressedAt != null) {
+                  var renderBox = context.findRenderObject() as RenderBox;
+                  var offset = renderBox.localToGlobal(Offset.zero);
+                  widget.onPressedAt!(offset);
+                }
+              },
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 76, minHeight: 44),
+                child: Padding(
+                  padding: padding,
+                  child: SizedBox(
+                    width: width,
+                    height: height,
+                    child: Center(widthFactor: 1, child: child),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return MouseRegion(
       onEnter: (_) => setState(() => isHover = true),
       onExit: (_) => setState(() => isHover = false),

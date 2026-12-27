@@ -207,77 +207,26 @@ class VeneraSegmentedControl extends StatelessWidget {
     required this.labels,
     required this.selectedIndex,
     required this.onChanged,
+    this.symbols,
+    this.itemKeys,
     super.key,
   });
 
   final List<String> labels;
   final int selectedIndex;
   final ValueChanged<int> onChanged;
+  final List<String>? symbols;
+  final List<Key?>? itemKeys;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = VeneraDesignTokens.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final selected = selectedIndex.clamp(0, labels.length - 1);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.controlSurface,
-        borderRadius: BorderRadius.circular(tokens.controlRadius),
-        border: Border.all(color: tokens.borderSubtle, width: .7),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(3),
-        child: Row(
-          children: [
-            for (var i = 0; i < labels.length; i++)
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: i == selected,
-                  label: labels[i],
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(13),
-                    onTap: () => onChanged(i),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      curve: Curves.easeOutCubic,
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: i == selected
-                            ? scheme.surface
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(13),
-                        boxShadow: i == selected
-                            ? [
-                                BoxShadow(
-                                  color: scheme.shadow.withValues(alpha: .12),
-                                  blurRadius: 3,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ]
-                            : null,
-                      ),
-                      child: Text(
-                        labels[i],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: i == selected
-                              ? scheme.primary
-                              : tokens.mutedText,
-                          fontWeight: i == selected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+    if (labels.isEmpty) return const SizedBox.shrink();
+    return _LiquidSegmentedStrip(
+      labels: labels,
+      selected: selectedIndex.clamp(0, labels.length - 1).toInt(),
+      onChanged: onChanged,
+      symbols: symbols,
+      itemKeys: itemKeys,
     );
   }
 }
@@ -299,6 +248,33 @@ class VeneraIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
+    if (LiquidGlass.active(context)) {
+      return Tooltip(
+        message: tooltip ?? '',
+        child: SizedBox.square(
+          dimension: size,
+          child: LiquidGlassInteractive(
+            capsule: true,
+            variant: LiquidGlassVariant.regular,
+            shadow: true,
+            grouped: true,
+            enabled: onPressed != null,
+            child: IconButton(
+              onPressed: onPressed,
+              icon: icon,
+              padding: EdgeInsets.zero,
+              tooltip: tooltip,
+              style: IconButton.styleFrom(
+                minimumSize: Size.square(size),
+                foregroundColor: Theme.of(context).colorScheme.onSurface,
+                backgroundColor: Colors.transparent,
+                overlayColor: Colors.transparent,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Tooltip(
       message: tooltip ?? '',
       child: Material(
@@ -508,6 +484,61 @@ class VeneraChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final scheme = Theme.of(context).colorScheme;
+    if (LiquidGlass.active(context)) {
+      final fg = selected ? scheme.onPrimary : scheme.onSurface;
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: LiquidGlassInteractive(
+          capsule: true,
+          variant: selected
+              ? LiquidGlassVariant.prominent
+              : LiquidGlassVariant.regular,
+          shadow: false,
+          grouped: true,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(tokens.pillRadius),
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 34),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: VeneraDesignTokens.space16,
+                    vertical: VeneraDesignTokens.space6,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (leading != null) ...[
+                        IconTheme.merge(
+                          data: IconThemeData(size: 16, color: fg),
+                          child: leading!,
+                        ),
+                        const SizedBox(width: VeneraDesignTokens.space6),
+                      ],
+                      Text(
+                        label,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: fg,
+                          fontWeight: selected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       button: true,
       selected: selected,

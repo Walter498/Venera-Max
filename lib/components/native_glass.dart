@@ -94,7 +94,129 @@ class LiquidIconButton extends IconButton {
   });
 
   @override
-  Widget build(BuildContext context) => super.build(context);
+  Widget build(BuildContext context) {
+    if (!LiquidGlass.active(context)) return super.build(context);
+    final selected = isSelected == true;
+    final scheme = Theme.of(context).colorScheme;
+    final glassButton = IconButton(
+      icon: icon,
+      selectedIcon: selectedIcon,
+      isSelected: isSelected,
+      onPressed: onPressed,
+      tooltip: tooltip,
+      color: selected ? scheme.onPrimary : (color ?? scheme.onSurface),
+      iconSize: iconSize,
+      padding: padding ?? EdgeInsets.zero,
+      constraints:
+          constraints ?? const BoxConstraints.tightFor(width: 40, height: 40),
+      visualDensity: visualDensity,
+      alignment: alignment,
+      splashRadius: splashRadius,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      disabledColor: disabledColor,
+      enableFeedback: enableFeedback,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      mouseCursor: mouseCursor,
+      style: (style ?? const ButtonStyle()).copyWith(
+        backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+        shape: const WidgetStatePropertyAll(CircleBorder()),
+      ),
+    );
+    return _LiquidGlassIconHost(
+      enabled: onPressed != null,
+      selected: selected,
+      tint: selected ? (color ?? scheme.primary) : null,
+      child: glassButton,
+    );
+  }
+}
+
+class _LiquidGlassIconHost extends StatefulWidget {
+  const _LiquidGlassIconHost({
+    required this.child,
+    required this.enabled,
+    required this.selected,
+    this.tint,
+  });
+
+  final Widget child;
+  final bool enabled;
+  final bool selected;
+  final Color? tint;
+
+  @override
+  State<_LiquidGlassIconHost> createState() => _LiquidGlassIconHostState();
+}
+
+class _LiquidGlassIconHostState extends State<_LiquidGlassIconHost>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _press = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 130),
+    reverseDuration: const Duration(milliseconds: 210),
+  );
+  Offset? _touch;
+
+  @override
+  void dispose() {
+    _press.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: widget.enabled
+          ? (e) {
+              _touch = e.position;
+              _press.forward();
+            }
+          : null,
+      onPointerUp: (_) => _press.reverse(),
+      onPointerCancel: (_) => _press.reverse(),
+      child: AnimatedBuilder(
+        animation: _press,
+        child: widget.child,
+        builder: (context, child) {
+          final p = Curves.easeOutCubic.transform(_press.value);
+          final scale = reduceMotion ? 1.0 : (1.0 + 0.06 * p);
+          Widget node = Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: LiquidGlassSurface(
+                    capsule: true,
+                    variant: widget.selected
+                        ? LiquidGlassVariant.prominent
+                        : LiquidGlassVariant.regular,
+                    tint: widget.tint,
+                    shadow: false,
+                    grouped: true,
+                    press: p,
+                    touchGlobal: _touch,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+              child!,
+            ],
+          );
+          if (scale != 1.0) {
+            node = Transform.scale(scale: scale, child: node);
+          }
+          return node;
+        },
+      ),
+    );
+  }
 }
 
 enum _LiquidButtonKind { text, filled, tonal, outlined }
@@ -126,6 +248,111 @@ class _LiquidStyledButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final useGlass = LiquidGlass.active(context);
+    final scheme = Theme.of(context).colorScheme;
+    if (useGlass && kind != _LiquidButtonKind.text) {
+      final isProminent = kind == _LiquidButtonKind.filled;
+      final isTonal = kind == _LiquidButtonKind.tonal;
+      final fg = isProminent
+          ? scheme.onPrimary
+          : (isTonal ? scheme.primary : scheme.onSurface);
+      final glassStyle = (style ?? const ButtonStyle()).copyWith(
+        backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+        elevation: const WidgetStatePropertyAll(0),
+        side: const WidgetStatePropertyAll(BorderSide.none),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? fg.withValues(alpha: 0.45)
+              : fg,
+        ),
+        shape: const WidgetStatePropertyAll(StadiumBorder()),
+      );
+      final Widget button;
+      if (isProminent) {
+        button = leading != null
+            ? FilledButton.icon(
+                onPressed: onPressed,
+                onLongPress: onLongPress,
+                style: glassStyle,
+                focusNode: focusNode,
+                autofocus: autofocus,
+                clipBehavior: clipBehavior,
+                statesController: statesController,
+                icon: leading,
+                label: child,
+              )
+            : FilledButton(
+                onPressed: onPressed,
+                onLongPress: onLongPress,
+                style: glassStyle,
+                focusNode: focusNode,
+                autofocus: autofocus,
+                clipBehavior: clipBehavior,
+                statesController: statesController,
+                child: child,
+              );
+      } else if (isTonal) {
+        button = leading != null
+            ? FilledButton.tonalIcon(
+                onPressed: onPressed,
+                onLongPress: onLongPress,
+                style: glassStyle,
+                focusNode: focusNode,
+                autofocus: autofocus,
+                clipBehavior: clipBehavior,
+                statesController: statesController,
+                icon: leading,
+                label: child,
+              )
+            : FilledButton.tonal(
+                onPressed: onPressed,
+                onLongPress: onLongPress,
+                style: glassStyle,
+                focusNode: focusNode,
+                autofocus: autofocus,
+                clipBehavior: clipBehavior,
+                statesController: statesController,
+                child: child,
+              );
+      } else {
+        button = leading != null
+            ? OutlinedButton.icon(
+                onPressed: onPressed,
+                onLongPress: onLongPress,
+                style: glassStyle,
+                focusNode: focusNode,
+                autofocus: autofocus,
+                clipBehavior: clipBehavior,
+                statesController: statesController,
+                icon: leading,
+                label: child,
+              )
+            : OutlinedButton(
+                onPressed: onPressed,
+                onLongPress: onLongPress,
+                style: glassStyle,
+                focusNode: focusNode,
+                autofocus: autofocus,
+                clipBehavior: clipBehavior,
+                statesController: statesController,
+                child: child,
+              );
+      }
+      return LiquidGlassInteractive(
+        capsule: true,
+        variant: isProminent
+            ? LiquidGlassVariant.prominent
+            : LiquidGlassVariant.regular,
+        tint: isTonal ? scheme.primary : null,
+        shadow: isProminent,
+        grouped: true,
+        enabled: onPressed != null || onLongPress != null,
+        child: button,
+      );
+    }
     if (kind == _LiquidButtonKind.text) {
       if (leading != null) {
         return TextButton.icon(
@@ -363,50 +590,65 @@ class LiquidChapterButton extends StatelessWidget {
       if (date != null) date!,
       if (likes != null) '赞 $likes',
     ].join('  |  ');
-    return Material(
-      color: selected ? scheme.primaryContainer : scheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onHold,
-        borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+    final body = InkWell(
+      onTap: onTap,
+      onLongPress: onHold,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: selected
+                    ? (LiquidGlass.active(context)
+                          ? scheme.onPrimary
+                          : scheme.onPrimaryContainer)
+                    : visited
+                    ? scheme.outline
+                    : scheme.onSurface,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
+            ),
+            if (subtitle.isNotEmpty) ...[
+              const SizedBox(height: 2),
               Text(
-                title,
+                subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: selected
-                      ? scheme.onPrimaryContainer
-                      : visited
-                      ? scheme.outline
-                      : scheme.onSurface,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      ? (LiquidGlass.active(context)
+                            ? scheme.onPrimary.withValues(alpha: 0.85)
+                            : scheme.onPrimaryContainer.withValues(alpha: 0.85))
+                      : scheme.onSurfaceVariant,
                 ),
               ),
-              if (subtitle.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: selected
-                        ? scheme.onPrimaryContainer.withValues(alpha: 0.85)
-                        : scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
             ],
-          ),
+          ],
         ),
       ),
+    );
+    if (LiquidGlass.active(context)) {
+      return LiquidGlassSurface(
+        borderRadius: BorderRadius.circular(12),
+        variant: selected
+            ? LiquidGlassVariant.prominent
+            : LiquidGlassVariant.subtle,
+        shadow: false,
+        child: Material(color: Colors.transparent, child: body),
+      );
+    }
+    return Material(
+      color: selected ? scheme.primaryContainer : scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(10),
+      child: body,
     );
   }
 }
@@ -445,12 +687,25 @@ class NativeGlassTools extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tools = List<NativeGlassAction>.unmodifiable(actions);
+    Widget wrapGlass(Widget content) => LiquidGlass.active(context)
+        ? BackdropGroup(
+            child: LiquidGlassSurface(
+              capsule: true,
+              variant: LiquidGlassVariant.regular,
+              shadow: true,
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: content,
+            ),
+          )
+        : content;
     if (showAll) {
-      return Wrap(
-        spacing: 2,
-        runSpacing: 2,
-        alignment: WrapAlignment.end,
-        children: [for (final item in tools) _toolButton(context, item)],
+      return wrapGlass(
+        Wrap(
+          spacing: 2,
+          runSpacing: 2,
+          alignment: WrapAlignment.end,
+          children: [for (final item in tools) _toolButton(context, item)],
+        ),
       );
     }
     return LayoutBuilder(
@@ -464,35 +719,37 @@ class NativeGlassTools extends StatelessWidget {
             .toInt();
         final overflow = tools.length > slots;
         final shown = tools.take(overflow ? slots - 1 : slots).toList();
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            for (final item in shown) _toolButton(context, item),
-            if (overflow)
-              Tooltip(
-                message: 'More'.tl,
-                child: IconButton(
-                  constraints: const BoxConstraints.tightFor(
-                    width: 40,
-                    height: 40,
+        return wrapGlass(
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              for (final item in shown) _toolButton(context, item),
+              if (overflow)
+                Tooltip(
+                  message: 'More'.tl,
+                  child: IconButton(
+                    constraints: const BoxConstraints.tightFor(
+                      width: 40,
+                      height: 40,
+                    ),
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.more_horiz, size: 20),
+                    onPressed: () {
+                      showMenuX(context, Offset.zero, [
+                        for (final item in tools.skip(shown.length))
+                          if (item.enabled && !item.loading)
+                            MenuEntry(
+                              text: item.title,
+                              isSelected: item.selected,
+                              onClick: item.onTap,
+                            ),
+                      ]);
+                    },
                   ),
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(Icons.more_horiz, size: 20),
-                  onPressed: () {
-                    showMenuX(context, Offset.zero, [
-                      for (final item in tools.skip(shown.length))
-                        if (item.enabled && !item.loading)
-                          MenuEntry(
-                            text: item.title,
-                            isSelected: item.selected,
-                            onClick: item.onTap,
-                          ),
-                    ]);
-                  },
                 ),
-              ),
-          ],
+            ],
+          ),
         );
       },
     );
@@ -901,6 +1158,7 @@ abstract final class SystemGlass {
       );
     }
 
+    final useGlass = LiquidGlass.active(context);
     Widget button = SizedBox(
       width: width,
       height: height,
@@ -909,10 +1167,18 @@ abstract final class SystemGlass {
         onLongPress: loading ? null : hold,
         style: TextButton.styleFrom(
           foregroundColor: foregroundColor,
-          backgroundColor: backgroundColor,
+          backgroundColor: useGlass ? Colors.transparent : backgroundColor,
           disabledForegroundColor: foregroundColor.withValues(alpha: 0.45),
-          disabledBackgroundColor: backgroundColor.withValues(alpha: 0.65),
-          side: BorderSide(color: borderColor, width: VeneraDesignTokens.hairline),
+          disabledBackgroundColor: useGlass
+              ? Colors.transparent
+              : backgroundColor.withValues(alpha: 0.65),
+          overlayColor: useGlass ? Colors.transparent : null,
+          side: useGlass
+              ? BorderSide.none
+              : BorderSide(
+                  color: borderColor,
+                  width: VeneraDesignTokens.hairline,
+                ),
           shape: isIconOnly ? const CircleBorder() : const StadiumBorder(),
           padding: isIconOnly
               ? EdgeInsets.zero
@@ -923,6 +1189,19 @@ abstract final class SystemGlass {
         child: content,
       ),
     );
+    if (useGlass) {
+      button = LiquidGlassInteractive(
+        capsule: true,
+        variant: highlighted
+            ? LiquidGlassVariant.prominent
+            : LiquidGlassVariant.regular,
+        tint: tint,
+        shadow: highlighted || isIconOnly,
+        grouped: true,
+        enabled: !loading && (action != null || hold != null),
+        child: button,
+      );
+    }
 
     final tooltipText = hint ?? (isIconOnly ? '' : title);
     if (tooltipText.isNotEmpty && isIconOnly) {
@@ -971,123 +1250,271 @@ abstract final class SystemGlass {
     if (labels.isEmpty) return const SizedBox.shrink();
     return Builder(
       builder: (context) {
-        final tokens = VeneraDesignTokens.of(context);
-        final scheme = Theme.of(context).colorScheme;
         if (stretch) {
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              color: tokens.controlSurface,
-              borderRadius: BorderRadius.circular(tokens.controlRadius),
-              border: Border.all(color: tokens.borderSubtle, width: 0.7),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(3),
-              child: Row(
-                children: [
-                  for (var i = 0; i < labels.length; i++)
-                    Expanded(
-                      child: Semantics(
-                        button: true,
-                        selected: i == selected,
-                        label: labels[i],
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(
-                            math.max(10, tokens.controlRadius - 3),
-                          ),
-                          onTap: () => pick(i),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            curve: Curves.easeOutCubic,
-                            height: 36,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: i == selected
-                                  ? scheme.surface
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(
-                                math.max(10, tokens.controlRadius - 3),
-                              ),
-                              boxShadow: i == selected
-                                  ? [
-                                      BoxShadow(
-                                        color: scheme.shadow.withValues(
-                                          alpha: 0.12,
-                                        ),
-                                        blurRadius: 3,
-                                        offset: const Offset(0, 1),
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                if (symbols != null &&
-                                    i < symbols.length &&
-                                    _glassIcon(symbols[i]) != null) ...[
-                                  Icon(
-                                    _glassIcon(symbols[i]),
-                                    size: 16,
-                                    color: i == selected
-                                        ? scheme.primary
-                                        : tokens.mutedText,
-                                  ),
-                                  const SizedBox(width: 4),
-                                ],
-                                Flexible(
-                                  child: Text(
-                                    labels[i],
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge
-                                        ?.copyWith(
-                                          color: i == selected
-                                              ? scheme.primary
-                                              : tokens.mutedText,
-                                          fontWeight: i == selected
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                        ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+          return _LiquidSegmentedStrip(
+            labels: labels,
+            selected: selected.clamp(0, labels.length - 1).toInt(),
+            onChanged: pick,
+            symbols: symbols,
           );
         }
-        return SizedBox(
-          height: 44,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            itemCount: labels.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (context, i) {
-              final icon = (symbols != null && i < symbols.length)
-                  ? _glassIcon(symbols[i])
-                  : null;
-              return Center(
-                child: VeneraChip(
-                  label: labels[i],
-                  selected: i == selected,
-                  leading: icon != null ? Icon(icon, size: 16) : null,
-                  onTap: () => pick(i),
-                ),
-              );
-            },
+        return BackdropGroup(
+          child: SizedBox(
+            height: 44,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: labels.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, i) {
+                final icon = (symbols != null && i < symbols.length)
+                    ? _glassIcon(symbols[i])
+                    : null;
+                return Center(
+                  child: VeneraChip(
+                    label: labels[i],
+                    selected: i == selected,
+                    leading: icon != null ? Icon(icon, size: 16) : null,
+                    onTap: () => pick(i),
+                  ),
+                );
+              },
+            ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Shared Liquid Glass segmented control with a live sliding optical crystal
+/// lens thumb (pure Flutter Impeller compositor, zero UiKitView).
+class _LiquidSegmentedStrip extends StatefulWidget {
+  const _LiquidSegmentedStrip({
+    required this.labels,
+    required this.selected,
+    required this.onChanged,
+    this.symbols,
+    this.itemKeys,
+  });
+
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onChanged;
+  final List<String>? symbols;
+  final List<Key?>? itemKeys;
+
+  @override
+  State<_LiquidSegmentedStrip> createState() => _LiquidSegmentedStripState();
+}
+
+class _LiquidSegmentedStripState extends State<_LiquidSegmentedStrip> {
+  bool _pressed = false;
+  Offset? _touch;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = VeneraDesignTokens.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final selected = widget.selected.clamp(0, widget.labels.length - 1).toInt();
+
+    if (!LiquidGlass.active(context)) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: tokens.controlSurface,
+          borderRadius: BorderRadius.circular(tokens.controlRadius),
+          border: Border.all(color: tokens.borderSubtle, width: 0.7),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: Row(
+            children: [
+              for (var i = 0; i < widget.labels.length; i++)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: i == selected,
+                    label: widget.labels[i],
+                    child: InkWell(
+                      key: widget.itemKeys != null && i < widget.itemKeys!.length
+                          ? widget.itemKeys![i]
+                          : null,
+                      borderRadius: BorderRadius.circular(13),
+                      onTap: () => widget.onChanged(i),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOutCubic,
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: i == selected
+                              ? scheme.surface
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(13),
+                          boxShadow: i == selected
+                              ? [
+                                  BoxShadow(
+                                    color: scheme.shadow.withValues(alpha: .12),
+                                    blurRadius: 3,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: _segmentLabel(context, i, selected, tokens, scheme),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return BackdropGroup(
+      child: SizedBox(
+        height: 44,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final trackWidth = constraints.hasBoundedWidth
+                ? constraints.maxWidth
+                : MediaQuery.sizeOf(context).width - 24;
+            final count = widget.labels.length;
+            final thumbWidth = math.max(0.0, (trackWidth - 8) / count);
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: LiquidGlassSurface(
+                    capsule: true,
+                    variant: LiquidGlassVariant.regular,
+                    grouped: true,
+                    shadow: true,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(end: selected.toDouble()),
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 300),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, pos, _) {
+                    return Positioned(
+                      left: 4 + pos * thumbWidth,
+                      top: 4,
+                      width: thumbWidth,
+                      height: 36,
+                      child: AnimatedScale(
+                        scale: _pressed && !reduceMotion ? 1.04 : 1.0,
+                        duration: reduceMotion
+                            ? Duration.zero
+                            : const Duration(milliseconds: 140),
+                        curve: Curves.easeOutCubic,
+                        child: LiquidGlassSurface(
+                          capsule: true,
+                          variant: LiquidGlassVariant.clear,
+                          tint: dark ? Colors.white : null,
+                          shadow: false,
+                          press: _pressed ? 0.85 : 0.0,
+                          touchGlobal: _touch,
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                Positioned.fill(
+                  left: 4,
+                  right: 4,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < count; i++)
+                        Expanded(
+                          child: Semantics(
+                            button: true,
+                            selected: i == selected,
+                            label: widget.labels[i],
+                            child: Listener(
+                              behavior: HitTestBehavior.translucent,
+                              onPointerDown: (e) => setState(() {
+                                _pressed = true;
+                                _touch = e.position;
+                              }),
+                              onPointerUp: (_) => setState(() => _pressed = false),
+                              onPointerCancel: (_) =>
+                                  setState(() => _pressed = false),
+                              child: GestureDetector(
+                                key: widget.itemKeys != null &&
+                                        i < widget.itemKeys!.length
+                                    ? widget.itemKeys![i]
+                                    : null,
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => widget.onChanged(i),
+                                child: Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                    ),
+                                    child: _segmentLabel(
+                                      context,
+                                      i,
+                                      selected,
+                                      tokens,
+                                      scheme,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _segmentLabel(
+    BuildContext context,
+    int i,
+    int selected,
+    VeneraDesignTokens tokens,
+    ColorScheme scheme,
+  ) {
+    final active = i == selected;
+    final icon = (widget.symbols != null && i < widget.symbols!.length)
+        ? _glassIcon(widget.symbols![i])
+        : null;
+    final color = active ? scheme.primary : tokens.mutedText;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 4),
+        ],
+        Flexible(
+          child: Text(
+            widget.labels[i],
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: color,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

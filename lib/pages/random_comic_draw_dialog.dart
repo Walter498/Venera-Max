@@ -402,37 +402,47 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
           40,
     );
     final scrollFooter = media.textScaler.scale(14) >= 21 || dialogHeight < 560;
-    return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
-      backgroundColor: colors.surface,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: SizedBox(
-          width: 640,
-          height: math.max(0, dialogHeight),
-          child: Column(
-            children: [
-              _buildHeader(),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
-                        child: _buildBody(media),
-                      ),
-                      if (scrollFooter) _buildFooter(),
-                    ],
-                  ),
+    final useGlass = LiquidGlass.active(context);
+    final dialogContent = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 640),
+      child: SizedBox(
+        width: 640,
+        height: math.max(0, dialogHeight),
+        child: Column(
+          children: [
+            _buildHeader(),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
+                      child: _buildBody(media),
+                    ),
+                    if (scrollFooter) _buildFooter(),
+                  ],
                 ),
               ),
-              if (!scrollFooter) _buildFooter(),
-            ],
-          ),
+            ),
+            if (!scrollFooter) _buildFooter(),
+          ],
         ),
       ),
+    );
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
+      backgroundColor: useGlass ? Colors.transparent : colors.surface,
+      elevation: useGlass ? 0 : null,
+      clipBehavior: useGlass ? Clip.none : Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: useGlass
+          ? LiquidGlassSurface(
+              borderRadius: BorderRadius.circular(28),
+              variant: LiquidGlassVariant.regular,
+              shadow: true,
+              child: Material(color: Colors.transparent, child: dialogContent),
+            )
+          : dialogContent,
     );
   }
 
@@ -517,6 +527,23 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
   }
 
   Widget _buildModeControls() {
+    if (LiquidGlass.active(context)) {
+      return VeneraSegmentedControl(
+        labels: ['Single draw'.tl, 'Choose from three'.tl],
+        symbols: const [
+          'rectangle.on.rectangle.angled',
+          'rectangle.split.3x1',
+        ],
+        itemKeys: const [
+          ValueKey('draw-mode-single'),
+          ValueKey('draw-mode-three'),
+        ],
+        selectedIndex: _drawCount == 3 ? 1 : 0,
+        onChanged: (i) {
+          if (!_loading && !_busy) _changeMode(i == 0 ? 1 : 3);
+        },
+      );
+    }
     return Wrap(
       spacing: 8,
       runSpacing: 4,
@@ -543,54 +570,59 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
 
   Widget _buildPoolControl() {
     final colors = Theme.of(context).colorScheme;
+    final ink = InkWell(
+      key: const ValueKey('draw-scope-toggle'),
+      borderRadius: BorderRadius.circular(LiquidGlass.active(context) ? 999 : 12),
+      splashColor: LiquidGlass.active(context) ? Colors.transparent : null,
+      highlightColor: LiquidGlass.active(context) ? Colors.transparent : null,
+      onTap: _busy ? null : () => setState(() => _showScope = !_showScope),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        child: Row(
+          children: [
+            Icon(Icons.tune_rounded, size: 18, color: colors.onSurfaceVariant),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '${_selectedFolder ?? 'All favorites'.tl} · ${_readingScopeLabel(_readingScope)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
+            const SizedBox(width: 8),
+            if (_loading)
+              const SizedBox.square(
+                dimension: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else
+              Text(
+                '${_candidates.length}',
+                style: TextStyle(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            const SizedBox(width: 4),
+            Icon(_showScope ? Icons.expand_less : Icons.expand_more, size: 20),
+          ],
+        ),
+      ),
+    );
+    if (LiquidGlass.active(context)) {
+      return LiquidGlassInteractive(
+        capsule: true,
+        variant: LiquidGlassVariant.regular,
+        shadow: false,
+        enabled: !_busy,
+        child: Material(color: Colors.transparent, child: ink),
+      );
+    }
     return Material(
       color: colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        key: const ValueKey('draw-scope-toggle'),
-        borderRadius: BorderRadius.circular(12),
-        onTap: _busy ? null : () => setState(() => _showScope = !_showScope),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-          child: Row(
-            children: [
-              Icon(
-                Icons.tune_rounded,
-                size: 18,
-                color: colors.onSurfaceVariant,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '${_selectedFolder ?? 'All favorites'.tl} · ${_readingScopeLabel(_readingScope)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (_loading)
-                const SizedBox.square(
-                  dimension: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              else
-                Text(
-                  '${_candidates.length}',
-                  style: TextStyle(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              const SizedBox(width: 4),
-              Icon(
-                _showScope ? Icons.expand_less : Icons.expand_more,
-                size: 20,
-              ),
-            ],
-          ),
-        ),
-      ),
+      child: ink,
     );
   }
 

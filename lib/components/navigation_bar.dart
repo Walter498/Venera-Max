@@ -272,15 +272,17 @@ class NaviPaneState extends State<NaviPane>
 
   Widget buildTop() {
     final tokens = VeneraDesignTokens.of(context);
-    final backgroundColor = SystemGlass.enabled
-        ? Theme.of(context).scaffoldBackgroundColor
+    final useGlass = LiquidGlass.active(context);
+    final backgroundColor = useGlass
+        ? Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.78)
         : App.isIOS
         ? tokens.glassSurface
         : tokens.contentSurface;
+    final actions = widget.paneActions;
     final bar = Material(
       color: backgroundColor,
       child: Container(
-        padding: const EdgeInsets.only(left: 16, right: 8),
+        padding: const EdgeInsets.only(left: 16, right: 12),
         height: _kTopBarHeight,
         width: double.infinity,
         child: Row(
@@ -296,29 +298,58 @@ class NaviPaneState extends State<NaviPane>
                 ),
               ),
             ),
-            for (var action in widget.paneActions)
-              Tooltip(
-                message: action.label,
-                child: IconButton(
-                  icon: Icon(action.icon),
-                  color: SystemGlass.enabled
-                      ? Theme.of(context).colorScheme.onSurface
-                      : tokens.mutedText,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 44,
-                    height: 44,
+            if (useGlass && actions.isNotEmpty)
+              BackdropGroup(
+                child: LiquidGlassSurface(
+                  capsule: true,
+                  variant: LiquidGlassVariant.regular,
+                  shadow: true,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var action in actions)
+                        Tooltip(
+                          message: action.label,
+                          child: IconButton(
+                            icon: Icon(action.icon, size: 21),
+                            color: Theme.of(context).colorScheme.onSurface,
+                            constraints: const BoxConstraints.tightFor(
+                              width: 40,
+                              height: 40,
+                            ),
+                            padding: EdgeInsets.zero,
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              overlayColor: Colors.transparent,
+                            ),
+                            onPressed: action.onTap,
+                          ),
+                        ),
+                    ],
                   ),
-                  padding: EdgeInsets.zero,
-                  onPressed: action.onTap,
                 ),
-              ),
+              )
+            else
+              for (var action in actions)
+                Tooltip(
+                  message: action.label,
+                  child: IconButton(
+                    icon: Icon(action.icon),
+                    color: tokens.mutedText,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 44,
+                      height: 44,
+                    ),
+                    padding: EdgeInsets.zero,
+                    onPressed: action.onTap,
+                  ),
+                ),
           ],
         ),
       ),
     );
-    return (App.isIOS && !SystemGlass.enabled)
-        ? BlurEffect(blur: tokens.blurSigma, child: bar)
-        : bar;
+    return App.isIOS ? BlurEffect(blur: tokens.blurSigma, child: bar) : bar;
   }
 
   Widget buildBottom() {

@@ -42,30 +42,32 @@ Widget sourceSelectorChips(BuildContext context, VoidCallback onChanged) {
       if (ComicSource.find(key) != null) (key, ComicSource.find(key)!),
   ];
   if (sources.isEmpty) return const SizedBox.shrink();
-  return SizedBox(
-    height: 44,
-    child: ListView.separated(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      itemCount: sources.length,
-      separatorBuilder: (_, _) => const SizedBox(width: 8),
-      itemBuilder: (context, i) {
-        final (key, source) = sources[i];
-        final selected =
-            (current is String && current == key) ||
-            (current == null && HomeSourceScope.currentKey == key);
-        return Center(
-          child: VeneraChip(
-            label: source.name,
-            selected: selected,
-            onTap: () {
-              appdata.settings['rankUpdatesSourceKey'] = key;
-              appdata.saveData();
-              onChanged();
-            },
-          ),
-        );
-      },
+  return BackdropGroup(
+    child: SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        itemCount: sources.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final (key, source) = sources[i];
+          final selected =
+              (current is String && current == key) ||
+              (current == null && HomeSourceScope.currentKey == key);
+          return Center(
+            child: VeneraChip(
+              label: source.name,
+              selected: selected,
+              onTap: () {
+                appdata.settings['rankUpdatesSourceKey'] = key;
+                appdata.saveData();
+                onChanged();
+              },
+            ),
+          );
+        },
+      ),
     ),
   );
 }

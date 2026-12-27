@@ -422,16 +422,43 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
 
     return Scaffold(
       floatingActionButton: showFAB
-          ? FloatingActionButton(
-              onPressed: () {
-                scrollController.animateTo(
-                  0,
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.ease,
-                );
-              },
-              child: const Icon(Icons.arrow_upward),
-            )
+          ? (LiquidGlass.active(context)
+                ? Tooltip(
+                    message: 'Top'.tl,
+                    child: SizedBox.square(
+                      dimension: 52,
+                      child: LiquidGlassInteractive(
+                        capsule: true,
+                        variant: LiquidGlassVariant.clear,
+                        shadow: true,
+                        child: IconButton(
+                          icon: const Icon(Icons.arrow_upward_rounded),
+                          color: Theme.of(context).colorScheme.onSurface,
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            overlayColor: Colors.transparent,
+                          ),
+                          onPressed: () {
+                            scrollController.animateTo(
+                              0,
+                              duration: const Duration(milliseconds: 200),
+                              curve: Curves.ease,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  )
+                : FloatingActionButton(
+                    onPressed: () {
+                      scrollController.animateTo(
+                        0,
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.ease,
+                      );
+                    },
+                    child: const Icon(Icons.arrow_upward),
+                  ))
           : null,
       body: RefreshIndicator(
         onRefresh: _refreshComicDetails,
@@ -1041,10 +1068,11 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     return SliverLazyToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
+        child: BackdropGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
@@ -1139,7 +1167,8 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
               const SizedBox(height: 12),
               _buildHistorySummary(),
             ],
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -2019,6 +2048,70 @@ class _ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final active = isActive ?? false;
+    if (LiquidGlass.active(context)) {
+      final fg = active
+          ? context.colorScheme.onPrimary
+          : context.colorScheme.onSurface;
+      return LiquidGlassInteractive(
+        capsule: true,
+        variant: active
+            ? LiquidGlassVariant.prominent
+            : LiquidGlassVariant.regular,
+        shadow: active,
+        grouped: true,
+        enabled: !(isLoading ?? false),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () {
+              if (!(isLoading ?? false)) {
+                onPressed();
+              }
+            },
+            onLongPress: onLongPressed,
+            borderRadius: BorderRadius.circular(999),
+            splashColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+            child: IconTheme.merge(
+              data: IconThemeData(size: 19, color: fg),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (isLoading ?? false)
+                        SizedBox(
+                          width: 19,
+                          height: 19,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 1.8,
+                            color: fg,
+                          ),
+                        )
+                      else
+                        active ? (activeIcon ?? icon) : icon,
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          text,
+                          softWrap: true,
+                          style: TextStyle(
+                            color: fg,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final foreground = active
         ? context.colorScheme.primary
         : context.colorScheme.onSurface;

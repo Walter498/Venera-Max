@@ -746,6 +746,45 @@ class _NormalComicChaptersState extends State<_NormalComicChapters>
                   epKey,
                 );
                 bool isSelected = selected.contains(epKey) || _locatedChapter == i;
+                final useGlass = LiquidGlass.active(context);
+                final tileInk = InkWell(
+                  onTap: () =>
+                      selectMode ? toggleSelect(epKey) : state.read(i + 1),
+                  onLongPress: selectMode
+                      ? null
+                      : () {
+                          enterSelectMode();
+                          toggleSelect(epKey);
+                        },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: ChapterTextContent(
+                      title: value,
+                      metadata: metadata,
+                      titleColor: isSelected
+                          ? (useGlass
+                                ? context.colorScheme.onPrimary
+                                : context.colorScheme.onPrimaryContainer)
+                          : visited
+                          ? context.colorScheme.outline
+                          : null,
+                    ),
+                  ),
+                );
+                if (useGlass) {
+                  return Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: LiquidGlassSurface(
+                      borderRadius: BorderRadius.circular(12),
+                      variant: isSelected
+                          ? LiquidGlassVariant.prominent
+                          : LiquidGlassVariant.subtle,
+                      shadow: false,
+                      child: Material(color: Colors.transparent, child: tileInk),
+                    ),
+                  );
+                }
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
                   child: Material(
@@ -753,26 +792,7 @@ class _NormalComicChaptersState extends State<_NormalComicChapters>
                         ? context.colorScheme.primaryContainer
                         : context.colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(10),
-                    child: InkWell(
-                      onTap: () =>
-                          selectMode ? toggleSelect(epKey) : state.read(i + 1),
-                      onLongPress: selectMode
-                          ? null
-                          : () {
-                              enterSelectMode();
-                              toggleSelect(epKey);
-                            },
-                      borderRadius: BorderRadius.circular(10),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: ChapterTextContent(
-                          title: value, metadata: metadata,
-                          titleColor: isSelected
-                              ? context.colorScheme.onPrimaryContainer
-                              : visited ? context.colorScheme.outline : null,
-                        ),
-                      ),
-                    ),
+                    child: tileInk,
                   ),
                 );
               }),
@@ -1177,6 +1197,52 @@ class _GroupedComicChaptersState extends State<_GroupedComicChapters>
                       _history!.readEpisode.contains(rawIndex);
                 }
                 bool isSelected = selected.contains(groupedIndex) || _locatedChapter == i;
+                final useGlass = LiquidGlass.active(context);
+                final tileInk = InkWell(
+                  onTap: () => selectMode
+                      ? toggleSelect(groupedIndex)
+                      : state.read(chapterIndex + 1),
+                  onLongPress: selectMode
+                      ? null
+                      : () {
+                          enterSelectMode();
+                          toggleSelect(groupedIndex);
+                        },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Center(
+                      child: Text(
+                        value,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isSelected
+                              ? (useGlass
+                                    ? context.colorScheme.onPrimary
+                                    : context.colorScheme.onPrimaryContainer)
+                              : visited
+                              ? context.colorScheme.outline
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+                if (useGlass) {
+                  return Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: LiquidGlassSurface(
+                      borderRadius: BorderRadius.circular(12),
+                      variant: isSelected
+                          ? LiquidGlassVariant.prominent
+                          : LiquidGlassVariant.subtle,
+                      shadow: false,
+                      child: Material(color: Colors.transparent, child: tileInk),
+                    ),
+                  );
+                }
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
                   child: Material(
@@ -1184,36 +1250,7 @@ class _GroupedComicChaptersState extends State<_GroupedComicChapters>
                         ? context.colorScheme.primaryContainer
                         : context.colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(10),
-                    child: InkWell(
-                      onTap: () => selectMode
-                          ? toggleSelect(groupedIndex)
-                          : state.read(chapterIndex + 1),
-                      onLongPress: selectMode
-                          ? null
-                          : () {
-                              enterSelectMode();
-                              toggleSelect(groupedIndex);
-                            },
-                      borderRadius: BorderRadius.circular(10),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Center(
-                          child: Text(
-                            value,
-                            maxLines: 1,
-                            textAlign: TextAlign.center,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: isSelected
-                                  ? context.colorScheme.onPrimaryContainer
-                                  : visited
-                                  ? context.colorScheme.outline
-                                  : null,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    child: tileInk,
                   ),
                 );
               }),

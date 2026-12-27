@@ -20,6 +20,80 @@ class Select extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
+    final inner = InkWell(
+      borderRadius: BorderRadius.circular(tokens.controlRadius),
+      splashColor: LiquidGlass.active(context) ? Colors.transparent : null,
+      highlightColor: LiquidGlass.active(context) ? Colors.transparent : null,
+      onTap: () {
+        if (SystemGlass.forContext(context)) {
+          SystemGlass.choose(
+            context,
+            current ?? '',
+            values,
+            selected: values.indexOf(current ?? ''),
+          ).then((i) {
+            if (i != null && context.mounted) onTap?.call(i);
+          });
+          return;
+        }
+        var renderBox = context.findRenderObject() as RenderBox;
+        var offset = renderBox.localToGlobal(Offset.zero);
+        var size = renderBox.size;
+        showMenu(
+          context: context,
+          useRootNavigator: true,
+          constraints: BoxConstraints(
+            minWidth: size.width,
+            maxWidth: size.width,
+          ),
+          position: RelativeRect.fromLTRB(
+            offset.dx,
+            offset.dy + size.height + 4,
+            offset.dx + size.height + 2,
+            offset.dy,
+          ),
+          items: values
+              .map(
+                (e) => PopupMenuItem(
+                  height: App.isMobile ? 46 : 40,
+                  value: e,
+                  child: Text(e),
+                ),
+              )
+              .toList(),
+        ).then((value) {
+          if (value != null) {
+            onTap?.call(values.indexOf(value));
+          }
+        });
+      },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: minWidth != null ? (minWidth! - 32) : 0,
+            ),
+            child: Text(current ?? ' ', style: ts.s14),
+          ),
+          const SizedBox(width: 8),
+          Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 20,
+            color: tokens.mutedText,
+          ),
+        ],
+      ).padding(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+    );
+    if (LiquidGlass.active(context)) {
+      return LiquidGlassInteractive(
+        capsule: true,
+        variant: LiquidGlassVariant.regular,
+        shadow: false,
+        grouped: true,
+        child: Material(color: Colors.transparent, child: inner),
+      );
+    }
     return Container(
       decoration: BoxDecoration(
         color: tokens.controlSurface,
@@ -29,60 +103,7 @@ class Select extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(tokens.controlRadius),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(tokens.controlRadius),
-        onTap: () {
-          if (SystemGlass.forContext(context)) {
-            SystemGlass.choose(context, current ?? '', values,
-              selected: values.indexOf(current ?? '')).then((i) {
-                if (i != null && context.mounted) onTap?.call(i);
-              });
-            return;
-          }
-          var renderBox = context.findRenderObject() as RenderBox;
-          var offset = renderBox.localToGlobal(Offset.zero);
-          var size = renderBox.size;
-          showMenu(
-            context: context,
-            useRootNavigator: true,
-            constraints: BoxConstraints(
-              minWidth: size.width,
-              maxWidth: size.width,
-            ),
-            position: RelativeRect.fromLTRB(
-              offset.dx,
-              offset.dy + size.height + 4,
-              offset.dx + size.height + 2,
-              offset.dy,
-            ),
-            items: values
-                .map((e) => PopupMenuItem(
-                      height: App.isMobile ? 46 : 40,
-                      value: e,
-                      child: Text(e),
-                    ))
-                .toList(),
-          ).then((value) {
-            if (value != null) {
-              onTap?.call(values.indexOf(value));
-            }
-          });
-        },
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: minWidth != null ? (minWidth! - 32) : 0,
-              ),
-              child: Text(current ?? ' ', style: ts.s14),
-            ),
-            const SizedBox(width: 8),
-            Icon(Icons.keyboard_arrow_down_rounded,
-                size: 20, color: tokens.mutedText),
-          ],
-        ).padding(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
-      ),
+      child: inner,
     );
   }
 }
@@ -279,6 +300,35 @@ class OptionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final scheme = context.colorScheme;
+    if (LiquidGlass.active(context)) {
+      return LiquidGlassInteractive(
+        capsule: true,
+        variant: isSelected
+            ? LiquidGlassVariant.prominent
+            : LiquidGlassVariant.regular,
+        shadow: false,
+        grouped: true,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(tokens.pillRadius),
+            splashColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: isSelected ? scheme.onPrimary : scheme.onSurface,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return AnimatedContainer(
       duration: _fastAnimationDuration,
       decoration: BoxDecoration(
