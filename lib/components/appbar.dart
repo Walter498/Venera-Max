@@ -1292,6 +1292,7 @@ class _SliverSearchBarDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
+    final tokens = VeneraDesignTokens.of(context);
     return Container(
       height: _kAppBarHeight + topPadding,
       width: double.infinity,
@@ -1306,47 +1307,96 @@ class _SliverSearchBarDelegate extends SliverPersistentHeaderDelegate {
       ),
       child: Row(
         children: [
-          const SizedBox(width: 8),
-          SystemGlass.enabled ? LiquidIconButton(icon:const Icon(Icons.arrow_back_ios_new),tooltip:'Back'.tl,onPressed:()=>Navigator.maybePop(context)) : const BackButton(),
+          const SizedBox(width: 4),
+          Tooltip(
+            message: 'Back'.tl,
+            child: LiquidIconButton(
+              constraints: const BoxConstraints.tightFor(width: 40, height: 44),
+              padding: EdgeInsets.zero,
+              icon: Icon(
+                App.isIOS
+                    ? Icons.arrow_back_ios_new_rounded
+                    : Icons.arrow_back_rounded,
+                size: App.isIOS ? 20 : 22,
+              ),
+              onPressed: () => Navigator.maybePop(context),
+            ),
+          ),
+          const SizedBox(width: 2),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: LiquidTextField(
-                textInputAction:TextInputAction.search,
-                focusNode: focusNode,
-                controller: editingController,
-                contextMenuBuilder: veneraTextContextMenuBuilder,
-                decoration: InputDecoration(
-                  hintText: "Search".tl,
-                  border: InputBorder.none,
+            child: Container(
+              height: 40,
+              decoration: BoxDecoration(
+                color: tokens.controlSurface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: tokens.borderSubtle,
+                  width: VeneraDesignTokens.hairline,
                 ),
-                onSubmitted: (text) {
-                  controller.onSearch?.call(text);
-                },
-                onChanged: (value) {
-                  controller.currentText = value;
-                  onChanged?.call(value);
-                },
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: LiquidTextField(
+                      textInputAction: TextInputAction.search,
+                      focusNode: focusNode,
+                      controller: editingController,
+                      contextMenuBuilder: veneraTextContextMenuBuilder,
+                      decoration: InputDecoration(
+                        hintText: "Search".tl,
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                      ),
+                      onSubmitted: (text) {
+                        controller.onSearch?.call(text);
+                      },
+                      onChanged: (value) {
+                        controller.currentText = value;
+                        onChanged?.call(value);
+                      },
+                    ),
+                  ),
+                  ListenableBuilder(
+                    listenable: editingController,
+                    builder: (context, child) {
+                      if (editingController.text.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: LiquidIconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 32,
+                            height: 32,
+                          ),
+                          iconSize: 18,
+                          tooltip: 'Clear'.tl,
+                          icon: const Icon(Icons.clear_rounded),
+                          onPressed: () {
+                            editingController.clear();
+                            controller.currentText = '';
+                            onChanged?.call("");
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 2),
+                ],
               ),
             ),
           ),
-          ListenableBuilder(
-            listenable: editingController,
-            builder: (context, child) {
-              return editingController.text.isEmpty
-                  ? const SizedBox()
-                  : LiquidIconButton(
-                      iconSize: 20,
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        editingController.clear();
-                        onChanged?.call("");
-                      },
-                    );
-            },
-          ),
-          if (action != null) action!,
-          const SizedBox(width: 8),
+          if (action != null) ...[
+            const SizedBox(width: 2),
+            action!,
+          ],
+          const SizedBox(width: 4),
         ],
       ),
     );
@@ -1433,6 +1483,7 @@ class _SearchBarState extends State<AppSearchBar> with _SearchBarMixin {
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
+    final tokens = VeneraDesignTokens.of(context);
     return Container(
       height: _kAppBarHeight + topPadding,
       width: double.infinity,
@@ -1446,42 +1497,91 @@ class _SearchBarState extends State<AppSearchBar> with _SearchBarMixin {
       ),
       child: Row(
         children: [
-          const SizedBox(width: 8),
-          SystemGlass.enabled ? LiquidIconButton(icon:const Icon(Icons.arrow_back_ios_new),tooltip:'Back'.tl,onPressed:()=>Navigator.maybePop(context)) : const BackButton(),
+          const SizedBox(width: 4),
+          Tooltip(
+            message: 'Back'.tl,
+            child: LiquidIconButton(
+              constraints: const BoxConstraints.tightFor(width: 40, height: 44),
+              padding: EdgeInsets.zero,
+              icon: Icon(
+                App.isIOS
+                    ? Icons.arrow_back_ios_new_rounded
+                    : Icons.arrow_back_rounded,
+                size: App.isIOS ? 20 : 22,
+              ),
+              onPressed: () => Navigator.maybePop(context),
+            ),
+          ),
+          const SizedBox(width: 2),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: LiquidTextField(
-                textInputAction:TextInputAction.search,
-                controller: _editingController,
-                contextMenuBuilder: veneraTextContextMenuBuilder,
-                decoration: InputDecoration(
-                  hintText: "Search".tl,
-                  border: InputBorder.none,
+            child: Container(
+              height: 40,
+              decoration: BoxDecoration(
+                color: tokens.controlSurface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: tokens.borderSubtle,
+                  width: VeneraDesignTokens.hairline,
                 ),
-                onChanged: (value) => _controller.currentText = value,
-                onSubmitted: (text) {
-                  _controller.onSearch?.call(text);
-                },
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: LiquidTextField(
+                      textInputAction: TextInputAction.search,
+                      controller: _editingController,
+                      contextMenuBuilder: veneraTextContextMenuBuilder,
+                      decoration: InputDecoration(
+                        hintText: "Search".tl,
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                      ),
+                      onChanged: (value) => _controller.currentText = value,
+                      onSubmitted: (text) {
+                        _controller.onSearch?.call(text);
+                      },
+                    ),
+                  ),
+                  ListenableBuilder(
+                    listenable: _editingController,
+                    builder: (context, child) {
+                      if (_editingController.text.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: LiquidIconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 32,
+                            height: 32,
+                          ),
+                          iconSize: 18,
+                          tooltip: 'Clear'.tl,
+                          icon: const Icon(Icons.clear_rounded),
+                          onPressed: () {
+                            _editingController.clear();
+                            _controller.currentText = '';
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 2),
+                ],
               ),
             ),
           ),
-          ListenableBuilder(
-            listenable: _editingController,
-            builder: (context, child) {
-              return _editingController.text.isEmpty
-                  ? const SizedBox()
-                  : LiquidIconButton(
-                      iconSize: 20,
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        _editingController.clear();
-                      },
-                    );
-            },
-          ),
-          if (widget.action != null) widget.action!,
-          const SizedBox(width: 8),
+          if (widget.action != null) ...[
+            const SizedBox(width: 2),
+            widget.action!,
+          ],
+          const SizedBox(width: 4),
         ],
       ),
     );

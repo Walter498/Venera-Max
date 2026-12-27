@@ -271,27 +271,16 @@ class NaviPaneState extends State<NaviPane>
   }
 
   Widget buildTop() {
-    if (SystemGlass.enabled) {
-      final entries = widget.paneActions;
-      return SizedBox(height: _kTopBarHeight, child: Row(children: [
-        const SizedBox(width:16),
-        Expanded(child: Text(widget.paneItems[currentPage].label, maxLines:1,
-          overflow:TextOverflow.ellipsis,style:Theme.of(context).textTheme.headlineLarge)),
-        if (entries.isNotEmpty) SizedBox(height:_kTopBarHeight, width: math.min(entries.length * 48.0 + 8.0, math.max(0.0,MediaQuery.sizeOf(context).width - 108.0)), child:GlassNode({
-          'kind':'tools', 'labels':[for(final e in entries)e.label],
-          'symbols':[for(final e in entries) switch(e.icon){
-            Icons.search => 'magnifyingglass', Icons.style_outlined => 'shuffle',
-            Icons.assignment_outlined => 'checklist', Icons.settings => 'gearshape',
-            _ => 'ellipsis',
-          }],
-        },pick:(i)=>entries[i].onTap())),
-      ]));
-    }
     final tokens = VeneraDesignTokens.of(context);
+    final backgroundColor = SystemGlass.enabled
+        ? Theme.of(context).scaffoldBackgroundColor
+        : App.isIOS
+        ? tokens.glassSurface
+        : tokens.contentSurface;
     final bar = Material(
-      color: App.isIOS ? tokens.glassSurface : tokens.contentSurface,
+      color: backgroundColor,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.only(left: 16, right: 8),
         height: _kTopBarHeight,
         width: double.infinity,
         child: Row(
@@ -312,7 +301,14 @@ class NaviPaneState extends State<NaviPane>
                 message: action.label,
                 child: IconButton(
                   icon: Icon(action.icon),
-                  color: tokens.mutedText,
+                  color: SystemGlass.enabled
+                      ? Theme.of(context).colorScheme.onSurface
+                      : tokens.mutedText,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 44,
+                    height: 44,
+                  ),
+                  padding: EdgeInsets.zero,
                   onPressed: action.onTap,
                 ),
               ),
@@ -320,7 +316,7 @@ class NaviPaneState extends State<NaviPane>
         ),
       ),
     );
-    return App.isIOS
+    return (App.isIOS && !SystemGlass.enabled)
         ? BlurEffect(blur: tokens.blurSigma, child: bar)
         : bar;
   }
@@ -861,41 +857,70 @@ class _NaviMainViewState extends State<_NaviMainView> {
   @override
   Widget build(BuildContext context) {
     var shouldShowAppBar = state.controller.value < 2;
+    final media = MediaQuery.of(context);
+    final bottomInsetForContent = (App.isIOS && shouldShowAppBar)
+        ? math.max(0.0, state.bottomBarHeight - media.viewInsets.bottom)
+        : media.padding.bottom;
     final topAndContent = Column(
       children: [
         if (shouldShowAppBar) state.buildTop().paddingTop(context.padding.top),
         Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeTop: shouldShowAppBar,
-            removeBottom: App.isIOS && shouldShowAppBar,
-            // Keep the page slot tight to the main pane width.  The default
-            // AnimatedSwitcher layout is intentionally intrinsic/centered;
-            // without an explicit width constraint a page whose content has a
-            // natural max width can leave a large unused area on wide desktop
-            // windows (the home feed is the most visible example).
-            // Keep content under the translucent navigation material. Reserving
-            // 88px here made the native blur sample an empty, solid rectangle.
-            child: SizedBox.expand(
-              child: SystemGlass.enabled ? state.buildMainViewContent() : AnimatedSwitcher(
-                duration: _fastAnimationDuration,
-                child: state.buildMainViewContent(),
+          child: MediaQuery(
+            data: media.copyWith(
+              padding: media.padding.copyWith(
+                top: shouldShowAppBar ? 0 : media.padding.top,
+                bottom: bottomInsetForContent,
               ),
+            ),
+            // Keep the page slot tight to the main pane width and let scroll
+            // content glide underneath the floating iOS Liquid Glass tab bar,
+            // while propagating bottomBarHeight through MediaQuery.padding so
+            // scrollable tails and SafeArea footers clear the bar cleanly.
+            child: SizedBox.expand(
+              child: App.isIOS
+                  ? state.buildMainViewContent()
+                  : AnimatedSwitcher(
+                      duration: _fastAnimationDuration,
+                      child: state.buildMainViewContent(),
+                    ),
             ),
           ),
         ),
       ],
     );
 
-    // Reserve the actual tab-bar + home-indicator rectangle for every page.
-    // A child Scaffold (FAB/editor/selection footer) must never lay out beneath
-    // UIKit's overlay; fixing individual FAB margins misses other controls.
     if (App.isIOS && shouldShowAppBar) {
+      final bg = Theme.of(context).scaffoldBackgroundColor;
       return Stack(
         fit: StackFit.expand,
         children: [
-          ColoredBox(color:Theme.of(context).scaffoldBackgroundColor,
-            child:Padding(padding:EdgeInsets.only(bottom:state.bottomBarHeight),child:topAndContent)),
+          ColoredBox(color: bg, child: topAndContent),
+          if (SystemGlass.enabled)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: state.bottomBarHeight + 28,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  key: const ValueKey('liquid-tab-bar-scrim'),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        bg.withValues(alpha: 0),
+                        bg.withValues(alpha: 0.06),
+                        bg.withValues(alpha: 0.22),
+                        bg.withValues(alpha: 0.56),
+                        bg.withValues(alpha: 0.84),
+                      ],
+                      stops: const [0.0, 0.24, 0.52, 0.78, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           Positioned(
             left: 0,
             right: 0,

@@ -355,7 +355,9 @@ class _CategoriesPageState extends State<CategoriesPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (SystemGlass.platformViewsEnabled) return _nativePage();
+    if (SystemGlass.enabled && SystemGlass.platformViewsEnabled) {
+      return _nativePage();
+    }
     return Material(
       child: SmoothCustomScrollView(
         controller: _scroll,
@@ -386,6 +388,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
               forceColumns: 4,
             ),
           SliverToBoxAdapter(child: _buildFooter()),
+          SliverPadding(padding: EdgeInsets.only(bottom: context.padding.bottom + 12)),
         ],
       ),
     );

@@ -28,7 +28,13 @@ Future<FavoriteItem?> showRandomComicDrawDialog(BuildContext context) {
 }
 
 class RandomComicDrawDialog extends StatefulWidget {
-  const RandomComicDrawDialog({super.key});
+  const RandomComicDrawDialog({super.key, this.loader});
+
+  /// Optional test loader returning `(folders, comics)` without touching SQLite.
+  final Future<({List<String> folders, List<FavoriteItem> comics})> Function(
+    String? folder,
+  )?
+  loader;
 
   @override
   State<RandomComicDrawDialog> createState() => _RandomComicDrawDialogState();
@@ -148,16 +154,27 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
       _resetHand(resetRound: true);
     });
     try {
-      final manager = LocalFavoritesManager();
-      _folders = manager.folderNames;
-      final available = randomComicAvailableFolder(_selectedFolder, _folders);
-      if (available != _selectedFolder) {
-        _selectedFolder = available;
-        _persistSelection();
+      final List<FavoriteItem> comics;
+      if (widget.loader != null) {
+        final loaded = await widget.loader!(_selectedFolder);
+        _folders = loaded.folders;
+        final available = randomComicAvailableFolder(_selectedFolder, _folders);
+        if (available != _selectedFolder) {
+          _selectedFolder = available;
+        }
+        comics = loaded.comics;
+      } else {
+        final manager = LocalFavoritesManager();
+        _folders = manager.folderNames;
+        final available = randomComicAvailableFolder(_selectedFolder, _folders);
+        if (available != _selectedFolder) {
+          _selectedFolder = available;
+          _persistSelection();
+        }
+        comics = _selectedFolder == null
+            ? await manager.getAllComicsAsync()
+            : await manager.getFolderComicsAsync(_selectedFolder!);
       }
-      final comics = _selectedFolder == null
-          ? await manager.getAllComicsAsync()
-          : await manager.getFolderComicsAsync(_selectedFolder!);
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _loadedComics = comics;
@@ -500,8 +517,6 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
   }
 
   Widget _buildModeControls() {
-    if(SystemGlass.enabled)return SystemGlass.strip(['Single draw'.tl,'Choose from three'.tl],_drawCount==3?1:0,
-      (i){if(!_loading&&!_busy)_changeMode(i==0?1:3);},symbols:const ['rectangle.on.rectangle.angled','rectangle.split.3x1'],stretch:true);
     return Wrap(
       spacing: 8,
       runSpacing: 4,
@@ -528,9 +543,6 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
 
   Widget _buildPoolControl() {
     final colors = Theme.of(context).colorScheme;
-    if(SystemGlass.enabled)return SystemGlass.button(context,
-      '${_selectedFolder??'All favorites'.tl} · ${_readingScopeLabel(_readingScope)} · ${_candidates.length}',
-      _busy?null:()=>setState(()=>_showScope=!_showScope),symbol:'slider.horizontal.3',width:double.infinity);
     return Material(
       color: colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(12),
@@ -584,17 +596,6 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
 
   Widget _buildScopeControls() {
     final disabled = _loading || _busy;
-    if(SystemGlass.enabled)return Padding(padding:const EdgeInsets.only(top:10),child:Column(
-      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      SystemGlass.button(context,_selectedFolder??'All favorites'.tl,null,width:double.infinity,symbol:'folder',
-        labels:['All favorites'.tl,..._folders],index:_selectedFolder==null?0:_folders.indexOf(_selectedFolder!)+1,
-        pick:disabled?null:(i){final folder=i==0?null:_folders[i-1];if(folder==_selectedFolder)return;
-          _selectedFolder=folder;_persistSelection();_loadSelectionScope();}),
-      const SizedBox(height:6),
-      SystemGlass.button(context,_readingScopeLabel(_readingScope),null,width:double.infinity,symbol:'book',
-        labels:RandomComicReadingScope.values.map(_readingScopeLabel).toList(),index:RandomComicReadingScope.values.indexOf(_readingScope),
-        pick:disabled?null:(i){setState((){_readingScope=RandomComicReadingScope.values[i];_applyReadingScope();});_persistSelection();}),
-    ]));
     final folderField = DropdownButtonFormField<String?>(
       key: const ValueKey('draw-folder'),
       initialValue: randomComicAvailableFolder(_selectedFolder, _folders),

@@ -20,8 +20,6 @@ class Select extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
-    if(SystemGlass.forContext(context))return SystemGlass.button(context,current??'',null,
-      symbol:'chevron.down',labels:values,index:values.indexOf(current??''),pick:onTap);
     return Container(
       decoration: BoxDecoration(
         color: tokens.controlSurface,
@@ -281,7 +279,6 @@ class OptionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final scheme = context.colorScheme;
-    if (SystemGlass.forContext(context)) return SystemGlass.button(context,text,onTap,active:isSelected);
     return AnimatedContainer(
       duration: _fastAnimationDuration,
       decoration: BoxDecoration(

@@ -20,10 +20,10 @@ jobs:
           architecture: x64
           cache: true
       - run: flutter pub get
-      - name: Exercise single-compositor pages, focus, plain sources and avatar routing
+      - name: Exercise native liquid architecture, single-layer scroll, and merged search
         run: |
           set -o pipefail
-          flutter test test/native_liquid_scope_3016_test.dart test/merged_search_test.dart --reporter expanded 2>&1 | tee compositor-test.log
+          flutter test test/native_liquid_architecture_test.dart test/merged_search_test.dart --reporter expanded 2>&1 | tee compositor-test.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

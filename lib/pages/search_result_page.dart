@@ -495,11 +495,14 @@ class _SearchResultPageState extends State<SearchResultPage> {
     await showModalBottomSheet(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (sheet) => StatefulBuilder(
         builder: (context, setSheet) {
-          return SizedBox(
-            height: context.height * .68,
-            child: Column(children: [
+          return SafeArea(
+            top: false,
+            child: SizedBox(
+              height: context.height * .68,
+              child: Column(children: [
               ListTile(
                 title: Text("Filter by tag".tl),
                 subtitle: Text("Source categories".tl),
@@ -582,7 +585,8 @@ class _SearchResultPageState extends State<SearchResultPage> {
                   ),
                 ),
               ),
-            ]),
+              ]),
+            ),
           );
         },
       ),
@@ -590,32 +594,46 @@ class _SearchResultPageState extends State<SearchResultPage> {
   }
 
   Widget buildAction() {
+    const buttonConstraints = BoxConstraints.tightFor(width: 40, height: 44);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!_authorMode || _loadedCount > 0) Tooltip(
-          message: "Multi-Select".tl,
-          child: LiquidIconButton(
-            icon: const Icon(Icons.checklist),
-            onPressed: () => _enterSelection?.call(),
-          ),
-        ),
-        if (!_authorMode) Tooltip(
-          message: "Filter by tag".tl,
-          child: LiquidIconButton(
-            icon: Badge(
-              isLabelVisible: _tagFilter.isNotEmpty,
-              label: Text('${_tagFilter.length}'),
-              child: const Icon(Icons.filter_alt_outlined),
+        if (!_authorMode || _loadedCount > 0)
+          Tooltip(
+            message: "Multi-Select".tl,
+            child: LiquidIconButton(
+              constraints: buttonConstraints,
+              padding: EdgeInsets.zero,
+              iconSize: 22,
+              icon: const Icon(Icons.checklist),
+              onPressed: () => _enterSelection?.call(),
             ),
-            onPressed: _showTagFilter,
           ),
-        ),
-        if (!_authorMode || (_searchData?.searchOptions?.isNotEmpty ?? false)) Tooltip(
-          message: "Settings".tl,
-          child: LiquidIconButton(
-            icon: const Icon(Icons.tune_outlined),
-            onPressed: () async {
+        if (!_authorMode)
+          Tooltip(
+            message: "Filter by tag".tl,
+            child: LiquidIconButton(
+              constraints: buttonConstraints,
+              padding: EdgeInsets.zero,
+              iconSize: 22,
+              icon: Badge(
+                isLabelVisible: _tagFilter.isNotEmpty,
+                offset: const Offset(4, -4),
+                label: Text('${_tagFilter.length}'),
+                child: const Icon(Icons.filter_alt_outlined),
+              ),
+              onPressed: _showTagFilter,
+            ),
+          ),
+        if (!_authorMode || (_searchData?.searchOptions?.isNotEmpty ?? false))
+          Tooltip(
+            message: "Settings".tl,
+            child: LiquidIconButton(
+              constraints: buttonConstraints,
+              padding: EdgeInsets.zero,
+              iconSize: 22,
+              icon: const Icon(Icons.tune_outlined),
+              onPressed: () async {
               if (suggestionOverlay != null) {
                 suggestionsController.remove();
               }

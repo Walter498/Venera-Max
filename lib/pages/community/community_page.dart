@@ -36,32 +36,16 @@ class _CommunityPageState extends State<CommunityPage>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = VeneraDesignTokens.of(context);
     return Scaffold(
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: tokens.controlSurface,
-              borderRadius: BorderRadius.circular(tokens.controlRadius),
-              border: Border.all(color: tokens.borderSubtle, width: .7),
-            ),
-            child: SystemGlass.enabled ? AnimatedBuilder(animation:_tabs,builder:(context,_)=>
-                SystemGlass.strip([for(final entry in _kSections) entry[1] as String],_tabs.index,(i)=>_tabs.animateTo(i),stretch:true)) : TabBar(
-              controller: _tabs,
-              indicator: BoxDecoration(
-                color: context.colorScheme.primary.withValues(alpha: .16),
-                borderRadius: BorderRadius.circular(13),
-              ),
-              indicatorSize: TabBarIndicatorSize.tab,
-              dividerColor: Colors.transparent,
-              labelColor: context.colorScheme.primary,
-              unselectedLabelColor: tokens.mutedText,
-              labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-              tabs: [for (final s in _kSections) Tab(text: s[1] as String)],
+          child: AnimatedBuilder(
+            animation: _tabs,
+            builder: (context, _) => VeneraSegmentedControl(
+              labels: [for (final entry in _kSections) entry[1] as String],
+              selectedIndex: _tabs.index,
+              onChanged: (i) => _tabs.animateTo(i),
             ),
           ),
         ),
@@ -283,8 +267,7 @@ class _PostListViewState extends State<PostListView> {
       ]);
     }
     return Scaffold(
-      floatingActionButton: SystemGlass.enabled ? SystemGlass.button(context,'发帖',_openCreatePost,
-        symbol:'square.and.pencil',primary:true,height:48) : FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: _openCreatePost,
         label: const Text('發帖'),
         elevation: 0,
@@ -301,7 +284,12 @@ class _PostListViewState extends State<PostListView> {
         onRefresh: _refresh,
         child: ListView.builder(
           controller: _scroll,
-          padding: const EdgeInsets.all(8),
+          padding: EdgeInsets.fromLTRB(
+            8,
+            8,
+            8,
+            8 + context.padding.bottom + 64,
+          ),
           itemCount: _posts.length + 1,
           itemBuilder: (context, index) {
             if (index == _posts.length) {

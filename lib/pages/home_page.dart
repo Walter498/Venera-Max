@@ -175,23 +175,20 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   bool editMode = false;
-  int _browseRevision=0;
-  final _browseScroll=ScrollController();
-  void _refreshBrowse(){
-    if(_browseScroll.hasClients)_browseScroll.jumpTo(0);
-    setState(()=>_browseRevision++);
+  int _browseRevision = 0;
+  final _browseScroll = ScrollController();
+
+  void _refreshBrowse() {
+    if (_browseScroll.hasClients) _browseScroll.jumpTo(0);
+    setState(() => _browseRevision++);
   }
 
-  final _nativeData=<Listenable>[HistoryManager(),ReadLaterManager(),LocalManager(),
-    TranslationStore(),ImageTranslationService.instance,ComicCollectionStore.changes,DataSync()];
-  void _nativeChanged(){if(mounted&&SystemGlass.enabled&&!editMode)setState((){});}
   late List<HomeSectionConfig> layout;
 
   @override
   void initState() {
     layout = normalizeHomeLayout();
     appdata.settings.addListener(_onSettingsChanged);
-    for(final owner in _nativeData){owner.addListener(_nativeChanged);}
     super.initState();
   }
 
@@ -199,12 +196,8 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     _browseScroll.dispose();
     appdata.settings.removeListener(_onSettingsChanged);
-    _releaseNativeData();
     super.dispose();
   }
-
-  // Native-only shelf subscriptions live exactly as long as the HomePage.
-  void _releaseNativeData(){for(final owner in _nativeData){owner.removeListener(_nativeChanged);}}
 
   void _onSettingsChanged() {
     // Re-read the layout when settings change (e.g. edited from the Appearance
@@ -287,7 +280,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildHomeTabs() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+      padding: EdgeInsets.fromLTRB(12, context.padding.top + 4, 12, 6),
       child: VeneraSegmentedControl(
         labels: const ['首页', '更新', '排行'],
         selectedIndex: homeTab,
@@ -296,87 +289,46 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _nativeHome() {
-    final books=<Comic>[];
-    final sections=<Map<String,Object?>>[];
-    for(final config in layout.where((c)=>c.visible && c.id!='sourceHome')) {
-      final meta=homeSectionMetaById(config.id);
-      if(meta==null)continue;
-      final rows=<Comic>[];
-      switch(config.id) {
-        case 'history': rows.addAll(HistoryManager().getRecent().take(4));
-        case 'readLater': rows.addAll(ReadLaterManager().getRecent().take(4));
-        case 'local': rows.addAll(LocalManager().getRecent().take(4));
-        case 'collections': rows.addAll(ComicCollectionStore.all().take(4).map(_collectionAsComic));
-        case 'translatedComics':
-          rows.addAll(ImageTranslationService.translatedComics.take(4).map((x)=>Comic(x.title,x.cover,x.comicId,null,const [],'',x.sourceKey,null,null)));
-      }
-      final start=books.length;books.addAll(rows);
-      sections.add({'id':config.id,'title':meta.titleKey.tl,'launch':true,
-        'indices':[for(var i=start;i<books.length;i++)i]});
-    }
-    return HomeSourceFeed(key:const ValueKey('native-home-feed'),nativeViewport:true,
-      onEdit:_enterEditMode,nativeBooks:books,nativeSections:sections,
-      nativeOrder:[for(final config in layout)if(config.visible)config.id],
-      nativeSync:{'hasSync':DataSync().isConfigured,'syncBusy':DataSync().isUploading||DataSync().isDownloading,
-        'syncLabel':DataSync().lastError!=null?'Error'.tl:'Sync Data'.tl},
-      nativeCommand:(id){
-        switch(id) {
-          case 'sync':
-            if(DataSync().lastError!=null){
-              showDialogMessage(context,'Error'.tl,DataSync().lastError!);
-            }else{maybePromptBatteryOptimization();DataSync().syncData();}
-          case 'history': context.to(()=>const HistoryPage());
-          case 'readLater': context.to(()=>const ReadLaterPage());
-          case 'local': context.to(()=>const LocalComicsPage());
-          case 'translatedComics': context.to(()=>const TranslatedComicsPage());
-          case 'collections': context.to(()=>const ComicCollectionsPage());
-          case 'comicSource': context.to(()=>const ComicSourcePage());
-          case 'followUpdates': context.to(()=>const FollowUpdatesPage());
-          case 'imageFavorites': context.to(()=>const ImageFavoritesPage());
-          case 'webdavLibrary':
-            context.to(()=>Scaffold(appBar:Appbar(title:Text('WebDAV Library'.tl)),
-              body:SmoothCustomScrollView(slivers:[_sectionWidget(id)])));
-        }
-      });
-  }
-
   @override
   Widget build(BuildContext context) {
-    if(SystemGlass.forContext(context) && !editMode && homeTab==0) {
-      return Column(children:[_buildHomeTabs(),Expanded(child:_nativeHome())]);
-    }
-    Widget withTabs(Widget content) => !SystemGlass.enabled ? content : Column(children:[
-      _buildHomeTabs(),Expanded(child:content),
-    ]);
+    Widget withTabs(Widget content) => Column(
+      children: [
+        _buildHomeTabs(),
+        Expanded(child: content),
+      ],
+    );
     var slivers = <Widget>[
-      SliverPadding(padding: EdgeInsets.only(top: context.padding.top)),
-      if (!SystemGlass.enabled) SliverToBoxAdapter(child: _buildHomeTabs()),
       _SearchBar(
-        onRefresh:homeTab==0?null:_refreshBrowse,
+        onRefresh: homeTab == 0 ? null : _refreshBrowse,
         editing: editMode,
         onEdit: editMode ? _exitEditMode : _enterEditMode,
       ),
     ];
     if (!editMode && homeTab != 0) {
       slivers.add(
+        homeTab == 1
+            ? HomeUpdatesView(key: ValueKey('updates:$_browseRevision'))
+            : HomeRankView(key: ValueKey('rank:$_browseRevision')),
+      );
+      slivers.add(
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          sliver: SliverToBoxAdapter(
-            child: homeTab == 1
-                ? HomeUpdatesView(key:ValueKey('updates:$_browseRevision'))
-                : HomeRankView(key:ValueKey('rank:$_browseRevision')),
+          padding: EdgeInsets.only(bottom: context.padding.bottom + 12),
+        ),
+      );
+      return Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: context.width > changePoint ? 16 : 0,
+        ),
+        child: SizedBox(
+          width: double.infinity,
+          child: withTabs(
+            SmoothCustomScrollView(
+              controller: _browseScroll,
+              slivers: slivers,
+            ),
           ),
         ),
       );
-      slivers.add(
-        SliverPadding(padding: EdgeInsets.only(top: context.padding.bottom)),
-      );
-      return withTabs(SmoothCustomScrollView(
-        controller:_browseScroll,
-        scrollbarTopPadding: context.padding.top,
-        slivers: slivers,
-      ));
     }
     if (editMode) {
       slivers.add(
@@ -410,13 +362,14 @@ class _HomePageState extends State<HomePage> {
       }
     }
     slivers.add(
-      SliverPadding(padding: EdgeInsets.only(top: context.padding.bottom)),
+      SliverPadding(
+        padding: EdgeInsets.only(bottom: context.padding.bottom + 12),
+      ),
     );
 
     Widget widget = GestureDetector(
       onLongPress: editMode ? null : _enterEditMode,
       child: SmoothCustomScrollView(
-        scrollbarTopPadding: context.padding.top,
         slivers: slivers,
       ),
     );
@@ -571,8 +524,16 @@ class _SearchBar extends StatelessWidget {
                 },
               ),
             ),
-            if(onRefresh!=null)Padding(padding:const EdgeInsets.only(left:6),
-              child:LiquidIconButton(icon:const Icon(Icons.refresh),tooltip:'Refresh'.tl,onPressed:onRefresh)),
+            if (onRefresh != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: VeneraIconButton(
+                  size: height,
+                  icon: const Icon(Icons.refresh_rounded),
+                  tooltip: 'Refresh'.tl,
+                  onPressed: onRefresh,
+                ),
+              ),
             _SyncButton(height: height),
             Padding(
               padding: const EdgeInsets.only(left: 8),

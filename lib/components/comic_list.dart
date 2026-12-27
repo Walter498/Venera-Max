@@ -702,6 +702,7 @@ class ComicListState extends State<ComicList> {
         if (_data[_page]!.length > 6 && _maxPage != 1)
           _buildSliverPageSelector(),
         if (widget.trailingSliver != null) widget.trailingSliver!,
+        SliverPadding(padding: EdgeInsets.only(bottom: context.padding.bottom + 12)),
       ],
     );
   }
@@ -782,6 +783,7 @@ class ComicListState extends State<ComicList> {
         else if (_maxPage == null || _data.length < _maxPage!)
           const SliverListLoadingIndicator(),
         if (widget.trailingSliver != null) widget.trailingSliver!,
+        SliverPadding(padding: EdgeInsets.only(bottom: context.padding.bottom + 12)),
       ],
     );
   }
