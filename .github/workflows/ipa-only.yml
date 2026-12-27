@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: ipa-only-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   tls-smoke:
     if: github.event_name == 'workflow_dispatch'
@@ -82,7 +82,7 @@ jobs:
           name: glass-regression-3017
           path: build/glass-regression/
   ipa:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -90,7 +90,7 @@ jobs:
         with:
           channel: stable
           flutter-version-file: pubspec.yaml
-          architecture: arm64
+          architecture: x64
       - run: python3 tool/select_native_glass_xcode.py
       - run: flutter pub get
       - name: Swap the unreachable ONNX package for a local one

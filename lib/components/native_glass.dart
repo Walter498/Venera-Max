@@ -458,7 +458,10 @@ class NativeGlassTools extends StatelessWidget {
         final maxWidth = constraints.hasBoundedWidth
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
-        final slots = (maxWidth / 42).floor().clamp(1, math.max(1, tools.length));
+        final slots = (maxWidth / 42)
+            .floor()
+            .clamp(1, math.max(1, tools.length))
+            .toInt();
         final overflow = tools.length > slots;
         final shown = tools.take(overflow ? slots - 1 : slots).toList();
         return Row(
@@ -940,7 +943,7 @@ abstract final class SystemGlass {
   }) {
     final safeMax = max > min ? max : min + 1;
     final slider = Slider(
-      value: value.clamp(min, safeMax),
+      value: value.clamp(min, safeMax).toDouble(),
       min: min,
       max: safeMax,
       divisions: divisions > 0 ? divisions : null,

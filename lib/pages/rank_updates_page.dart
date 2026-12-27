@@ -714,7 +714,7 @@ class _HomeRankViewState extends State<HomeRankView> {
       );
     }
 
-    final selected = _selectedGroup.clamp(0, groups.length - 1);
+    final selected = _selectedGroup.clamp(0, groups.length - 1).toInt();
     final comics = groups[selected].$2;
     final top3 = comics.take(3).toList();
     final rest = comics.skip(3).toList();
