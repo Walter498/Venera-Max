@@ -206,3 +206,257 @@ final class GlassFormHost: NSObject, UIAdaptivePresentationControllerDelegate {
   }
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) { finish(nil) }
 }
+
+@available(iOS 26.0, *)
+private struct TagFilterGroup: Identifiable {
+  let id: Int
+  let title: String
+  let tags: [String]
+  let multi: Bool
+}
+
+@available(iOS 26.0, *)
+private struct FlowTagLayout: Layout {
+  var spacing: CGFloat = 8
+  var runSpacing: CGFloat = 8
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let maxWidth = proposal.width ?? .infinity
+    var x: CGFloat = 0
+    var y: CGFloat = 0
+    var rowHeight: CGFloat = 0
+    var totalWidth: CGFloat = 0
+    for subview in subviews {
+      let size = subview.sizeThatFits(ProposedViewSize(width: maxWidth.isFinite ? maxWidth : nil, height: nil))
+      if x > 0 && x + size.width > maxWidth {
+        x = 0
+        y += rowHeight + runSpacing
+        rowHeight = 0
+      }
+      rowHeight = max(rowHeight, size.height)
+      x += size.width + spacing
+      totalWidth = max(totalWidth, min(maxWidth, max(0, x - spacing)))
+    }
+    return CGSize(width: proposal.width ?? totalWidth, height: y + rowHeight)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    var x = bounds.minX
+    var y = bounds.minY
+    var rowHeight: CGFloat = 0
+    let maxWidth = bounds.width
+    for subview in subviews {
+      let size = subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+      if x > bounds.minX && x + size.width > bounds.maxX + 0.5 {
+        x = bounds.minX
+        y += rowHeight + runSpacing
+        rowHeight = 0
+      }
+      subview.place(
+        at: CGPoint(x: x, y: y),
+        proposal: ProposedViewSize(width: min(size.width, maxWidth), height: size.height)
+      )
+      rowHeight = max(rowHeight, size.height)
+      x += size.width + spacing
+    }
+  }
+}
+
+@available(iOS 26.0, *)
+private struct NativeTagFilterSheet: View {
+  let title: String
+  let subtitle: String
+  let groups: [TagFilterGroup]
+  let emptyText: String
+  let clearLabel: String
+  let applyLabel: String
+  let closeLabel: String
+  let commit: ([String]?) -> Void
+  @State private var picked: Set<String>
+
+  init(_ args: [String: Any], commit: @escaping ([String]?) -> Void) {
+    title = args["title"] as? String ?? ""
+    subtitle = args["subtitle"] as? String ?? ""
+    emptyText = args["empty"] as? String ?? ""
+    clearLabel = args["clear"] as? String ?? "Clear"
+    applyLabel = args["apply"] as? String ?? "Apply"
+    closeLabel = args["close"] as? String ?? "Close"
+    let rawGroups = args["groups"] as? [[String: Any]] ?? []
+    groups = rawGroups.enumerated().compactMap { index, item in
+      let tags = item["tags"] as? [String] ?? []
+      guard !tags.isEmpty else { return nil }
+      return TagFilterGroup(
+        id: index,
+        title: item["title"] as? String ?? "",
+        tags: tags,
+        multi: item["multi"] as? Bool ?? true
+      )
+    }
+    self.commit = commit
+    _picked = State(initialValue: Set(args["selected"] as? [String] ?? []))
+  }
+
+  private func toggle(_ tag: String, in group: TagFilterGroup) {
+    if picked.contains(tag) {
+      picked.remove(tag)
+    } else {
+      if !group.multi {
+        for existing in group.tags {
+          picked.remove(existing)
+        }
+      }
+      picked.insert(tag)
+    }
+  }
+
+  private func orderedSelection() -> [String] {
+    var ordered: [String] = []
+    var seen: Set<String> = []
+    for group in groups {
+      for tag in group.tags where picked.contains(tag) && !seen.contains(tag) {
+        ordered.append(tag)
+        seen.insert(tag)
+      }
+    }
+    for tag in picked.sorted() where !seen.contains(tag) {
+      ordered.append(tag)
+    }
+    return ordered
+  }
+
+  @ViewBuilder private func tagPill(_ tag: String, in group: TagFilterGroup) -> some View {
+    let selected = picked.contains(tag)
+    let pillLabel = HStack(spacing: 5) {
+      if selected {
+        Image(systemName: "checkmark")
+          .font(.system(size: 12, weight: .bold))
+      }
+      Text(tag)
+        .font(VeneraTypeface.swiftFont(.subheadline).weight(selected ? .semibold : .regular))
+        .lineLimit(1)
+    }
+    if selected {
+      Button { toggle(tag, in: group) } label: { pillLabel }
+        .buttonStyle(.glassProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(.small)
+        .accessibilityAddTraits(.isSelected)
+    } else {
+      Button { toggle(tag, in: group) } label: { pillLabel }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.capsule)
+        .controlSize(.small)
+    }
+  }
+
+  var body: some View {
+    NavigationStack {
+      Group {
+        if groups.isEmpty {
+          VStack {
+            Spacer(minLength: 32)
+            Text(emptyText)
+              .font(VeneraTypeface.swiftFont(.body))
+              .foregroundStyle(.secondary)
+              .multilineTextAlignment(.center)
+              .padding(.horizontal, 24)
+            Spacer(minLength: 32)
+          }
+        } else {
+          ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+              if !subtitle.isEmpty {
+                Text(subtitle)
+                  .font(VeneraTypeface.swiftFont(.footnote))
+                  .foregroundStyle(.secondary)
+              }
+              ForEach(groups) { group in
+                VStack(alignment: .leading, spacing: 8) {
+                  if !group.title.isEmpty {
+                    Text(group.title)
+                      .font(VeneraTypeface.swiftFont(.subheadline).weight(.semibold))
+                      .foregroundStyle(.secondary)
+                  }
+                  GlassEffectContainer(spacing: 8) {
+                    FlowTagLayout(spacing: 8, runSpacing: 8) {
+                      ForEach(Array(group.tags.enumerated()), id: \.offset) { item in
+                        tagPill(item.element, in: group)
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 16)
+          }
+        }
+      }
+      .navigationTitle(title)
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button { commit(nil) } label: { Image(systemName: "xmark") }
+            .accessibilityLabel(Text(closeLabel))
+        }
+        ToolbarItem(placement: .primaryAction) {
+          Button(clearLabel) { picked.removeAll() }
+            .disabled(picked.isEmpty)
+        }
+      }
+      .safeAreaInset(edge: .bottom) {
+        Button {
+          commit(orderedSelection())
+        } label: {
+          Text(picked.isEmpty ? applyLabel : "\(applyLabel) (\(picked.count))")
+            .font(VeneraTypeface.swiftFont(.body).weight(.semibold))
+            .frame(maxWidth: .infinity, minHeight: 28)
+        }
+        .buttonStyle(.glassProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+      }
+    }
+  }
+}
+
+@available(iOS 26.0, *)
+final class GlassTagFilterHost: NSObject, UIAdaptivePresentationControllerDelegate {
+  private weak var host: UIViewController?
+  private var result: FlutterResult?
+  private var closing = false
+
+  static func show(_ args: [String: Any], on parent: UIViewController, result: @escaping FlutterResult) {
+    let handler = GlassTagFilterHost()
+    handler.result = result
+    let root = NativeTagFilterSheet(args) { handler.close($0) }
+    let host = UIHostingController(rootView: root)
+    host.overrideUserInterfaceStyle = args["dark"] as? Bool == true ? .dark : .light
+    host.modalPresentationStyle = .pageSheet
+    host.sheetPresentationController?.detents = [.medium(), .large()]
+    host.sheetPresentationController?.prefersGrabberVisible = true
+    host.presentationController?.delegate = handler
+    handler.host = host
+    parent.present(host, animated: true)
+  }
+
+  private func close(_ selected: [String]?) {
+    guard !closing, let host else { return }
+    closing = true
+    host.dismiss(animated: true) { self.finish(selected) }
+  }
+
+  private func finish(_ selected: [String]?) {
+    let send = result
+    result = nil
+    send?(selected)
+  }
+
+  func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    finish(nil)
+  }
+}

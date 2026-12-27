@@ -78,6 +78,12 @@ import Foundation // 添加此行
           result(FlutterError(code: "presentation", message: "A native panel is already open", details: nil)); return
         }
         GlassChoiceHost.show(data, on: parent, result: result)
+      } else if call.method == "glassTagFilter", #available(iOS 26.0, *) {
+        guard let parent = self.flutterViewController, parent.presentedViewController == nil,
+              parent.viewIfLoaded?.window != nil, let data = call.arguments as? [String: Any] else {
+          result(FlutterError(code: "presentation", message: "A native panel is already open", details: nil)); return
+        }
+        GlassTagFilterHost.show(data, on: parent, result: result)
       } else if call.method == "glassSheet", #available(iOS 26.0, *) {
         guard let presenter = self.flutterViewController, presenter.presentedViewController == nil,
               let args = call.arguments as? [String: Any], presenter.viewIfLoaded?.window != nil else {
@@ -267,6 +273,12 @@ final class SystemNativeTabBarContainer: UIView, UITabBarControllerDelegate {
     if controller.selectedIndex != index { controller.selectedIndex = index }
   }
 
+  func setDark(_ dark: Bool) {
+    let style: UIUserInterfaceStyle = dark ? .dark : .light
+    overrideUserInterfaceStyle = style
+    controller.overrideUserInterfaceStyle = style
+  }
+
   override func didMoveToWindow() {
     super.didMoveToWindow()
     if window == nil {
@@ -319,6 +331,9 @@ final class SystemNativeTabBarView: NSObject, FlutterPlatformView {
     let args = arguments as? [String: Any]
     container = SystemNativeTabBarContainer(frame: frame,
       items: NativeTabBarView.items(from: arguments), selected: args?["selectedIndex"] as? Int ?? 0)
+    if let dark = args?["dark"] as? Bool {
+      container.setDark(dark)
+    }
     channel = FlutterMethodChannel(name: "venera/native_tab_bar/\(viewIdentifier)", binaryMessenger: messenger)
     super.init()
     container.onSelect = { [weak self] index in
@@ -331,6 +346,9 @@ final class SystemNativeTabBarView: NSObject, FlutterPlatformView {
         case "getPresentation": result("system")
         case "setSelectedIndex":
           self.container.setSelected(call.arguments as? Int ?? 0)
+          result(nil)
+        case "setDark":
+          self.container.setDark(call.arguments as? Bool == true)
           result(nil)
         default: result(FlutterMethodNotImplemented)
         }

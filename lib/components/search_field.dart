@@ -54,6 +54,12 @@ class _AppSearchFieldState extends State<AppSearchField> {
   @override
   Widget build(BuildContext context) {
     final height = widget.height ?? AppSearchField.defaultHeight;
+    if(SystemGlass.enabled){
+      if(widget.onTap!=null)return SizedBox(height:height,child:SystemGlass.button(context,
+        widget.hintText??'Search'.tl,widget.onTap,symbol:'magnifyingglass',width:double.infinity,height:height));
+      return SizedBox(height:height,child:LiquidTextField(controller:_controller,
+        autofocus:widget.autofocus,decoration:InputDecoration(hintText:widget.hintText??'Search'.tl),onChanged:widget.onChanged));
+    }
     final tokens = VeneraDesignTokens.of(context);
     final radius = BorderRadius.circular(
       math.min(tokens.controlRadius, height / 2),
@@ -120,20 +126,6 @@ class _AppSearchFieldState extends State<AppSearchField> {
           ),
           const SizedBox(width: 4),
         ],
-      );
-    }
-
-    if (LiquidGlass.active(context)) {
-      return LiquidGlassInteractive(
-        capsule: true,
-        variant: LiquidGlassVariant.regular,
-        shadow: true,
-        enabled: widget.onTap != null,
-        swellScale: widget.onTap != null ? 1.02 : 1.0,
-        child: Material(
-          color: Colors.transparent,
-          child: SizedBox(height: height, child: content),
-        ),
       );
     }
 

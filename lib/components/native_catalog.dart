@@ -104,7 +104,7 @@ class _NativeCatalogState extends State<NativeCatalog> {
       'accent':Theme.of(context).colorScheme.primary.toARGB32(),
       'dark':Theme.of(context).brightness == Brightness.dark,
       'maxControlHeight':MediaQuery.sizeOf(context).height * .34,
-      'inset':MediaQuery.viewPaddingOf(context).bottom + widget.inset,
+      'inset':math.max(MediaQuery.paddingOf(context).bottom, MediaQuery.viewPaddingOf(context).bottom) + widget.inset,
       'books':[for (var i=0;i<_visible.length;i++) _item(_visible[i],_keys[i],_visibleIndices[i])],
     };
     try {
@@ -141,7 +141,7 @@ class _NativeCatalogState extends State<NativeCatalog> {
         if (call.method == 'cover') {
           final provider = findImageProvider(book);
           if (provider == null) return null;
-          return _sheetPreview(context,provider,timeout:const Duration(seconds:25));
+          return _nativeCoverPayload(context, provider);
         }
         if (ModalRoute.of(context)?.isCurrent == false) return null;
         final tile = ComicTile(comic:book,forceBriefMode:true);
@@ -167,4 +167,65 @@ class _NativeCatalogState extends State<NativeCatalog> {
     final content=GlassRouteSnapshot(child:view);
     return widget.fitContent ? SizedBox(height:_contentHeight,child:content) : content;
   }
+}
+
+/// Fast zero-reencode cover loader for native SwiftUI catalogs:
+/// 1) Returns the on-disk file path directly when already cached or local
+///    (zero bytes over MethodChannel, hardware ImageIO downsample in Swift).
+/// 2) Otherwise fetches compressed raw bytes via [BaseImageProvider.load]
+///    without rasterizing or re-encoding PNG on the Dart UI thread.
+/// 3) Falls back to [_sheetPreview] only for non-[BaseImageProvider] sources.
+Future<Object?> _nativeCoverPayload(
+  BuildContext context,
+  ImageProvider provider,
+) async {
+  try {
+    if (provider is LocalComicImageProvider) {
+      if (provider.comic.directory.isNotEmpty) {
+        final file = provider.comic.coverFile;
+        if (await file.exists()) return file.path;
+      }
+      final chunks = StreamController<ImageChunkEvent>();
+      try {
+        return await provider.load(chunks, () {}).timeout(const Duration(seconds: 20));
+      } finally {
+        await chunks.close();
+      }
+    }
+    if (provider is CachedImageProvider) {
+      if (provider.url.startsWith('file://')) {
+        final path = provider.url.substring(7);
+        if (await File(path).exists()) return path;
+      } else {
+        final cached = await CacheManager().findCache(provider.diskCacheKey);
+        if (cached != null && await cached.exists()) return cached.path;
+      }
+      final chunks = StreamController<ImageChunkEvent>();
+      try {
+        final bytes = await provider
+            .load(chunks, () {})
+            .timeout(const Duration(seconds: 25));
+        if (bytes.isNotEmpty) return bytes;
+      } finally {
+        await chunks.close();
+      }
+    }
+    if (provider is BaseImageProvider) {
+      final cached = await CacheManager().findCache(provider.diskCacheKey);
+      if (cached != null && await cached.exists()) return cached.path;
+      final chunks = StreamController<ImageChunkEvent>();
+      try {
+        final bytes = await provider
+            .load(chunks, () {})
+            .timeout(const Duration(seconds: 25));
+        if (bytes.isNotEmpty) return bytes;
+      } finally {
+        await chunks.close();
+      }
+    }
+  } catch (_) {
+    // Fall through to Flutter codec path if direct raw-byte fetch fails.
+  }
+  if (!context.mounted) return null;
+  return _sheetPreview(context, provider, timeout: const Duration(seconds: 20));
 }

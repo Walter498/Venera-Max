@@ -29,7 +29,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: compatibility-checks-3018
+          name: compatibility-checks-3019
           path: checks.log
   native-tabs:
     if: github.event_name == 'workflow_dispatch'
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-tabs-3018
+          name: native-tabs-3019
           path: |
             build/native-tab-evidence/*.png
             build/native-tab-evidence/*.json
@@ -79,7 +79,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: glass-regression-3018
+          name: glass-regression-3019
           path: build/glass-regression/
   ipa:
     runs-on: macos-26-intel
@@ -121,12 +121,12 @@ jobs:
           mkdir -p out/Payload
           cp -R build/ios/iphoneos/Runner.app out/Payload/
           cd out
-          zip -qry "VeneraX-ios-3.0.0+3018.ipa" Payload
-          shasum -a 256 "VeneraX-ios-3.0.0+3018.ipa" | tee SHA256.txt
+          zip -qry "VeneraX-ios-3.0.0+3019.ipa" Payload
+          shasum -a 256 "VeneraX-ios-3.0.0+3019.ipa" | tee SHA256.txt
           ls -lh
       - uses: actions/upload-artifact@v4
         with:
-          name: ipa-3018
+          name: ipa-3019
           path: |
             out/*.ipa
             out/SHA256.txt
@@ -137,7 +137,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: compositor-3018
+          name: compositor-3019
           path: compositor-test.log
       - uses: actions/upload-artifact@v4
         if: failure()

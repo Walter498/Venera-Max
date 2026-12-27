@@ -70,12 +70,8 @@ class _ShelfPageState extends State<ShelfPage>
             child:Row(children:[
               Expanded(child:AnimatedBuilder(animation:_tabs,builder:(context,_)=>VeneraSegmentedControl(
                 labels:const ['收藏','网络收藏','足迹'],selectedIndex:_tabs.index,onChanged:(i)=>_tabs.animateTo(i)))),
-              const SizedBox(width: 8),
-              VeneraIconButton(
-                icon: const Icon(Icons.download_outlined),
-                tooltip: '缓存中心',
-                onPressed: () => context.to(() => const LocalComicsPage()),
-              ),
+              const SizedBox(width:8),
+              SystemGlass.button(context,'',()=>context.to(()=>const LocalComicsPage()),hint:'缓存中心',symbol:'arrow.down.circle'),
             ])) else
           SizedBox(
             height: 48,

@@ -2,7 +2,7 @@ name: venera
 description: "A comic app."
 publish_to: 'none'
 
-version: 3.0.0+3018
+version: 3.0.0+3019
 
 environment:
   sdk: '>=3.12.0 <4.0.0'
@@ -158,7 +158,6 @@ flutter:
     - doc/import_comic.md
   shaders:
     - shaders/image_enhance.frag
-    - shaders/liquid_glass.frag
 # fonts:
 
 flutter_to_arch:

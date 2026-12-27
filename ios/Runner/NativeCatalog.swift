@@ -1,6 +1,7 @@
 import UIKit
 import SwiftUI
 import Flutter
+import ImageIO
 
 // One host per catalog. No platform views or image requests per Flutter cell.
 @available(iOS 26.0, *)
@@ -8,9 +9,10 @@ private final class CatalogState: ObservableObject {
   @Published var data: [String:Any] = [:]
   let channel: FlutterMethodChannel
   let cache = NSCache<NSString,UIImage>()
+  private let decodeQueue = DispatchQueue(label: "venera.catalog.cover.decode", qos: .userInitiated, attributes: .concurrent)
   init(_ channel: FlutterMethodChannel) {
     self.channel = channel
-    cache.totalCostLimit = 32 * 1024 * 1024
+    cache.totalCostLimit = 64 * 1024 * 1024
   }
   func color(_ key:String, fallback:UIColor) -> UIColor {
     guard let number = data[key] as? NSNumber else { return fallback }
@@ -25,13 +27,56 @@ private final class CatalogState: ObservableObject {
   func send(_ method: String, _ index: Int = 0, _ key: String = "", _ row: Int = -1) {
     channel.invokeMethod(method, arguments: ["epoch":epoch, "i":index, "key":key, "row":row])
   }
+  private static func decodeThumbnail(source: CGImageSource, maxPixel: CGFloat = 360) -> UIImage? {
+    let options: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceShouldCacheImmediately: true,
+      kCGImageSourceThumbnailMaxPixelSize: maxPixel,
+    ]
+    if let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) {
+      return UIImage(cgImage: cgImage)
+    }
+    return nil
+  }
   func load(_ key: String, _ index: Int, completion: @escaping (UIImage?) -> Void) {
     if let image = cache.object(forKey:key as NSString) { completion(image); return }
     channel.invokeMethod("cover",arguments:["epoch":epoch,"i":index,"key":key]) { [weak self] value in
-      guard let bytes = value as? FlutterStandardTypedData,
-            let image = UIImage(data:bytes.data) else { completion(nil); return }
-      self?.cache.setObject(image,forKey:key as NSString,cost:Int(image.size.width * image.size.height * 4))
-      completion(image)
+      guard let self else { completion(nil); return }
+      if let path = value as? String, !path.isEmpty {
+        self.decodeQueue.async { [weak self] in
+          let url = URL(fileURLWithPath: path)
+          let image: UIImage?
+          if let source = CGImageSourceCreateWithURL(url as CFURL, nil) {
+            image = Self.decodeThumbnail(source: source) ?? UIImage(contentsOfFile: path)
+          } else {
+            image = UIImage(contentsOfFile: path)
+          }
+          DispatchQueue.main.async {
+            if let image {
+              self?.cache.setObject(image, forKey: key as NSString, cost: Int(image.size.width * image.size.height * 4))
+            }
+            completion(image)
+          }
+        }
+        return
+      }
+      guard let bytes = value as? FlutterStandardTypedData else { completion(nil); return }
+      let raw = bytes.data
+      self.decodeQueue.async { [weak self] in
+        let image: UIImage?
+        if let source = CGImageSourceCreateWithData(raw as CFData, nil) {
+          image = Self.decodeThumbnail(source: source) ?? UIImage(data: raw)
+        } else {
+          image = UIImage(data: raw)
+        }
+        DispatchQueue.main.async {
+          if let image {
+            self?.cache.setObject(image, forKey: key as NSString, cost: Int(image.size.width * image.size.height * 4))
+          }
+          completion(image)
+        }
+      }
     }
   }
 }
@@ -417,7 +462,17 @@ private struct HomeFeedScreen: View {
       if data["launch"] as? Bool != true || expandedSections.contains(id) {
         books(data)
         if data["launch"] as? Bool == true {
-          Button(model.data["moreLabel"] as? String ?? "查看更多") { model.send("launch",0,id,index) }.buttonStyle(.glass)
+          GlassEffectContainer(spacing: 10) {
+            HStack(spacing: 10) {
+              if id == "history" {
+                Button { model.send("launch", 0, "readingStatistics", index) } label: {
+                  Label(model.data["statsLabel"] as? String ?? "阅读统计", systemImage: "chart.bar")
+                    .font(VeneraTypeface.swiftFont(.subheadline).weight(.medium))
+                }.buttonStyle(.glass)
+              }
+              Button(model.data["moreLabel"] as? String ?? "查看更多") { model.send("launch",0,id,index) }.buttonStyle(.glass)
+            }
+          }
         }
       }
       if data["actions"] as? Bool == true {
@@ -460,7 +515,7 @@ private struct HomeFeedScreen: View {
               Image(systemName:"slider.horizontal.3").frame(width:28,height:36)
             }.buttonStyle(.glass).accessibilityLabel(Text("编辑首页"))
           }.padding(.horizontal,14).id("homeTop")
-          if model.data["showSources"] as? Bool != false { HStack(spacing:8) {
+          if model.data["showSources"] as? Bool != false { HStack(spacing:6) {
             ScrollView(.horizontal,showsIndicators:false) {
               GlassEffectContainer(spacing:6) {
                 HStack(spacing:10) {
@@ -470,9 +525,16 @@ private struct HomeFeedScreen: View {
                       model.send("source",i,labels[i])
                     }
                   }
-                }.padding(.horizontal,14).padding(.vertical,5)
+                }.padding(.leading,14).padding(.trailing,20).padding(.vertical,5)
               }
             }
+            .mask(
+              HStack(spacing: 0) {
+                Rectangle()
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                  .frame(width: 20)
+              }
+            )
             Button { model.send("refresh") } label: {
               Image(systemName:"arrow.clockwise").frame(width:28,height:36)
             }.buttonStyle(.glass).padding(.trailing,14).accessibilityLabel(Text("刷新"))
@@ -487,7 +549,7 @@ private struct HomeFeedScreen: View {
           if groups.isEmpty && model.data["loading"] as? Bool != true {
             Text(model.data["emptyLabel"] as? String ?? "暂无内容").foregroundStyle(.secondary).padding()
           }
-        }.padding(.top,8).padding(.bottom,16)
+        }.padding(.top,8).padding(.bottom,CGFloat((model.data["inset"] as? NSNumber)?.doubleValue ?? 104) + 12)
       }.onChange(of:model.data["source"] as? Int) { _,_ in reader.scrollTo("homeTop",anchor:.top) }
     }.background(Color(uiColor:model.paper))
   }

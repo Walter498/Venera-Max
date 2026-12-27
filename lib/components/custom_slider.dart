@@ -1,3 +1,4 @@
+import 'package:venera/components/components.dart' show SystemGlass;
 import 'package:flutter/material.dart';
 import 'package:venera/components/app_slider_theme.dart';
 
@@ -31,6 +32,12 @@ class _CustomSliderState extends State<CustomSlider> {
 
   @override
   Widget build(BuildContext context) {
+    if (SystemGlass.enabled && widget.max > widget.min) {
+      return Padding(padding:const EdgeInsets.symmetric(horizontal:24),
+        child:SystemGlass.slider(min:widget.min,max:widget.max,value:widget.value,
+          reversed:widget.reversed,divisions:widget.divisions,onChanged:widget.onChanged,
+          label:'${widget.value.round()} / ${widget.max.round()}'));
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: widget.max > widget.min

@@ -1,3 +1,4 @@
+import 'package:venera/foundation/lizi_api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:venera/components/components.dart';
 import 'package:venera/foundation/app.dart';
@@ -6,12 +7,18 @@ import 'package:venera/foundation/comic_source/comic_source.dart';
 import 'package:venera/foundation/history.dart';
 import 'package:venera/foundation/home_layout.dart';
 import 'package:venera/foundation/image_provider/cached_image.dart';
+
 import 'package:venera/pages/comic_details_page/comic_page.dart';
 import 'package:venera/pages/home_source_feed.dart';
 import 'package:venera/utils/user_error.dart';
 
-/// 首頁「更新」「排行」兩個頁籤的單層 Sliver 視圖。
-/// 直接嵌入首頁唯一 SmoothCustomScrollView，避免多層嵌套豎向滾動衝突。
+/// 首頁「更新」「排行」兩個頁籤的內聯視圖（2026-09-18）。
+/// 不跳頁：直接嵌在首頁，跟首頁一樣是第一層級。
+/// 適配所有源：跟著首頁當前選中的源（HomeSourceScope.currentKey）；
+/// 栗子源額外用官方 API 拿「更新時間」做徽章、排行榜分地區。
+/// 其他源走源的通用分類接口（有榜單分類就用，沒有就提示）。
+
+const _kLiziImg = 'https://cdn.lzimg.xyz';
 
 /// 當前首頁選中的源（找不到就退回第一個首頁顯示源）
 ComicSource? _currentSource() {
@@ -32,43 +39,85 @@ ComicSource? _currentSource() {
   return ComicSource.all().isEmpty ? null : ComicSource.all().first;
 }
 
+bool _isLizi(ComicSource? s) => s?.key == 'lizimh';
+
 /// Source chips for the updates / rank sections, so the two can follow a
 /// source of their own instead of whatever the home feed is set to.
 Widget sourceSelectorChips(BuildContext context, VoidCallback onChanged) {
   final keys = effectiveHomeDisplaySourceKeys();
-  final current = appdata.settings['rankUpdatesSourceKey'];
-  final sources = [
-    for (final key in keys)
-      if (ComicSource.find(key) != null) (key, ComicSource.find(key)!),
-  ];
+  final sources = <ComicSource>[];
+  for (final key in keys) {
+    final source = ComicSource.find(key);
+    if (source != null) sources.add(source);
+  }
   if (sources.isEmpty) return const SizedBox.shrink();
-  return BackdropGroup(
-    child: SizedBox(
-      height: 44,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        itemCount: sources.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final (key, source) = sources[i];
-          final selected =
-              (current is String && current == key) ||
-              (current == null && HomeSourceScope.currentKey == key);
-          return Center(
-            child: VeneraChip(
-              label: source.name,
-              selected: selected,
-              onTap: () {
-                appdata.settings['rankUpdatesSourceKey'] = key;
-                appdata.saveData();
-                onChanged();
-              },
-            ),
-          );
-        },
-      ),
+  final current = appdata.settings['rankUpdatesSourceKey'];
+  var selectedIndex = -1;
+  for (var i = 0; i < sources.length; i++) {
+    final key = sources[i].key;
+    if ((current is String && current == key) ||
+        (current == null && HomeSourceScope.currentKey == key)) {
+      selectedIndex = i;
+      break;
+    }
+  }
+  if (SystemGlass.forContext(context)) {
+    return SystemGlass.strip(
+      [for (final source in sources) source.name],
+      selectedIndex,
+      (i) {
+        if (i < 0 || i >= sources.length) return;
+        appdata.settings['rankUpdatesSourceKey'] = sources[i].key;
+        appdata.saveData();
+        onChanged();
+      },
+    );
+  }
+  return SizedBox(
+    height: 44,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      itemCount: sources.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 8),
+      itemBuilder: (context, i) {
+        final source = sources[i];
+        final selected = i == selectedIndex;
+        return ChoiceChip(
+          label: Text(source.name, style: const TextStyle(fontSize: 12)),
+          selected: selected,
+          onSelected: (_) {
+            appdata.settings['rankUpdatesSourceKey'] = source.key;
+            appdata.saveData();
+            onChanged();
+          },
+        );
+      },
     ),
+  );
+}
+
+
+Future<Map<String, dynamic>> _getJson(String path) =>
+    LiziApiClient.instance.getJson(path);
+
+/// 栗子 API 漫畫 → Comic（機讀欄位塞進 description）
+Comic _comicFromApi(Map<String, dynamic> m) {
+  var cover = (m['picY'] ?? m['picX'] ?? '').toString();
+  if (cover.isNotEmpty && !cover.startsWith('http')) cover = _kLiziImg + cover;
+  final nums = (m['nums'] as num?)?.toInt() ?? 0;
+  final sub = m['sub']?.toString() ?? '';
+  final upd = (m['updatedAt'] as num?)?.toInt() ?? 0;
+  return Comic(
+    m['name']?.toString() ?? '',
+    cover,
+    (m['id'] as num?)?.toInt().toString() ?? '',
+    m['author']?.toString() ?? '',
+    (m['tags']?.toString() ?? '').split(',').where((e) => e.isNotEmpty).toList(),
+    'upd@$upd|nums@$nums|sub@$sub\n${m['content']?.toString() ?? ''}',
+    'lizimh',
+    null,
+    null,
   );
 }
 
@@ -105,24 +154,14 @@ Widget _coverBadge(BuildContext context, Comic c, String badge) {
     child: Stack(
       fit: StackFit.expand,
       children: [
-        if (c.cover.isEmpty)
-          Container(
+        Image(
+          image: CachedImageProvider(c.cover, sourceKey: c.sourceKey, cid: c.id),
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Container(
             color: context.colorScheme.surfaceContainerHighest,
             child: const Icon(Icons.book_outlined),
-          )
-        else
-          Image(
-            image: CachedImageProvider(
-              c.cover,
-              sourceKey: c.sourceKey,
-              cid: c.id,
-            ),
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => Container(
-              color: context.colorScheme.surfaceContainerHighest,
-              child: const Icon(Icons.book_outlined),
-            ),
           ),
+        ),
         if (badge.isNotEmpty)
           Positioned(
             left: 0,
@@ -132,17 +171,12 @@ Widget _coverBadge(BuildContext context, Comic c, String badge) {
               decoration: BoxDecoration(
                 color: context.colorScheme.primary,
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(8),
-                  bottomRight: Radius.circular(8),
-                ),
+                    topLeft: Radius.circular(8),
+                    bottomRight: Radius.circular(8)),
               ),
-              child: Text(
-                badge,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: context.colorScheme.onPrimary,
-                ),
-              ),
+              child: Text(badge,
+                  style: TextStyle(
+                      fontSize: 10, color: context.colorScheme.onPrimary)),
             ),
           ),
       ],
@@ -153,23 +187,19 @@ Widget _coverBadge(BuildContext context, Comic c, String badge) {
 Widget _sectionTitle(BuildContext context, String title) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 10),
-    child: Row(
-      children: [
-        Container(
-          width: 4,
-          height: 18,
-          decoration: BoxDecoration(
-            color: context.colorScheme.primary,
-            borderRadius: BorderRadius.circular(2),
-          ),
+    child: Row(children: [
+      Container(
+        width: 4,
+        height: 18,
+        decoration: BoxDecoration(
+          color: context.colorScheme.primary,
+          borderRadius: BorderRadius.circular(2),
         ),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-        ),
-      ],
-    ),
+      ),
+      const SizedBox(width: 8),
+      Text(title,
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+    ]),
   );
 }
 
@@ -177,31 +207,29 @@ Widget _hint(BuildContext context, String text) {
   return Padding(
     padding: const EdgeInsets.all(24),
     child: Center(
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: TextStyle(color: context.colorScheme.outline),
-      ),
+      child: Text(text,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: context.colorScheme.outline)),
     ),
   );
 }
 
-/// 封面網格 Sliver（4 欄，帶徽章，零嵌套滾動）
-Widget _coverSliverGrid(
+/// 封面網格（4 欄，帶徽章，單層懶加載 SliverGrid）
+Widget _sliverCoverGrid(
+  BuildContext context,
   int count,
   (Comic, String, VoidCallback) Function(int) item, {
   String? Function(int)? subOf,
 }) {
-  return SliverPadding(
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-    sliver: SliverGrid(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        mainAxisSpacing: 6,
-        crossAxisSpacing: 6,
-        childAspectRatio: 0.56,
-      ),
-      delegate: SliverChildBuilderDelegate((context, i) {
+  return SliverGrid(
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 4,
+      mainAxisSpacing: 6,
+      crossAxisSpacing: 6,
+      childAspectRatio: 0.56,
+    ),
+    delegate: SliverChildBuilderDelegate(
+      (context, i) {
         final (c, badge, onTap) = item(i);
         final sub = subOf?.call(i);
         return InkWell(
@@ -234,24 +262,19 @@ Widget _coverSliverGrid(
             ],
           ),
         );
-      }, childCount: count),
+      },
+      childCount: count,
     ),
   );
 }
 
-void _openComic(
-  BuildContext context,
-  String id,
-  String sourceKey,
-  String cover,
-  String title,
-) {
-  context.to(
-    () => ComicPage(id: id, sourceKey: sourceKey, cover: cover, title: title),
-  );
+void _openComic(BuildContext context, String id, String sourceKey, String cover,
+    String title) {
+  context.to(() => ComicPage(
+      id: id, sourceKey: sourceKey, cover: cover, title: title));
 }
 
-/// ==================== 更新（首頁頁籤，單層 Sliver） ====================
+/// ==================== 更新（首頁頁籤，內聯） ====================
 class HomeUpdatesView extends StatefulWidget {
   const HomeUpdatesView({super.key});
 
@@ -280,10 +303,9 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
     if (mounted) setState(() {});
   }
 
-  int _generation = 0;
-
+  int _generation=0;
   Future<void> _load() async {
-    final generation = ++_generation;
+    final generation=++_generation;
     final source = _currentSource();
     if (source == null) {
       setState(() => _error = '沒有可用的源');
@@ -292,6 +314,7 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
     // Every source, including Lizimh, loads through its own category loader.
     // The direct API call this used to make was rejected by the CDN while the
     // source's own request path worked, so the source is the single transport.
+    // 其他源：走源的通用分類接口（無篩選 = 站的默認/最新列表）
     final loader = source.categoryComicsData?.load;
     if (loader == null) {
       setState(() => _error = '此源不支持更新列表');
@@ -299,7 +322,7 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
     }
     try {
       final res = await loader('', null, const <String>[], 1);
-      if (!mounted || generation != _generation) return;
+      if (!mounted||generation!=_generation) return;
       setState(() {
         if (res.success) {
           _latest = res.data;
@@ -308,9 +331,7 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
         }
       });
     } catch (e) {
-      if (mounted && generation == _generation) {
-        setState(() => _error = userFacingNetworkError(e));
-      }
+      if (mounted&&generation==_generation) setState(() => _error = userFacingNetworkError(e));
     }
   }
 
@@ -322,25 +343,20 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: sourceSelectorChips(context, () {
-              setState(() {
-                _latest = null;
-                _error = null;
-              });
-              _load();
-            }),
-          ),
+          child: sourceSelectorChips(context, () {
+            setState(() {
+              _latest = null;
+              _error = null;
+            });
+            _load();
+          }),
         ),
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          sliver: SliverToBoxAdapter(child: _sectionTitle(context, '最近觀看')),
-        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 8)),
+        SliverToBoxAdapter(child: _sectionTitle(context, '最近觀看')),
         if (recentTop.isEmpty)
           SliverToBoxAdapter(child: _hint(context, '還沒有閱讀記錄'))
         else
-          _coverSliverGrid(recentTop.length, (i) {
+          _sliverCoverGrid(context, recentTop.length, (i) {
             final h = recentTop[i];
             return (
               Comic(
@@ -359,10 +375,7 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
             );
           }),
         const SliverToBoxAdapter(child: SizedBox(height: 16)),
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          sliver: SliverToBoxAdapter(child: _sectionTitle(context, '最新更新')),
-        ),
+        SliverToBoxAdapter(child: _sectionTitle(context, '最新更新')),
         if (_latest == null)
           SliverToBoxAdapter(
             child: _error != null
@@ -373,8 +386,9 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
                   ),
           )
         else
-          _coverSliverGrid(
-            _latest!.take(4).length,
+          _sliverCoverGrid(
+            context,
+            _latest!.length,
             (i) {
               final c = _latest![i];
               return (
@@ -396,12 +410,12 @@ class _HomeUpdatesViewState extends State<HomeUpdatesView> {
   }
 }
 
-/// ==================== 排行（首頁頁籤，單層 Sliver） ====================
-/// 單層滾動：不再使用固定高度 SizedBox(620) + TabBarView + 嵌套 ListView。
+/// ==================== 排行（首頁頁籤，內聯） ====================
+/// 栗子：官方 API（日漫/国漫/韩漫 分組）；其他源：找源的榜單分類，
+/// 沒有就提示（不假造數據）。
 class HomeRankView extends StatefulWidget {
   const HomeRankView({super.key, this.initialGroups});
 
-  /// Optional pre-populated rank groups for widget testing without network I/O.
   final List<(String, List<Comic>)>? initialGroups;
 
   @override
@@ -439,10 +453,9 @@ class _HomeRankViewState extends State<HomeRankView> {
     return out;
   }
 
-  int _generation = 0;
-
+  int _generation=0;
   Future<void> _load() async {
-    final generation = ++_generation;
+    final generation=++_generation;
     final source = _currentSource();
     if (source == null) {
       setState(() => _error = '沒有可用的源');
@@ -454,7 +467,7 @@ class _HomeRankViewState extends State<HomeRankView> {
     if (rankLoader != null) {
       try {
         final res = await rankLoader('热门排行', 'rank', const <String>[], 1);
-        if (!mounted || generation != _generation) return;
+        if (!mounted||generation!=_generation) return;
         setState(() {
           if (res.error) {
             _error = res.errorMessage ?? '榜單載入失敗';
@@ -462,14 +475,11 @@ class _HomeRankViewState extends State<HomeRankView> {
             _error = '榜單為空';
           } else {
             _groups = [('熱門排行', res.data)];
-            _selectedGroup = 0;
             _error = null;
           }
         });
       } catch (e) {
-        if (mounted && generation == _generation) {
-          setState(() => _error = userFacingNetworkError(e));
-        }
+        if (mounted&&generation==_generation) setState(() => _error = userFacingNetworkError(e));
       }
       return;
     }
@@ -487,216 +497,44 @@ class _HomeRankViewState extends State<HomeRankView> {
           groups.add((label, res.data));
         }
       }
-      if (!mounted || generation != _generation) return;
+      if (!mounted||generation!=_generation) return;
       setState(() {
         if (groups.isEmpty) {
           _error = '榜單為空';
         } else {
           _groups = groups;
-          _selectedGroup = 0;
         }
       });
     } catch (e) {
-      if (mounted && generation == _generation) {
-        setState(() => _error = userFacingNetworkError(e));
-      }
+      if (mounted&&generation==_generation) setState(() => _error = userFacingNetworkError(e));
     }
-  }
-
-  Widget _buildGroupSelector(List<(String, List<Comic>)> groups, int selected) {
-    if (groups.length <= 1) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-        child: _sectionTitle(context, groups.first.$1),
-      );
-    }
-    if (groups.length <= 4) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-        child: VeneraSegmentedControl(
-          labels: [for (final g in groups) g.$1],
-          selectedIndex: selected,
-          onChanged: (i) => setState(() => _selectedGroup = i),
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 8),
-      child: SizedBox(
-        height: 44,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          itemCount: groups.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
-          itemBuilder: (context, i) => Center(
-            child: VeneraChip(
-              label: groups[i].$1,
-              selected: i == selected,
-              onTap: () => setState(() => _selectedGroup = i),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _topCard(BuildContext context, int rank, Comic c) {
-    const colors = [Color(0xFFFFB300), Color(0xFF90A4AE), Color(0xFFCD7F32)];
-    final badgeColor = (rank >= 1 && rank <= colors.length)
-        ? colors[rank - 1]
-        : colors.last;
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: () => _openComic(context, c.id, c.sourceKey, c.cover, c.title),
-      child: Column(
-        children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                _coverBadge(context, c, ''),
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: badgeColor,
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(8),
-                        bottomRight: Radius.circular(8),
-                      ),
-                    ),
-                    child: Text(
-                      'TOP·$rank',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            c.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _rankRow(BuildContext context, int rank, Comic c) {
-    final nums = _apiNums(c);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => _openComic(context, c.id, c.sourceKey, c.cover, c.title),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 28,
-                child: Text(
-                  '$rank',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: context.colorScheme.outline,
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 56,
-                height: 76,
-                child: _coverBadge(context, c, ''),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      c.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    if (c.subtitle?.isNotEmpty == true)
-                      Text(
-                        c.subtitle!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: context.colorScheme.outline,
-                        ),
-                      ),
-                    if (nums > 0)
-                      Text(
-                        '更新至$nums話',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: context.colorScheme.primary,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final sourceStrip = SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: sourceSelectorChips(context, () {
-          setState(() {
-            _groups = null;
-            _error = null;
-            _selectedGroup = 0;
-          });
-          _load();
-        }),
-      ),
+    final sourceBar = SliverToBoxAdapter(
+      child: sourceSelectorChips(context, () {
+        setState(() {
+          _groups = null;
+          _error = null;
+          _selectedGroup = 0;
+        });
+        _load();
+      }),
     );
-
     if (_error != null) {
       return SliverMainAxisGroup(
         slivers: [
-          sourceStrip,
+          sourceBar,
           SliverToBoxAdapter(child: _hint(context, _error!)),
         ],
       );
     }
-
     final groups = _groups;
     if (groups == null) {
       return SliverMainAxisGroup(
         slivers: [
-          sourceStrip,
+          sourceBar,
           const SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.all(32),
@@ -706,35 +544,58 @@ class _HomeRankViewState extends State<HomeRankView> {
         ],
       );
     }
-
     if (groups.isEmpty) {
       return SliverMainAxisGroup(
         slivers: [
-          sourceStrip,
+          sourceBar,
           SliverToBoxAdapter(child: _hint(context, '榜單為空')),
         ],
       );
     }
-
-    final selected = _selectedGroup.clamp(0, groups.length - 1).toInt();
-    final comics = groups[selected].$2;
+    final activeIndex = _selectedGroup.clamp(0, groups.length - 1).toInt();
+    final comics = groups[activeIndex].$2;
     final top3 = comics.take(3).toList();
     final rest = comics.skip(3).toList();
-
     return SliverMainAxisGroup(
       slivers: [
-        sourceStrip,
-        SliverToBoxAdapter(child: _buildGroupSelector(groups, selected)),
+        sourceBar,
+        const SliverToBoxAdapter(child: SizedBox(height: 8)),
+        SliverToBoxAdapter(
+          child: SystemGlass.forContext(context)
+              ? SystemGlass.strip(
+                  [for (final group in groups) group.$1],
+                  activeIndex,
+                  (i) => setState(() => _selectedGroup = i),
+                  stretch: true,
+                )
+              : SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < groups.length; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(groups[i].$1),
+                            selected: i == activeIndex,
+                            onSelected: (_) =>
+                                setState(() => _selectedGroup = i),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+        ),
         if (top3.isNotEmpty)
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-            sliver: SliverToBoxAdapter(
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 12, 0, 12),
               child: SizedBox(
                 height: 190,
                 child: Row(
                   children: [
                     for (var i = 0; i < top3.length; i++) ...[
-                      Expanded(child: _topCard(context, i + 1, top3[i])),
+                      Expanded(child: _rankTopCard(context, i + 1, top3[i])),
                       if (i < top3.length - 1) const SizedBox(width: 8),
                     ],
                   ],
@@ -743,14 +604,137 @@ class _HomeRankViewState extends State<HomeRankView> {
             ),
           ),
         if (rest.isNotEmpty)
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            sliver: SliverList.builder(
-              itemCount: rest.length,
-              itemBuilder: (context, i) => _rankRow(context, i + 4, rest[i]),
-            ),
+          SliverList.builder(
+            itemCount: rest.length,
+            itemBuilder: (context, i) => _rankRow(context, i + 4, rest[i]),
           ),
       ],
     );
   }
+}
+
+Widget _rankTopCard(BuildContext context, int rank, Comic c) {
+  const colors = [
+    Color(0xFFFFB300),
+    Color(0xFF90A4AE),
+    Color(0xFFCD7F32),
+  ];
+  final badgeColor = (rank >= 1 && rank <= colors.length)
+      ? colors[rank - 1]
+      : colors.last;
+  return InkWell(
+    borderRadius: BorderRadius.circular(10),
+    onTap: () => _openComic(context, c.id, c.sourceKey, c.cover, c.title),
+    child: Column(
+      children: [
+        Expanded(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _coverBadge(context, c, ''),
+              Positioned(
+                left: 0,
+                top: 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: badgeColor,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(8),
+                      bottomRight: Radius.circular(8),
+                    ),
+                  ),
+                  child: Text(
+                    'TOP·$rank',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          c.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _rankRow(BuildContext context, int rank, Comic c) {
+  final nums = _apiNums(c);
+  return Card(
+    margin: const EdgeInsets.only(bottom: 8),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => _openComic(context, c.id, c.sourceKey, c.cover, c.title),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 28,
+              child: Text(
+                '$rank',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: context.colorScheme.outline,
+                ),
+              ),
+            ),
+            SizedBox(width: 56, height: 76, child: _coverBadge(context, c, '')),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    c.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  if (c.subtitle?.isNotEmpty == true)
+                    Text(
+                      c.subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: context.colorScheme.outline,
+                      ),
+                    ),
+                  if (nums > 0)
+                    Text(
+                      '更新至$nums話',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: context.colorScheme.primary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

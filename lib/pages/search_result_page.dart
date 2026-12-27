@@ -491,228 +491,250 @@ class _SearchResultPageState extends State<SearchResultPage> {
   Future<void> _showTagFilter() async {
     final groups = _sourceTagGroups();
     final fallback = groups.isEmpty ? _availableTags.toList() : const <String>[];
+    if (SystemGlass.forContext(context)) {
+      final nativeGroups = groups.isNotEmpty
+          ? [
+              for (final entry in groups.entries)
+                {
+                  'title': entry.key,
+                  'tags': entry.value,
+                  'multi': _canMultiSelectGroup(entry.key),
+                },
+            ]
+          : [
+              if (fallback.isNotEmpty)
+                {
+                  'title': '',
+                  'tags': fallback,
+                  'multi': true,
+                },
+            ];
+      final picked = await SystemGlass.tagFilter(
+        context,
+        title: "Filter by tag".tl,
+        subtitle: "Source categories".tl,
+        groups: nativeGroups,
+        selected: _tagFilter,
+        emptyText: "This source provides no filter tags".tl,
+      );
+      if (picked != null && mounted) {
+        setState(() {
+          _tagFilter
+            ..clear()
+            ..addAll(picked);
+        });
+      }
+      return;
+    }
     var picked = {..._tagFilter};
-    final useGlass = LiquidGlass.active(context);
     await showModalBottomSheet(
       context: context,
-      showDragHandle: !useGlass,
-      isScrollControlled: true,
-      backgroundColor: useGlass ? Colors.transparent : null,
-      elevation: useGlass ? 0 : null,
+      showDragHandle: true,
       builder: (sheet) => StatefulBuilder(
         builder: (context, setSheet) {
-          Widget buildTagChip(String tag, {String? groupKey}) {
-            final selected = picked.contains(tag);
-            void toggle() => setSheet(() {
-              if (!selected) {
-                if (groupKey != null && !_canMultiSelectGroup(groupKey)) {
-                  picked.removeWhere(
-                    (existing) => _tagGroupFor(existing) == groupKey,
-                  );
-                }
-                picked.add(tag);
-              } else {
-                picked.remove(tag);
-              }
-            });
-            if (useGlass) {
-              return VeneraChip(label: tag, selected: selected, onTap: toggle);
-            }
-            return FilterChip(
-              label: Text(tag),
-              selected: selected,
-              onSelected: (_) => toggle(),
-            );
-          }
-
-          final body = SafeArea(
-            top: false,
-            child: SizedBox(
-              height: context.height * .68,
-              child: Column(
-                children: [
-                  if (useGlass)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10, bottom: 2),
-                      child: Container(
-                        width: 38,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
-                          borderRadius: BorderRadius.circular(2),
+          return SizedBox(
+            height: context.height * .68,
+            child: Column(children: [
+              ListTile(
+                title: Text("Filter by tag".tl),
+                subtitle: Text("Source categories".tl),
+                trailing: LiquidTextButton(
+                  onPressed: () => setSheet(picked.clear),
+                  child: Text("Clear".tl),
+                ),
+              ),
+              Expanded(
+                child: groups.isEmpty && fallback.isEmpty
+                    ? Center(
+                        child: Text(
+                          "This source provides no filter tags".tl,
+                          textAlign: TextAlign.center,
                         ),
-                      ),
-                    ),
-                  ListTile(
-                    title: Text("Filter by tag".tl),
-                    subtitle: Text("Source categories".tl),
-                    trailing: LiquidTextButton(
-                      onPressed: () => setSheet(picked.clear),
-                      child: Text("Clear".tl),
-                    ),
-                  ),
-                  Expanded(
-                    child: groups.isEmpty && fallback.isEmpty
-                        ? Center(
-                            child: Text(
-                              "This source provides no filter tags".tl,
-                              textAlign: TextAlign.center,
-                            ),
-                          )
-                        : BackdropGroup(
-                            child: ListView(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        children: [
+                          if (groups.isNotEmpty)
+                            for (final entry in groups.entries) ...[
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
+                                child: Text(
+                                  entry.key,
+                                  style: const TextStyle(fontWeight: FontWeight.w700),
+                                ),
                               ),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  for (final tag in entry.value)
+                                    FilterChip(
+                                      label: Text(tag),
+                                      selected: picked.contains(tag),
+                                      onSelected: (on) => setSheet(() {
+                                        if (on) {
+                                          if (!_canMultiSelectGroup(entry.key)) {
+                                            picked.removeWhere((existing) =>
+                                                _tagGroupFor(existing) == entry.key);
+                                          }
+                                          picked.add(tag);
+                                        } else {
+                                          picked.remove(tag);
+                                        }
+                                      }),
+                                    ),
+                                ],
+                              ),
+                            ]
+                          else
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
                               children: [
-                                if (groups.isNotEmpty)
-                                  for (final entry in groups.entries) ...[
-                                    Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                        4,
-                                        10,
-                                        4,
-                                        6,
-                                      ),
-                                      child: Text(
-                                        entry.key,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                    Wrap(
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      children: [
-                                        for (final tag in entry.value)
-                                          buildTagChip(
-                                            tag,
-                                            groupKey: entry.key,
-                                          ),
-                                      ],
-                                    ),
-                                  ]
-                                else
-                                  Wrap(
-                                    spacing: 8,
-                                    runSpacing: 8,
-                                    children: [
-                                      for (final tag in fallback)
-                                        buildTagChip(tag),
-                                    ],
+                                for (final tag in fallback)
+                                  FilterChip(
+                                    label: Text(tag),
+                                    selected: picked.contains(tag),
+                                    onSelected: (on) => setSheet(() {
+                                      if (on) picked.add(tag); else picked.remove(tag);
+                                    }),
                                   ),
                               ],
                             ),
-                          ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: LiquidFilledButton(
-                        onPressed: () {
-                          setState(() {
-                            _tagFilter
-                              ..clear()
-                              ..addAll(picked);
-                          });
-                          Navigator.pop(sheet);
-                        },
-                        child: Text("Apply".tl),
+                        ],
                       ),
-                    ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: LiquidFilledButton(
+                    onPressed: () {
+                      setState(() { _tagFilter..clear()..addAll(picked); });
+                      Navigator.pop(sheet);
+                    },
+                    child: Text("Apply".tl),
                   ),
-                ],
+                ),
               ),
-            ),
+            ]),
           );
-          if (useGlass) {
-            return LiquidGlassSurface(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(28),
-              ),
-              variant: LiquidGlassVariant.regular,
-              shadow: true,
-              child: Material(color: Colors.transparent, child: body),
-            );
-          }
-          return body;
         },
       ),
     );
   }
 
+  Future<void> _showSearchSettings() async {
+    if (suggestionOverlay != null) {
+      suggestionsController.remove();
+    }
+
+    var previousOptions = List<String>.from(options);
+    var previousSourceKey = sourceKey;
+    await showDialog(
+      context: context,
+      useRootNavigator: true,
+      builder: (context) {
+        return _SearchSettingsDialog(state: this);
+      },
+    );
+    if (!mounted) return;
+    if (!previousOptions.isEqualTo(options) ||
+        previousSourceKey != sourceKey) {
+      if (!_authorMode) {
+        text = checkAutoLanguage(controller.text);
+        controller.currentText = text;
+      }
+      suggestionsController.remove();
+      suggestionsController = _SuggestionsController(controller, sourceKey);
+      _resultTotal = null;
+      _loadedCount = 0;
+      _enterSelection = null;
+      setState(() {});
+    }
+  }
+
   Widget buildAction() {
-    const buttonConstraints = BoxConstraints.tightFor(width: 40, height: 44);
+    final showSelect = !_authorMode || _loadedCount > 0;
+    final showFilter = !_authorMode;
+    final showSettings = !_authorMode || (_searchData?.searchOptions?.isNotEmpty ?? false);
+    if (SystemGlass.forContext(context)) {
+      final labels = <String>[];
+      final symbols = <String>[];
+      final badges = <String>[];
+      final callbacks = <VoidCallback>[];
+      if (showSelect) {
+        labels.add("Multi-Select".tl);
+        symbols.add('checklist');
+        badges.add('');
+        callbacks.add(() => _enterSelection?.call());
+      }
+      if (showFilter) {
+        labels.add("Filter by tag".tl);
+        symbols.add('line.3.horizontal.decrease.circle');
+        badges.add(_tagFilter.isNotEmpty ? '${_tagFilter.length}' : '');
+        callbacks.add(_showTagFilter);
+      }
+      if (showSettings) {
+        labels.add("Settings".tl);
+        symbols.add('slider.horizontal.3');
+        badges.add('');
+        callbacks.add(_showSearchSettings);
+      }
+      if (labels.isEmpty) return const SizedBox.shrink();
+      final stripWidth = 4.0 + labels.length * 38.0 + (labels.length - 1) * 4.0;
+      return SizedBox(
+        width: stripWidth,
+        height: 44,
+        child: GlassNode(
+          {
+            'kind': 'tools',
+            'compact': true,
+            'labels': labels,
+            'symbols': symbols,
+            'badges': badges,
+          },
+          pick: (i) {
+            if (i >= 0 && i < callbacks.length) callbacks[i]();
+          },
+        ),
+      );
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!_authorMode || _loadedCount > 0)
-          Tooltip(
-            message: "Multi-Select".tl,
-            child: LiquidIconButton(
-              constraints: buttonConstraints,
-              padding: EdgeInsets.zero,
-              iconSize: 22,
-              icon: const Icon(Icons.checklist),
-              onPressed: () => _enterSelection?.call(),
-            ),
+        if (showSelect) Tooltip(
+          message: "Multi-Select".tl,
+          child: LiquidIconButton(
+            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+            padding: EdgeInsets.zero,
+            iconSize: 21,
+            icon: const Icon(Icons.checklist),
+            onPressed: () => _enterSelection?.call(),
           ),
-        if (!_authorMode)
-          Tooltip(
-            message: "Filter by tag".tl,
-            child: LiquidIconButton(
-              constraints: buttonConstraints,
-              padding: EdgeInsets.zero,
-              iconSize: 22,
-              icon: Badge(
-                isLabelVisible: _tagFilter.isNotEmpty,
-                offset: const Offset(4, -4),
-                label: Text('${_tagFilter.length}'),
-                child: const Icon(Icons.filter_alt_outlined),
-              ),
-              onPressed: _showTagFilter,
+        ),
+        if (showFilter) Tooltip(
+          message: "Filter by tag".tl,
+          child: LiquidIconButton(
+            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+            padding: EdgeInsets.zero,
+            iconSize: 21,
+            icon: Badge(
+              isLabelVisible: _tagFilter.isNotEmpty,
+              label: Text('${_tagFilter.length}'),
+              child: const Icon(Icons.filter_alt_outlined),
             ),
+            onPressed: _showTagFilter,
           ),
-        if (!_authorMode || (_searchData?.searchOptions?.isNotEmpty ?? false))
-          Tooltip(
-            message: "Settings".tl,
-            child: LiquidIconButton(
-              constraints: buttonConstraints,
-              padding: EdgeInsets.zero,
-              iconSize: 22,
-              icon: const Icon(Icons.tune_outlined),
-              onPressed: () async {
-              if (suggestionOverlay != null) {
-                suggestionsController.remove();
-              }
-
-              var previousOptions = List<String>.from(options);
-              var previousSourceKey = sourceKey;
-              await showDialog(
-                context: context,
-                useRootNavigator: true,
-                builder: (context) {
-                  return _SearchSettingsDialog(state: this);
-                },
-              );
-              if (!previousOptions.isEqualTo(options) ||
-                  previousSourceKey != sourceKey) {
-                if (!_authorMode) {
-                  text = checkAutoLanguage(controller.text);
-                  controller.currentText = text;
-                }
-                suggestionsController.remove();
-                suggestionsController = _SuggestionsController(controller, sourceKey);
-                _resultTotal = null;
-                _loadedCount = 0;
-                _enterSelection = null;
-                setState(() {});
-              }
-            },
+        ),
+        if (showSettings) Tooltip(
+          message: "Settings".tl,
+          child: LiquidIconButton(
+            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+            padding: EdgeInsets.zero,
+            iconSize: 21,
+            icon: const Icon(Icons.tune_outlined),
+            onPressed: _showSearchSettings,
           ),
         ),
       ],

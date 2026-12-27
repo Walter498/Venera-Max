@@ -222,7 +222,29 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
   }
 
   /// The toolbar shown in place of the title row while selecting.
+  void _nativeSaveDate(String value) async {
+    final source=ComicSource.find(pageState.comic.sourceKey);
+    if(source==null)return;
+    try {
+      await source.setBookDateSource(pageState.comic.id,value);
+      if(mounted){setState((){});pageState.update();}
+    } catch(error) {
+      if(mounted)context.showMessage(message:'日期来源保存失败，请重试');
+    }
+  }
+
   Widget buildSelectionBar(BuildContext context) {
+    if(SystemGlass.enabled) {
+      final actions=<NativeGlassAction>[
+        NativeGlassAction('cancel','Cancel'.tl,'xmark',exitSelectMode),
+        NativeGlassAction('all','Select All'.tl,'checkmark.circle',selectAll),
+        NativeGlassAction('invert','Invert Selection'.tl,'arrow.triangle.2.circlepath',invertSelection),
+        NativeGlassAction('read','Mark as read'.tl,'checkmark',()=>_applyMark(true),enabled:selected.isNotEmpty),
+        NativeGlassAction('unread','Mark as unread'.tl,'minus.circle',()=>_applyMark(false),enabled:selected.isNotEmpty),
+      ];
+      return Row(children:[Expanded(child:Text('Selected @count'.tlParams({'count':selected.length}),style:Theme.of(context).textTheme.titleMedium)),
+        SizedBox(width:220,child:NativeGlassTools(actions:actions))]);
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth < 520;
@@ -328,6 +350,33 @@ mixin _ChapterSelectionMixin<T extends StatefulWidget> on State<T> {
   }) {
     final gridMode = appdata.settings['chapterCoverGrid'] == true;
     final sortByNumber = appdata.settings['chapterSortByNumber'] == true;
+    if(SystemGlass.enabled) {
+      final source=ComicSource.find(pageState.comic.sourceKey);
+      final date=source?.chapterDateSourceFor(pageState.comic.id)??'tencent';
+      final actions=<NativeGlassAction>[
+        NativeGlassAction('custom','Customize chapter order'.tl,'list.number',customizeChapterOrder),
+        NativeGlassAction('date','日期来源：${date=='manjiemao'?'漫界猫':date=='lizi'?'栗子':'腾讯'}','calendar',()async{
+          const keys=['tencent','manjiemao','lizi'];
+          const labels=['腾讯发布日期及点赞','漫界猫日期','栗子日期'];
+          final i=await SystemGlass.choose(context,'日期来源',labels,selected:keys.indexOf(date));
+          if(i!=null&&mounted)_nativeSaveDate(keys[i]);
+        }),
+        NativeGlassAction('covers','Preview covers'.tl,'square.grid.2x2',(){
+          setState(()=>appdata.settings['chapterCoverGrid']=!gridMode);appdata.saveData();
+        },selected:gridMode),
+        NativeGlassAction('sort',sortByNumber?'Use source order'.tl:'Sort by chapter number'.tl,'line.3.horizontal.decrease',(){
+          setState(()=>appdata.settings['chapterSortByNumber']=!sortByNumber);appdata.saveData();
+        },selected:sortByNumber),
+        NativeGlassAction('expand',(showAll?'Collapse':'Expand').tl,'chevron.down',onToggleShowAll,selected:showAll),
+        NativeGlassAction('reverse',(reverse?'Oldest first':'Newest first').tl,'arrow.up.arrow.down',(){
+          onToggleOrder();appdata.settings['reverseChapterOrder']=!reverse;appdata.saveData();
+        },selected:reverse),
+        NativeGlassAction('select','Select'.tl,'checkmark.circle',enterSelectMode),
+      ];
+      return _ComicSectionHeader(icon:Icons.view_list_rounded,title:'Chapters'.tl,horizontalPadding:0,
+        trailing:SizedBox(width:(MediaQuery.sizeOf(context).width-104).clamp(160.0,700.0),child:NativeGlassTools(actions:actions,showAll:true)),
+        titleBadge:pageState.isDetailsLoading?const _ChaptersUpdatingIndicator():null);
+    }
     return _ComicSectionHeader(
       icon: Icons.view_list_rounded,
       title: "Chapters".tl,
@@ -746,45 +795,12 @@ class _NormalComicChaptersState extends State<_NormalComicChapters>
                   epKey,
                 );
                 bool isSelected = selected.contains(epKey) || _locatedChapter == i;
-                final useGlass = LiquidGlass.active(context);
-                final tileInk = InkWell(
-                  onTap: () =>
-                      selectMode ? toggleSelect(epKey) : state.read(i + 1),
-                  onLongPress: selectMode
-                      ? null
-                      : () {
-                          enterSelectMode();
-                          toggleSelect(epKey);
-                        },
-                  borderRadius: BorderRadius.circular(12),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: ChapterTextContent(
-                      title: value,
-                      metadata: metadata,
-                      titleColor: isSelected
-                          ? (useGlass
-                                ? context.colorScheme.onPrimary
-                                : context.colorScheme.onPrimaryContainer)
-                          : visited
-                          ? context.colorScheme.outline
-                          : null,
-                    ),
-                  ),
-                );
-                if (useGlass) {
-                  return Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: LiquidGlassSurface(
-                      borderRadius: BorderRadius.circular(12),
-                      variant: isSelected
-                          ? LiquidGlassVariant.prominent
-                          : LiquidGlassVariant.subtle,
-                      shadow: false,
-                      child: Material(color: Colors.transparent, child: tileInk),
-                    ),
-                  );
-                }
+                if(SystemGlass.enabled)return Padding(padding:const EdgeInsets.all(4),
+                  child:LiquidChapterButton(key:ValueKey('chapter:$epKey'),title:value,
+                    date:metadata.displayDate,likes:metadata.displayLikes,
+                    selected:isSelected,visited:visited,
+                    onTap:()=>selectMode?toggleSelect(epKey):state.read(i+1),
+                    onHold:selectMode?null:(){enterSelectMode();toggleSelect(epKey);}));
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
                   child: Material(
@@ -792,7 +808,26 @@ class _NormalComicChaptersState extends State<_NormalComicChapters>
                         ? context.colorScheme.primaryContainer
                         : context.colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(10),
-                    child: tileInk,
+                    child: InkWell(
+                      onTap: () =>
+                          selectMode ? toggleSelect(epKey) : state.read(i + 1),
+                      onLongPress: selectMode
+                          ? null
+                          : () {
+                              enterSelectMode();
+                              toggleSelect(epKey);
+                            },
+                      borderRadius: BorderRadius.circular(10),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: ChapterTextContent(
+                          title: value, metadata: metadata,
+                          titleColor: isSelected
+                              ? context.colorScheme.onPrimaryContainer
+                              : visited ? context.colorScheme.outline : null,
+                        ),
+                      ),
+                    ),
                   ),
                 );
               }),
@@ -807,7 +842,7 @@ class _NormalComicChaptersState extends State<_NormalComicChapters>
               SliverToBoxAdapter(
                 child: Align(
                   alignment: Alignment.center,
-                  child: LiquidTextButton.icon(
+                  child: SystemGlass.enabled ? SystemGlass.button(context,"${"Show all".tl} (${visible.length})",()=>setState(()=>showAll=true),symbol:'chevron.down') : LiquidTextButton.icon(
                     icon: const Icon(Icons.arrow_drop_down),
                     onPressed: () {
                       setState(() {
@@ -1197,52 +1232,11 @@ class _GroupedComicChaptersState extends State<_GroupedComicChapters>
                       _history!.readEpisode.contains(rawIndex);
                 }
                 bool isSelected = selected.contains(groupedIndex) || _locatedChapter == i;
-                final useGlass = LiquidGlass.active(context);
-                final tileInk = InkWell(
-                  onTap: () => selectMode
-                      ? toggleSelect(groupedIndex)
-                      : state.read(chapterIndex + 1),
-                  onLongPress: selectMode
-                      ? null
-                      : () {
-                          enterSelectMode();
-                          toggleSelect(groupedIndex);
-                        },
-                  borderRadius: BorderRadius.circular(12),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Center(
-                      child: Text(
-                        value,
-                        maxLines: 1,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: isSelected
-                              ? (useGlass
-                                    ? context.colorScheme.onPrimary
-                                    : context.colorScheme.onPrimaryContainer)
-                              : visited
-                              ? context.colorScheme.outline
-                              : null,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-                if (useGlass) {
-                  return Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: LiquidGlassSurface(
-                      borderRadius: BorderRadius.circular(12),
-                      variant: isSelected
-                          ? LiquidGlassVariant.prominent
-                          : LiquidGlassVariant.subtle,
-                      shadow: false,
-                      child: Material(color: Colors.transparent, child: tileInk),
-                    ),
-                  );
-                }
+                if(SystemGlass.enabled)return Padding(padding:const EdgeInsets.all(4),
+                  child:LiquidChapterButton(key:ValueKey('chapter:$groupedIndex'),title:value,
+                    selected:isSelected,visited:visited,
+                    onTap:()=>selectMode?toggleSelect(groupedIndex):state.read(chapterIndex+1),
+                    onHold:selectMode?null:(){enterSelectMode();toggleSelect(groupedIndex);}));
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
                   child: Material(
@@ -1250,7 +1244,36 @@ class _GroupedComicChaptersState extends State<_GroupedComicChapters>
                         ? context.colorScheme.primaryContainer
                         : context.colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(10),
-                    child: tileInk,
+                    child: InkWell(
+                      onTap: () => selectMode
+                          ? toggleSelect(groupedIndex)
+                          : state.read(chapterIndex + 1),
+                      onLongPress: selectMode
+                          ? null
+                          : () {
+                              enterSelectMode();
+                              toggleSelect(groupedIndex);
+                            },
+                      borderRadius: BorderRadius.circular(10),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Center(
+                          child: Text(
+                            value,
+                            maxLines: 1,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: isSelected
+                                  ? context.colorScheme.onPrimaryContainer
+                                  : visited
+                                  ? context.colorScheme.outline
+                                  : null,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 );
               }),
@@ -1263,7 +1286,7 @@ class _GroupedComicChaptersState extends State<_GroupedComicChapters>
               SliverToBoxAdapter(
                 child: Align(
                   alignment: Alignment.center,
-                  child: LiquidTextButton.icon(
+                  child: SystemGlass.enabled ? SystemGlass.button(context,"${"Show all".tl} (${visible.length})",()=>setState(()=>showAll=true),symbol:'chevron.down') : LiquidTextButton.icon(
                     icon: const Icon(Icons.arrow_drop_down),
                     onPressed: () {
                       setState(() {

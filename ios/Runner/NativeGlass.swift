@@ -25,12 +25,14 @@ private final class GlassControl: NSObject, FlutterPlatformView {
   private let node: UIView
   private let channel: FlutterMethodChannel
   private var hold: UILongPressGestureRecognizer?
+  private var badgeLabel: UILabel?
   private var options: [String: Any] = [:]
   func view() -> UIView { node }
 
   init(_ frame: CGRect, _ id: Int64, _ args: [String: Any], _ messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: "venera/glass/\(id)", binaryMessenger: messenger)
-    switch args["kind"] as? String {
+    let kind = args["kind"] as? String
+    switch kind {
     case "strip", "tools": node = ActionStrip(frame:.zero)
     case "segments": node = UISegmentedControl(items: args["labels"] as? [String] ?? [])
     case "slider": node = UISlider()
@@ -40,7 +42,9 @@ private final class GlassControl: NSObject, FlutterPlatformView {
     }
     super.init()
     node.frame = frame
-    node.clipsToBounds = true
+    // Keep clipsToBounds off on native glass buttons and tool strips so iOS 26/27
+    // interactive liquid jelly expansion and specular bloom are never hard-clipped.
+    node.clipsToBounds = (kind == "input" || kind == "setting")
     if let button = node as? UIButton {
       button.addTarget(self, action: #selector(tapped), for: .primaryActionTriggered)
       if args["long"] as? Bool == true {
@@ -107,15 +111,16 @@ private final class GlassControl: NSObject, FlutterPlatformView {
         config.titleAlignment = .center
         config.titleLineBreakMode = .byTruncatingTail
         config.subtitleLineBreakMode = .byTruncatingTail
+        let visited = data["visited"] as? Bool == true
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { input in
           var output = input
-          output.font = UIFont.preferredFont(forTextStyle: .subheadline)
-          output.foregroundColor = strong ? UIColor.white : (data["visited"] as? Bool == true ? UIColor.secondaryLabel : UIColor.label)
+          output.font = VeneraTypeface.name.isEmpty ? UIFont.preferredFont(forTextStyle: .subheadline) : VeneraTypeface.font(.subheadline)
+          output.foregroundColor = strong ? UIColor.white : (visited ? UIColor.secondaryLabel : UIColor.label)
           return output
         }
         config.subtitleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { input in
           var output = input
-          output.font = UIFont.preferredFont(forTextStyle: .caption2)
+          output.font = VeneraTypeface.name.isEmpty ? UIFont.preferredFont(forTextStyle: .caption2) : VeneraTypeface.font(.caption2)
           output.foregroundColor = strong ? UIColor.white : UIColor.secondaryLabel
           return output
         }
@@ -134,9 +139,11 @@ private final class GlassControl: NSObject, FlutterPlatformView {
       config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4)
       if strong { config.baseBackgroundColor = color ?? .systemBlue; config.baseForegroundColor = .white }
       else { config.baseForegroundColor = color ?? .label }
-      if !VeneraTypeface.name.isEmpty {
-        config.titleTextAttributesTransformer=UIConfigurationTextAttributesTransformer { input in
-          var output=input;output.font=VeneraTypeface.font(.body);return output
+      if !chapter && !VeneraTypeface.name.isEmpty {
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { input in
+          var output = input
+          output.font = VeneraTypeface.font(.body)
+          return output
         }
       }
       button.configuration = config
@@ -147,6 +154,17 @@ private final class GlassControl: NSObject, FlutterPlatformView {
       button.accessibilityIdentifier = data["id"] as? String
       if data["active"] as? Bool == true { button.accessibilityTraits.insert(.selected) }
       else { button.accessibilityTraits.remove(.selected) }
+      let badgeText = (data["badge"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+      if !badgeText.isEmpty {
+        let label = badgeLabel ?? GlassBadge.make()
+        if label.superview !== button {
+          button.addSubview(label)
+          badgeLabel = label
+        }
+        GlassBadge.update(label, text: badgeText, in: button)
+      } else {
+        badgeLabel?.isHidden = true
+      }
       if !labels.isEmpty {
         button.menu = UIMenu(children: labels.enumerated().map { i, label in
           UIAction(title: label, state: i == selected ? .on : .off) { [weak self] _ in
@@ -336,11 +354,51 @@ final class GlassSheetHost: NSObject, UIAdaptivePresentationControllerDelegate {
 }
 
 
+@available(iOS 26.0, *)
+private final class GlassBadgeLabel: UILabel {
+  override var intrinsicContentSize: CGSize {
+    let base = super.intrinsicContentSize
+    return CGSize(width: max(16, ceil(base.width) + 8), height: 16)
+  }
+}
+
+@available(iOS 26.0, *)
+private enum GlassBadge {
+  static func make() -> UILabel {
+    let label = GlassBadgeLabel()
+    label.backgroundColor = .systemRed
+    label.textColor = .white
+    label.font = .systemFont(ofSize: 11, weight: .bold)
+    label.textAlignment = .center
+    label.layer.cornerRadius = 8
+    label.layer.masksToBounds = true
+    label.isUserInteractionEnabled = false
+    label.translatesAutoresizingMaskIntoConstraints = false
+    return label
+  }
+  static func update(_ label: UILabel, text: String, in button: UIButton) {
+    label.text = text
+    label.isHidden = false
+    label.invalidateIntrinsicContentSize()
+    if label.constraints.isEmpty {
+      NSLayoutConstraint.activate([
+        label.heightAnchor.constraint(equalToConstant: 16),
+        label.widthAnchor.constraint(greaterThanOrEqualToConstant: 16),
+        label.topAnchor.constraint(equalTo: button.topAnchor, constant: 1),
+        label.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -1),
+      ])
+    }
+    button.bringSubviewToFront(label)
+  }
+}
+
 /// A complete row of native buttons. Only the row participates in Flutter composition.
 @available(iOS 26.0, *)
 final class ActionStrip: UIScrollView {
   private var buttons: [UIButton] = []
+  private var badgeLabels: [Int: UILabel] = [:]
   private var tools = false
+  private var compact = false
   private var stretch = false
   private var selectedIndex = -1
   private var revealSelection = false
@@ -354,6 +412,7 @@ final class ActionStrip: UIScrollView {
     canCancelContentTouches = true
     isDirectionalLockEnabled = true
     scrollsToTop = false
+    clipsToBounds = false
     backgroundColor = .clear
   }
   required init?(coder: NSCoder) { fatalError() }
@@ -362,13 +421,19 @@ final class ActionStrip: UIScrollView {
   func configure(_ data: [String:Any], pick: @escaping (Int)->Void) {
     listener = pick
     tools = data["kind"] as? String == "tools"
+    compact = data["compact"] as? Bool == true
     stretch = data["stretch"] as? Bool == true
     let labels = data["labels"] as? [String] ?? []
     let icons = data["symbols"] as? [String] ?? []
+    let badges = data["badges"] as? [String] ?? []
     let selected = data["index"] as? Int ?? -1
     if selectedIndex != selected { revealSelection = true }
     selectedIndex = selected
-    while buttons.count > labels.count { buttons.removeLast().removeFromSuperview() }
+    while buttons.count > labels.count {
+      let removedIdx = buttons.count - 1
+      badgeLabels.removeValue(forKey: removedIdx)?.removeFromSuperview()
+      buttons.removeLast().removeFromSuperview()
+    }
     while buttons.count < labels.count {
       let b = UIButton(type:.system)
       b.tag = buttons.count
@@ -384,7 +449,7 @@ final class ActionStrip: UIScrollView {
       if active { c.baseBackgroundColor = UIColor(red:0,green:0.32,blue:0.70,alpha:1) }
       if icons.indices.contains(i), !icons[i].isEmpty {
         c.image = UIImage(systemName:icons[i])
-        c.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize:tools ? 18 : 15, weight:.medium)
+        c.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize:tools ? (compact ? 16 : 18) : 15, weight:.medium)
         c.imagePadding = tools ? 0 : 6
       }
       c.title = tools && c.image != nil ? nil : labels[i]
@@ -396,6 +461,17 @@ final class ActionStrip: UIScrollView {
       if active { b.accessibilityTraits.insert(.selected) } else { b.accessibilityTraits.remove(.selected) }
       b.titleLabel?.adjustsFontForContentSizeCategory = true
       b.titleLabel?.numberOfLines = 1
+      let badgeText = badges.indices.contains(i) ? badges[i].trimmingCharacters(in: .whitespacesAndNewlines) : ""
+      if !badgeText.isEmpty {
+        let label = badgeLabels[i] ?? GlassBadge.make()
+        if label.superview !== b {
+          b.addSubview(label)
+          badgeLabels[i] = label
+        }
+        GlassBadge.update(label, text: badgeText, in: b)
+      } else {
+        badgeLabels[i]?.isHidden = true
+      }
     }
     setNeedsLayout()
   }
@@ -404,12 +480,12 @@ final class ActionStrip: UIScrollView {
     super.layoutSubviews()
     guard bounds.width > 0, bounds.height > 0, !buttons.isEmpty else { return }
     let gap: CGFloat = 4
-    let inset: CGFloat = tools ? 4 : 12
+    let inset: CGFloat = tools ? (compact ? 2 : 4) : 12
     let width = bounds.width - 2 * inset - gap * CGFloat(buttons.count-1)
     let share = floor(width / CGFloat(buttons.count))
-    let height = min(bounds.height,44)
+    let height = min(bounds.height, compact ? 40 : 44)
     let sizes = buttons.map { b -> CGFloat in
-      if tools { return 44 }
+      if tools { return compact ? 38 : 44 }
       let size = b.sizeThatFits(CGSize(width:10000,height:height))
       return max(44,ceil(size.width)+2)
     }

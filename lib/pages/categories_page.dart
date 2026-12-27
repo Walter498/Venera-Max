@@ -355,9 +355,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (SystemGlass.enabled && SystemGlass.platformViewsEnabled) {
-      return _nativePage();
-    }
+    if (SystemGlass.platformViewsEnabled) return _nativePage();
     return Material(
       child: SmoothCustomScrollView(
         controller: _scroll,
@@ -388,7 +386,6 @@ class _CategoriesPageState extends State<CategoriesPage> {
               forceColumns: 4,
             ),
           SliverToBoxAdapter(child: _buildFooter()),
-          SliverPadding(padding: EdgeInsets.only(bottom: context.padding.bottom + 12)),
         ],
       ),
     );
@@ -396,26 +393,25 @@ class _CategoriesPageState extends State<CategoriesPage> {
 
   /// 源切換列：橫向 chips，切換後下方篩選 chips 跟著換
   Widget _buildSourceTabs() {
-    return BackdropGroup(
-      child: SizedBox(
-        height: 54,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
-          itemCount: _availableSources.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
-          itemBuilder: (context, i) {
-            final selected = i == _sourceIndex;
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 1),
-              child: VeneraChip(
-                label: _availableSources[i].name,
-                selected: selected,
-                onTap: () => _switchSource(i),
-              ),
-            );
-          },
-        ),
+    final tokens = VeneraDesignTokens.of(context);
+    return SizedBox(
+      height: 54,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
+        itemCount: _availableSources.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final selected = i == _sourceIndex;
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: VeneraChip(
+              label: _availableSources[i].name,
+              selected: selected,
+              onTap: () => _switchSource(i),
+            ),
+          );
+        },
       ),
     );
   }
@@ -430,13 +426,12 @@ class _CategoriesPageState extends State<CategoriesPage> {
     final visible = (expandable && !expanded)
         ? row.options.take(9).toList()
         : row.options;
-    return BackdropGroup(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Wrap(
+        spacing: 4,
+        runSpacing: 4,
+        children: [
           for (final opt in visible)
             _chip(
               opt.label,
@@ -459,14 +454,14 @@ class _CategoriesPageState extends State<CategoriesPage> {
                 }
               }),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
 
   Widget _expandChip(String label,
       {required bool expanded, required VoidCallback onTap}) {
+    final tokens = VeneraDesignTokens.of(context);
     return VeneraChip(
       label: label,
       selected: expanded,
@@ -477,6 +472,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
 
   Widget _chip(String label,
       {required bool selected, required VoidCallback onTap}) {
+    final tokens = VeneraDesignTokens.of(context);
+    final scheme = context.colorScheme;
     return VeneraChip(label: label, selected: selected, onTap: onTap);
   }
 

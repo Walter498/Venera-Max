@@ -307,7 +307,8 @@ class _SearchPageState extends State<SearchPage> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text("Aggregated Search".tl),
-              leading: Checkbox(
+              leading: SystemGlass.enabled ? SystemGlass.button(context,'',()=>setState(()=>aggregatedSearch=!aggregatedSearch),
+                symbol:aggregatedSearch?'checkmark.square.fill':'square',active:aggregatedSearch) : Checkbox(
                 value: aggregatedSearch,
                 onChanged: (value) {
                   setState(() {

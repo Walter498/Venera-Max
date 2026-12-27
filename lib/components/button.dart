@@ -169,6 +169,15 @@ class _ButtonState extends State<Button> {
 
   @override
   Widget build(BuildContext context) {
+    if(SystemGlass.forContext(context) && widget.child is Text && (widget.child as Text).data!=null) {
+      return SystemGlass.button(context,(widget.child as Text).data!,(){
+        if(isLoading)return;
+        widget.onPressed();
+        final box=context.findRenderObject();
+        if(widget.onPressedAt!=null && box is RenderBox)widget.onPressedAt!(box.localToGlobal(Offset.zero));
+      },primary:widget.type==ButtonType.filled,loading:isLoading,
+        width:widget.width,height:widget.height??44);
+    }
     var padding = widget.padding ?? const EdgeInsets.symmetric(horizontal: 16);
     var width = widget.width;
     if (width != null) {
@@ -192,52 +201,6 @@ class _ButtonState extends State<Button> {
     );
     if (width != null || height != null) {
       child = child.toCenter();
-    }
-    if (LiquidGlass.active(context) && widget.type != ButtonType.text) {
-      final isFilled = widget.type == ButtonType.filled;
-      return MouseRegion(
-        onEnter: (_) => setState(() => isHover = true),
-        onExit: (_) => setState(() => isHover = false),
-        cursor: SystemMouseCursors.click,
-        child: LiquidGlassInteractive(
-          capsule: true,
-          variant: isFilled
-              ? LiquidGlassVariant.prominent
-              : LiquidGlassVariant.regular,
-          tint: widget.color,
-          shadow: isFilled,
-          grouped: true,
-          enabled: !isLoading,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(999),
-              splashColor: Colors.transparent,
-              highlightColor: Colors.transparent,
-              onTap: () {
-                if (isLoading) return;
-                widget.onPressed();
-                if (widget.onPressedAt != null) {
-                  var renderBox = context.findRenderObject() as RenderBox;
-                  var offset = renderBox.localToGlobal(Offset.zero);
-                  widget.onPressedAt!(offset);
-                }
-              },
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 76, minHeight: 44),
-                child: Padding(
-                  padding: padding,
-                  child: SizedBox(
-                    width: width,
-                    height: height,
-                    child: Center(widthFactor: 1, child: child),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
     }
     return MouseRegion(
       onEnter: (_) => setState(() => isHover = true),
@@ -394,6 +357,10 @@ class _IconButtonState extends State<_IconButton> {
 
   @override
   Widget build(BuildContext context) {
+    if(SystemGlass.forContext(context) && widget.icon is Icon) {
+      return LiquidIconButton(icon:widget.icon,onPressed:widget.isLoading?null:widget.onPressed,
+        tooltip:widget.tooltip,color:widget.color);
+    }
     var iconSize = widget.size ?? 24;
     Widget icon = IconTheme(
       data: IconThemeData(

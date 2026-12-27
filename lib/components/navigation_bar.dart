@@ -271,18 +271,30 @@ class NaviPaneState extends State<NaviPane>
   }
 
   Widget buildTop() {
+    if (SystemGlass.enabled) {
+      final entries = widget.paneActions;
+      return SizedBox(height: _kTopBarHeight, child: Row(children: [
+        const SizedBox(width:16),
+        Expanded(child: Text(widget.paneItems[currentPage].label, maxLines:1,
+          overflow:TextOverflow.ellipsis,style:Theme.of(context).textTheme.headlineLarge)),
+        if (entries.isNotEmpty) Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: SizedBox(height:_kTopBarHeight, width: math.min(entries.length * 48.0 + 8.0, math.max(0.0,MediaQuery.sizeOf(context).width - 108.0)), child:GlassNode({
+            'kind':'tools', 'labels':[for(final e in entries)e.label],
+            'symbols':[for(final e in entries) switch(e.icon){
+              Icons.search => 'magnifyingglass', Icons.style_outlined => 'shuffle',
+              Icons.assignment_outlined => 'checklist', Icons.settings => 'gearshape',
+              _ => 'ellipsis',
+            }],
+          },pick:(i)=>entries[i].onTap())),
+        ),
+      ]));
+    }
     final tokens = VeneraDesignTokens.of(context);
-    final useGlass = LiquidGlass.active(context);
-    final backgroundColor = useGlass
-        ? Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.78)
-        : App.isIOS
-        ? tokens.glassSurface
-        : tokens.contentSurface;
-    final actions = widget.paneActions;
     final bar = Material(
-      color: backgroundColor,
+      color: App.isIOS ? tokens.glassSurface : tokens.contentSurface,
       child: Container(
-        padding: const EdgeInsets.only(left: 16, right: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         height: _kTopBarHeight,
         width: double.infinity,
         child: Row(
@@ -292,73 +304,28 @@ class NaviPaneState extends State<NaviPane>
                 widget.paneItems[currentPage].label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style:
-                    (useGlass
-                            ? Theme.of(context).textTheme.headlineLarge
-                            : Theme.of(context).textTheme.titleLarge)
-                        ?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -.2,
-                        ),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -.2,
+                ),
               ),
             ),
-            if (useGlass && actions.isNotEmpty)
-              BackdropGroup(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < actions.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 6),
-                      Tooltip(
-                        message: actions[i].label,
-                        child: SizedBox.square(
-                          dimension: 42,
-                          child: LiquidGlassInteractive(
-                            capsule: true,
-                            variant: LiquidGlassVariant.regular,
-                            shadow: false,
-                            grouped: true,
-                            child: IconButton(
-                              icon: Icon(actions[i].icon, size: 21),
-                              color: Theme.of(context).colorScheme.onSurface,
-                              constraints: const BoxConstraints.tightFor(
-                                width: 42,
-                                height: 42,
-                              ),
-                              padding: EdgeInsets.zero,
-                              style: IconButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                overlayColor: Colors.transparent,
-                              ),
-                              onPressed: actions[i].onTap,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+            for (var action in widget.paneActions)
+              Tooltip(
+                message: action.label,
+                child: IconButton(
+                  icon: Icon(action.icon),
+                  color: tokens.mutedText,
+                  onPressed: action.onTap,
                 ),
-              )
-            else
-              for (var action in actions)
-                Tooltip(
-                  message: action.label,
-                  child: IconButton(
-                    icon: Icon(action.icon),
-                    color: tokens.mutedText,
-                    constraints: const BoxConstraints.tightFor(
-                      width: 44,
-                      height: 44,
-                    ),
-                    padding: EdgeInsets.zero,
-                    onPressed: action.onTap,
-                  ),
-                ),
+              ),
           ],
         ),
       ),
     );
-    return App.isIOS ? BlurEffect(blur: tokens.blurSigma, child: bar) : bar;
+    return App.isIOS
+        ? BlurEffect(blur: tokens.blurSigma, child: bar)
+        : bar;
   }
 
   Widget buildBottom() {
@@ -912,12 +879,12 @@ class _NaviMainViewState extends State<_NaviMainView> {
                 bottom: bottomInsetForContent,
               ),
             ),
-            // Keep the page slot tight to the main pane width and let scroll
-            // content glide underneath the floating iOS Liquid Glass tab bar,
-            // while propagating bottomBarHeight through MediaQuery.padding so
-            // scrollable tails and SafeArea footers clear the bar cleanly.
+            // Let content extend beneath the floating iOS 26/27 Liquid Glass
+            // UITabBarController so covers and buttons visibly refract behind
+            // the native glass pill, while propagating bottomBarHeight through
+            // MediaQuery.padding.bottom so scroll tails clear the bar cleanly.
             child: SizedBox.expand(
-              child: App.isIOS
+              child: SystemGlass.enabled
                   ? state.buildMainViewContent()
                   : AnimatedSwitcher(
                       duration: _fastAnimationDuration,
@@ -950,12 +917,12 @@ class _NaviMainViewState extends State<_NaviMainView> {
                       end: Alignment.bottomCenter,
                       colors: [
                         bg.withValues(alpha: 0),
-                        bg.withValues(alpha: 0.06),
-                        bg.withValues(alpha: 0.22),
-                        bg.withValues(alpha: 0.56),
-                        bg.withValues(alpha: 0.84),
+                        bg.withValues(alpha: 0.08),
+                        bg.withValues(alpha: 0.28),
+                        bg.withValues(alpha: 0.62),
+                        bg.withValues(alpha: 0.88),
                       ],
-                      stops: const [0.0, 0.24, 0.52, 0.78, 1.0],
+                      stops: const [0.0, 0.25, 0.54, 0.80, 1.0],
                     ),
                   ),
                 ),

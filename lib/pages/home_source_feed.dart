@@ -287,6 +287,7 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
       'sections':widget.nativeOrder.isEmpty?groups:ordered,
       ...widget.nativeSync, 'loading':_loading,'error':_error,
       'searchLabel':'Search'.tl,'shuffleLabel':'Shuffle'.tl,'moreLabel':'View more'.tl,
+      'statsLabel':'Reading Statistics'.tl,
       'emptyLabel':'No items'.tl},command:(op,row,index,key){
       if(!mounted)return;
       if(op=='source' && index<sources.length && sources[index].name==key){_select(index);return;}
@@ -310,11 +311,7 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
 
   @override
   Widget build(BuildContext context) {
-    if (SystemGlass.forContext(context) &&
-        SystemGlass.platformViewsEnabled &&
-        widget.nativeViewport) {
-      return _nativeFeed();
-    }
+    if (SystemGlass.forContext(context) && widget.nativeViewport) return _nativeFeed();
     final sources = _sources;
     if (sources.isEmpty) {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
@@ -412,53 +409,51 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
   }
 
   Widget _buildTabs(List<ComicSource> sources) {
-    return BackdropGroup(
-      child: SizedBox(
-        height: 52,
-        child: Row(
-          children: [
-            Expanded(
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                itemCount: sources.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, i) {
-                  final selected = i == _selected;
-                  return SizedBox(
-                    height: 44,
-                    child: Center(
-                      child: VeneraChip(
-                        label: sources[i].name,
-                        selected: selected,
-                        onTap: () => _select(i),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            // 排行/更新入口已改到首頁頂部 Tab 條（用戶指定位置）
-            LiquidIconButton(
-              // 刷新首頁：清掉快取並重新抓這個源的推薦 + 周期更新
-              icon: const Icon(Icons.refresh),
-              tooltip: "Refresh".tl,
-              onPressed: () {
-                final source = _source;
-                if (source != null) {
-                  _cache.remove(source.key);
-                }
-                setState(() {
-                  _parts = const [];
-                  _loading = true;
-                });
-                _load();
+    return SizedBox(
+      height: 52,
+      child: Row(
+        children: [
+          Expanded(
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              itemCount: sources.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, i) {
+                final selected = i == _selected;
+                return SizedBox(
+                height: 44,
+                child: Center(
+                  child: VeneraChip(
+                    label: sources[i].name,
+                    selected: selected,
+                    onTap: () => _select(i),
+                  ),
+                ),
+              );
               },
             ),
-            // 搜索入口统一放在首页顶部，避免在源内容区重复出现。
-            const SizedBox(width: 4),
-          ],
-        ),
+          ),
+          // 排行/更新入口已改到首頁頂部 Tab 條（用戶指定位置）
+          LiquidIconButton(
+            // 刷新首頁：清掉快取並重新抓這個源的推薦 + 周期更新
+            icon: const Icon(Icons.refresh),
+            tooltip: "Refresh".tl,
+            onPressed: () {
+              final source = _source;
+              if (source != null) {
+                _cache.remove(source.key);
+              }
+              setState(() {
+                _parts = const [];
+                _loading = true;
+              });
+              _load();
+            },
+          ),
+          // 搜索入口统一放在首页顶部，避免在源内容区重复出现。
+          const SizedBox(width: 4),
+        ],
       ),
     );
   }
@@ -483,29 +478,27 @@ class _HomeSourceFeedState extends State<HomeSourceFeed> {
 
   /// 周期更新的星期分頁。
   Widget _buildWeekdayChips(List<(int, ExplorePagePart)> weeks) {
-    return BackdropGroup(
-      child: SizedBox(
-        height: 52,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          itemCount: weeks.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
-          itemBuilder: (context, i) {
-            final entry = weeks[i];
-            final selected = entry.$1 == _weekday;
-            return SizedBox(
-              height: 44,
-              child: Center(
-                child: VeneraChip(
-                  label: _weekdayNames[entry.$1],
-                  selected: selected,
-                  onTap: () => setState(() => _weekday = entry.$1),
-                ),
+    return SizedBox(
+      height: 52,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        itemCount: weeks.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final entry = weeks[i];
+          final selected = entry.$1 == _weekday;
+          return SizedBox(
+            height: 44,
+            child: Center(
+              child: VeneraChip(
+                label: _weekdayNames[entry.$1],
+                selected: selected,
+                onTap: () => setState(() => _weekday = entry.$1),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -421,44 +421,36 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     }
 
     return Scaffold(
+      backgroundColor: SystemGlass.enabled ? Theme.of(context).scaffoldBackgroundColor : null,
+      appBar: SystemGlass.enabled ? PreferredSize(
+        preferredSize:const Size.fromHeight(56),
+        child:Material(color:Theme.of(context).scaffoldBackgroundColor,child:SafeArea(bottom:false,
+          child:SizedBox(height:56,child:Row(children:[
+            const SizedBox(width:8),
+            SystemGlass.button(context,'',()=>Navigator.maybePop(context),symbol:'chevron.backward',hint:'Back'.tl),
+            const SizedBox(width:10),
+            Expanded(child:Text(comic.title,style:Theme.of(context).textTheme.titleMedium,
+              maxLines:1,overflow:TextOverflow.ellipsis)),
+            SizedBox(width:104,height:48,child:GlassNode({
+              'kind':'tools','labels':['Share'.tl,'More'.tl],
+              'symbols':['square.and.arrow.up','ellipsis'],
+            },pick:(i){if(i==0){share();}else{showMoreActions();}})),
+            const SizedBox(width:4),
+          ])),
+        )),
+      ) : null,
+
       floatingActionButton: showFAB
-          ? (LiquidGlass.active(context)
-                ? Tooltip(
-                    message: 'Top'.tl,
-                    child: SizedBox.square(
-                      dimension: 52,
-                      child: LiquidGlassInteractive(
-                        capsule: true,
-                        variant: LiquidGlassVariant.clear,
-                        shadow: true,
-                        child: IconButton(
-                          icon: const Icon(Icons.arrow_upward_rounded),
-                          color: Theme.of(context).colorScheme.onSurface,
-                          style: IconButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            overlayColor: Colors.transparent,
-                          ),
-                          onPressed: () {
-                            scrollController.animateTo(
-                              0,
-                              duration: const Duration(milliseconds: 200),
-                              curve: Curves.ease,
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  )
-                : FloatingActionButton(
-                    onPressed: () {
-                      scrollController.animateTo(
-                        0,
-                        duration: const Duration(milliseconds: 200),
-                        curve: Curves.ease,
-                      );
-                    },
-                    child: const Icon(Icons.arrow_upward),
-                  ))
+          ? SystemGlass.enabled ? SystemGlass.button(context,'',()=>scrollController.animateTo(0,duration:const Duration(milliseconds:200),curve:Curves.ease),symbol:'arrow.up',hint:'Top'.tl) : FloatingActionButton(
+              onPressed: () {
+                scrollController.animateTo(
+                  0,
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.ease,
+                );
+              },
+              child: const Icon(Icons.arrow_upward),
+            )
           : null,
       body: RefreshIndicator(
         onRefresh: _refreshComicDetails,
@@ -467,7 +459,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
           physics: App.isDesktop ? null : const AlwaysScrollableScrollPhysics(),
           // The SliverAppbar scrolls with the content, so inset the thumb by the
           // top bar height to clear it.
-          scrollbarTopPadding: context.padding.top + 56,
+          scrollbarTopPadding: SystemGlass.enabled ? 0 : context.padding.top + 56,
           slivers: [
             ...buildTitle(horizontalInset),
             inset(buildActions()),
@@ -823,7 +815,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
   }
 
   Iterable<Widget> buildTitle(double horizontalInset) sync* {
-    yield SliverAppbar(
+    if (!SystemGlass.enabled) yield SliverAppbar(
       title: AnimatedOpacity(
         opacity: showAppbarTitle ? 1.0 : 0.0,
         duration: const Duration(milliseconds: 200),
@@ -1012,11 +1004,18 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     // the history list shows one (issue #135).
     final hasHistory =
         history != null && (history!.ep > 0 || history!.page > 0);
+    if(SystemGlass.enabled && hasHistory && !isWide) {
+      return SizedBox(height:56,child:Row(children:[
+        Expanded(child:SystemGlass.button(context,'Continue'.tl,continueRead,symbol:'book.fill',primary:true,width:double.infinity,height:56)),
+        const SizedBox(width:8),
+        Expanded(child:SystemGlass.button(context,'Start'.tl,read,symbol:'arrow.counterclockwise',width:double.infinity,height:56)),
+      ]));
+    }
     if (!hasHistory) {
       // 单按钮：宽屏下独占整个封面高度（100%），窄屏保持固定高度。
       return SizedBox(
         height: isWide && maxHeight != null ? maxHeight : 52,
-        child: LiquidFilledButton.icon(
+        child: SystemGlass.enabled ? SystemGlass.button(context,'Read'.tl,read,symbol:'play.fill',primary:true,height:52) : LiquidFilledButton.icon(
           onPressed: read,
           style: filledStyle,
           icon: const Icon(Icons.play_arrow_rounded),
@@ -1027,13 +1026,13 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     // With reading history: "Continue" (resume progress) sits on top and
     // "Start" (from the beginning) below it.（2026-09-17 用戶要求互換位置）
     // Continue keeps the filled/primary emphasis despite being the upper button.
-    final startButton = LiquidOutlinedButton.icon(
+    final startButton = SystemGlass.enabled ? SystemGlass.button(context,'Start'.tl,read,symbol:'arrow.counterclockwise',primary:false,height:52) : LiquidOutlinedButton.icon(
       onPressed: read,
       style: outlinedStyle,
       icon: const Icon(Icons.restart_alt_rounded),
       label: Text("Start".tl),
     );
-    final continueButton = LiquidFilledButton.icon(
+    final continueButton = SystemGlass.enabled ? SystemGlass.button(context,'Continue'.tl,continueRead,symbol:'book.fill',primary:true,height:52) : LiquidFilledButton.icon(
       onPressed: continueRead,
       style: filledStyle,
       icon: const Icon(Icons.menu_book_rounded),
@@ -1068,11 +1067,10 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
     return SliverLazyToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
-        child: BackdropGroup(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
@@ -1167,8 +1165,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
               const SizedBox(height: 12),
               _buildHistorySummary(),
             ],
-            ],
-          ),
+          ],
         ),
       ),
     );
@@ -1308,7 +1305,7 @@ class _ComicPageState extends LoadingState<ComicPage, ComicDetails>
                   title: "Description".tl,
                   horizontalPadding: 0,
                   trailing: overflows
-                      ? LiquidTextButton.icon(
+                      ? SystemGlass.enabled ? SystemGlass.button(context,(descriptionExpanded?'Collapse':'Expand').tl,()=>setState(()=>descriptionExpanded=!descriptionExpanded),symbol:descriptionExpanded?'chevron.up':'chevron.down') : LiquidTextButton.icon(
                           onPressed: () {
                             setState(() {
                               descriptionExpanded = !descriptionExpanded;
@@ -2048,70 +2045,9 @@ class _ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final active = isActive ?? false;
-    if (LiquidGlass.active(context)) {
-      final fg = active
-          ? context.colorScheme.onPrimary
-          : context.colorScheme.onSurface;
-      return LiquidGlassInteractive(
-        capsule: true,
-        variant: active
-            ? LiquidGlassVariant.prominent
-            : LiquidGlassVariant.regular,
-        shadow: active,
-        grouped: true,
-        enabled: !(isLoading ?? false),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              if (!(isLoading ?? false)) {
-                onPressed();
-              }
-            },
-            onLongPress: onLongPressed,
-            borderRadius: BorderRadius.circular(999),
-            splashColor: Colors.transparent,
-            highlightColor: Colors.transparent,
-            child: IconTheme.merge(
-              data: IconThemeData(size: 19, color: fg),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (isLoading ?? false)
-                        SizedBox(
-                          width: 19,
-                          height: 19,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 1.8,
-                            color: fg,
-                          ),
-                        )
-                      else
-                        active ? (activeIcon ?? icon) : icon,
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          text,
-                          softWrap: true,
-                          style: TextStyle(
-                            color: fg,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
+    if(SystemGlass.enabled) return SystemGlass.button(context,text,onPressed,
+      symbol:SystemGlass.symbol(active?(activeIcon??icon):icon),
+      active:active,loading:isLoading??false,hold:onLongPressed);
     final foreground = active
         ? context.colorScheme.primary
         : context.colorScheme.onSurface;

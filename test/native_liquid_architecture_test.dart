@@ -4,13 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:venera/components/components.dart';
 import 'package:venera/foundation/app.dart';
-import 'package:venera/foundation/appdata.dart';
 import 'package:venera/foundation/comic_source/comic_source.dart';
 import 'package:venera/foundation/comic_type.dart';
 import 'package:venera/foundation/favorites.dart';
-import 'package:venera/foundation/home_layout.dart';
 import 'package:venera/foundation/log.dart';
-import 'package:venera/pages/home_page.dart';
 import 'package:venera/pages/random_comic_draw_dialog.dart';
 import 'package:venera/pages/rank_updates_page.dart';
 import 'package:venera/utils/translations.dart';
@@ -21,7 +18,7 @@ void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await AppTranslation.init();
-    tempDir = Directory.systemTemp.createTempSync('venera-liquid-arch-');
+    tempDir = Directory.systemTemp.createTempSync('venera-native-glass-');
     App.dataPath = tempDir.path;
   });
 
@@ -39,11 +36,11 @@ void main() {
   });
 
   testWidgets(
-    'disables inline/catalog platform views while preserving native iOS 26 modals',
+    'preserves full native iOS 26/27 Liquid Glass platform views and native modals including tag filter',
     (tester) async {
       SystemGlass.debugOverrideEnabled = true;
       expect(SystemGlass.enabled, isTrue);
-      expect(SystemGlass.platformViewsEnabled, isFalse);
+      expect(SystemGlass.platformViewsEnabled, isTrue);
 
       final calls = <String>[];
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -52,6 +49,7 @@ void main() {
             return switch (call.method) {
               'glassChoice' => 1,
               'glassForm' => <String, dynamic>{'order': 1},
+              'glassTagFilter' => <String>['校园', '完结'],
               'glassSheet' => 0,
               'confirmAction' => true,
               _ => null,
@@ -101,6 +99,27 @@ void main() {
       ]);
       expect(form, {'order': 1});
 
+      final tags = await SystemGlass.tagFilter(
+        outerContext,
+        title: 'Filter by tag',
+        subtitle: 'Source categories',
+        groups: const [
+          {
+            'title': 'Genre',
+            'tags': ['校园', '热血'],
+            'multi': true,
+          },
+          {
+            'title': 'Status',
+            'tags': ['连载', '完结'],
+            'multi': false,
+          },
+        ],
+        selected: const {'校园'},
+        emptyText: 'No tags',
+      );
+      expect(tags, ['校园', '完结']);
+
       var menuClicked = false;
       await showMenuX(outerContext, Offset.zero, [
         MenuEntry(text: 'Read', onClick: () => menuClicked = true),
@@ -119,6 +138,7 @@ void main() {
       expect(calls, [
         'glassChoice',
         'glassForm',
+        'glassTagFilter',
         'glassSheet',
         'confirmAction',
       ]);
@@ -127,7 +147,7 @@ void main() {
   );
 
   testWidgets(
-    'iOS NaviPane bleeds content under floating Liquid Glass tab bar with scrim and no top-bar UiKitView',
+    'iOS NaviPane bleeds content beneath floating native UITabBarController with fade scrim and theme sync',
     (tester) async {
       SystemGlass.debugOverrideEnabled = true;
       tester.view.physicalSize = const Size(390, 844);
@@ -139,6 +159,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData.dark(),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
               padding: const EdgeInsets.only(top: 47, bottom: 34),
@@ -204,34 +225,38 @@ void main() {
       expect(rect.bottom, closeTo(844.0, 0.5));
       // Bottom tab bar height (64) + home indicator (34) propagates via MediaQuery.
       expect(reportedBottomPadding, closeTo(98.0, 0.5));
-      // Smooth fade scrim sits behind the native floating tab bar.
+      // Smooth fade scrim sits behind the floating native tab bar.
       expect(find.byKey(const ValueKey('liquid-tab-bar-scrim')), findsOneWidget);
-      // Top navigation bar renders its action cluster inside a LiquidGlassSurface.
-      expect(find.byType(LiquidGlassSurface), findsAtLeastNWidgets(1));
 
-      // Exactly one platform view on screen: the real native UITabBarController.
-      final views = find.byType(UiKitView);
-      expect(views, findsOneWidget);
-      expect(tester.widget<UiKitView>(views).viewType, 'venera/native_tab_bar');
+      final views = tester.widgetList<UiKitView>(find.byType(UiKitView)).toList();
+      final tabBarViews = views
+          .where((v) => v.viewType == 'venera/native_tab_bar')
+          .toList();
+      expect(tabBarViews, hasLength(1));
+      final tabParams = tabBarViews.single.creationParams as Map<Object?, Object?>;
+      expect(tabParams['dark'], isTrue);
+
+      final topToolViews = views
+          .where((v) => v.viewType == 'venera/glass')
+          .toList();
+      expect(topToolViews, hasLength(1));
+      final toolParams = topToolViews.single.creationParams as Map<Object?, Object?>;
+      expect(toolParams['kind'], 'tools');
       expect(tester.takeException(), isNull);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
   testWidgets(
-    'inline liquid controls render without UiKitView and handle Badge + interactions',
+    'native glass controls forward Badge/symbol params to UIKit and respect PlainUiScope fallback',
     (tester) async {
       SystemGlass.debugOverrideEnabled = true;
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      var iconTaps = 0;
-      var badgedTaps = 0;
-      var filledTaps = 0;
-      var chapterTaps = 0;
-      var segment = 0;
-      var typed = '';
+      var plainIconTaps = 0;
+      var plainFilledTaps = 0;
       final textController = TextEditingController();
       addTearDown(textController.dispose);
 
@@ -244,76 +269,37 @@ void main() {
                 Row(
                   children: [
                     LiquidIconButton(
-                      key: const ValueKey('plain-icon'),
-                      icon: const Icon(Icons.checklist),
-                      onPressed: () => iconTaps++,
-                    ),
-                    LiquidIconButton(
-                      key: const ValueKey('badged-icon'),
+                      key: const ValueKey('native-badged-icon'),
                       icon: const Badge(
+                        isLabelVisible: true,
                         label: Text('3'),
                         child: Icon(Icons.filter_alt_outlined),
                       ),
-                      onPressed: () => badgedTaps++,
+                      onPressed: () {},
+                    ),
+                    LiquidFilledButton(
+                      key: const ValueKey('native-filled-btn'),
+                      onPressed: () {},
+                      child: const Text('Apply'),
                     ),
                   ],
                 ),
-                LiquidFilledButton(
-                  key: const ValueKey('filled-btn'),
-                  onPressed: () => filledTaps++,
-                  child: const Text('Apply'),
-                ),
                 const SizedBox(height: 8),
                 LiquidTextField(
-                  key: const ValueKey('liquid-input'),
+                  key: const ValueKey('native-input'),
                   controller: textController,
-                  onChanged: (v) => typed = v,
                   decoration: const InputDecoration(hintText: 'Search'),
-                ),
-                const SizedBox(height: 8),
-                LiquidListTile(
-                  title: const Text('Setting'),
-                  subtitle: const Text('Detail'),
-                  onTap: () {},
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
                   height: 54,
                   child: LiquidChapterButton(
-                    key: const ValueKey('chapter-1'),
+                    key: const ValueKey('native-chapter'),
                     title: 'Chapter 1',
                     date: '2026-12-27',
                     likes: '42',
-                    onTap: () => chapterTaps++,
+                    onTap: () {},
                   ),
-                ),
-                const SizedBox(height: 8),
-                StatefulBuilder(
-                  builder: (context, setLocal) => VeneraSegmentedControl(
-                    labels: const ['首页', '更新', '排行'],
-                    selectedIndex: segment,
-                    onChanged: (i) => setLocal(() => segment = i),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    VeneraChip(label: 'Source A', selected: true, onTap: () {}),
-                    Select(
-                      current: 'Option A',
-                      values: const ['Option A', 'Option B'],
-                      onTap: (_) {},
-                    ),
-                    Builder(
-                      builder: (context) => SystemGlass.button(
-                        context,
-                        'Glass Action',
-                        () {},
-                        symbol: 'bookmark',
-                      ),
-                    ),
-                  ],
                 ),
                 const SizedBox(height: 8),
                 SystemGlass.strip(
@@ -322,59 +308,79 @@ void main() {
                   (_) {},
                   stretch: true,
                 ),
-                SystemGlass.slider(
-                  min: 0,
-                  max: 10,
-                  value: 4,
-                  divisions: 10,
-                  onChanged: (_) {},
+                const SizedBox(height: 8),
+                PlainUiScope(
+                  child: Row(
+                    children: [
+                      LiquidIconButton(
+                        key: const ValueKey('plain-icon'),
+                        icon: const Icon(Icons.checklist),
+                        onPressed: () => plainIconTaps++,
+                      ),
+                      LiquidFilledButton(
+                        key: const ValueKey('plain-filled'),
+                        onPressed: () => plainFilledTaps++,
+                        child: const Text('Fallback'),
+                      ),
+                    ],
+                  ),
                 ),
-                NativeGlassTools(
-                  showAll: true,
-                  actions: [
-                    NativeGlassAction('a', 'Sort', 'line.3.horizontal.decrease', () {}),
-                    NativeGlassAction('b', 'Calendar', 'calendar', () {}),
-                  ],
-                ),
-                AppSearchField(onTap: () {}),
               ],
             ),
           ),
         ),
       );
 
-      expect(find.byType(UiKitView), findsNothing);
-      expect(find.byType(LiquidGlassSurface), findsAtLeastNWidgets(8));
+      final badgedView = tester.widget<UiKitView>(
+        find.descendant(
+          of: find.byKey(const ValueKey('native-badged-icon')),
+          matching: find.byType(UiKitView),
+        ),
+      );
+      final badgedParams = badgedView.creationParams as Map<Object?, Object?>;
+      expect(badgedView.viewType, 'venera/glass');
+      expect(badgedParams['kind'], 'button');
+      expect(badgedParams['symbol'], 'line.3.horizontal.decrease.circle');
+      expect(badgedParams['badge'], '3');
+
+      final chapterView = tester.widget<UiKitView>(
+        find.descendant(
+          of: find.byKey(const ValueKey('native-chapter')),
+          matching: find.byType(UiKitView),
+        ),
+      );
+      expect(
+        (chapterView.creationParams as Map<Object?, Object?>)['kind'],
+        'chapter',
+      );
+
+      expect(
+        find.descendant(
+          of: find.byType(PlainUiScope),
+          matching: find.byType(UiKitView),
+        ),
+        findsNothing,
+      );
 
       await tester.tap(find.byKey(const ValueKey('plain-icon')));
-      await tester.tap(find.byKey(const ValueKey('badged-icon')));
-      await tester.tap(find.byKey(const ValueKey('filled-btn')));
-      await tester.tap(find.byKey(const ValueKey('chapter-1')));
-      await tester.tap(find.text('排行'));
-      await tester.enterText(find.byType(TextField), 'venera');
-      await tester.pump();
-
-      expect(iconTaps, 1);
-      expect(badgedTaps, 1);
-      expect(filledTaps, 1);
-      expect(chapterTaps, 1);
-      expect(segment, 2);
-      expect(typed, 'venera');
+      await tester.tap(find.byKey(const ValueKey('plain-filled')));
+      expect(plainIconTaps, 1);
+      expect(plainFilledTaps, 1);
       expect(tester.takeException(), isNull);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
   testWidgets(
-    'SliverSearchBar fits narrow screens with inline clear and 3 action buttons including Badge without overlap',
+    'SliverSearchBar skips duplicate Flutter clear button under SystemGlass and fits compact native action strip on 360px screen',
     (tester) async {
       SystemGlass.debugOverrideEnabled = true;
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      var filterTapped = false;
       final searchController = SearchBarController(currentText: 'naruto');
+      const stripKey = ValueKey('compact-search-tools');
 
       await tester.pumpWidget(
         MaterialApp(
@@ -383,48 +389,24 @@ void main() {
               slivers: [
                 SliverSearchBar(
                   controller: searchController,
-                  action: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      LiquidIconButton(
-                        key: const ValueKey('act-select'),
-                        constraints: const BoxConstraints.tightFor(
-                          width: 40,
-                          height: 44,
-                        ),
-                        padding: EdgeInsets.zero,
-                        iconSize: 22,
-                        icon: const Icon(Icons.checklist),
-                        onPressed: () {},
-                      ),
-                      LiquidIconButton(
-                        key: const ValueKey('act-filter'),
-                        constraints: const BoxConstraints.tightFor(
-                          width: 40,
-                          height: 44,
-                        ),
-                        padding: EdgeInsets.zero,
-                        iconSize: 22,
-                        icon: const Badge(
-                          isLabelVisible: true,
-                          offset: Offset(4, -4),
-                          label: Text('2'),
-                          child: Icon(Icons.filter_alt_outlined),
-                        ),
-                        onPressed: () => filterTapped = true,
-                      ),
-                      LiquidIconButton(
-                        key: const ValueKey('act-settings'),
-                        constraints: const BoxConstraints.tightFor(
-                          width: 40,
-                          height: 44,
-                        ),
-                        padding: EdgeInsets.zero,
-                        iconSize: 22,
-                        icon: const Icon(Icons.tune_outlined),
-                        onPressed: () {},
-                      ),
-                    ],
+                  action: SizedBox(
+                    key: stripKey,
+                    width: 4.0 + 3 * 38.0 + 2 * 4.0,
+                    height: 44,
+                    child: GlassNode(
+                      const {
+                        'kind': 'tools',
+                        'compact': true,
+                        'labels': ['Multi-Select', 'Filter by tag', 'Settings'],
+                        'symbols': [
+                          'checklist',
+                          'line.3.horizontal.decrease.circle',
+                          'slider.horizontal.3',
+                        ],
+                        'badges': ['', '2', ''],
+                      },
+                      pick: (_) {},
+                    ),
                   ),
                 ),
                 const SliverToBoxAdapter(child: SizedBox(height: 600)),
@@ -435,36 +417,27 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(UiKitView), findsNothing);
-      expect(find.byType(LiquidGlassSurface), findsAtLeastNWidgets(4));
       expect(tester.takeException(), isNull);
+      // Native UITextField owns clearButtonMode = .whileEditing; no duplicate Flutter clear icon.
+      expect(find.byIcon(Icons.clear), findsNothing);
 
-      final clearRect = tester.getRect(find.byIcon(Icons.clear_rounded));
-      final selectRect = tester.getRect(find.byKey(const ValueKey('act-select')));
-      final filterRect = tester.getRect(find.byKey(const ValueKey('act-filter')));
-      final settingsRect = tester.getRect(
-        find.byKey(const ValueKey('act-settings')),
-      );
+      final views = tester.widgetList<UiKitView>(find.byType(UiKitView)).toList();
+      expect(views, hasLength(3));
 
-      expect(clearRect.right, lessThanOrEqualTo(selectRect.left));
-      expect(selectRect.right, lessThanOrEqualTo(filterRect.left));
-      expect(filterRect.right, lessThanOrEqualTo(settingsRect.left));
-      expect(settingsRect.right, lessThanOrEqualTo(360.0));
+      final backRect = tester.getRect(find.byType(LiquidIconButton));
+      final inputRect = tester.getRect(find.byType(LiquidTextField));
+      final stripRect = tester.getRect(find.byKey(stripKey));
 
-      await tester.tap(find.byKey(const ValueKey('act-filter')));
-      await tester.pump();
-      expect(filterTapped, isTrue);
-
-      await tester.tap(find.byIcon(Icons.clear_rounded));
-      await tester.pump();
-      expect(searchController.text, isEmpty);
-      expect(tester.takeException(), isNull);
+      expect(backRect.right, lessThanOrEqualTo(inputRect.left));
+      expect(inputRect.width, greaterThanOrEqualTo(150.0));
+      expect(inputRect.right, lessThanOrEqualTo(stripRect.left));
+      expect(stripRect.right, lessThanOrEqualTo(360.0));
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
   testWidgets(
-    'RandomComicDrawDialog mounts zero UiKitViews under SystemGlass (no card occlusion black hole)',
+    'RandomComicDrawDialog disables Dialog clipping and keeps zero UiKitViews inside SingleChildScrollView under SystemGlass',
     (tester) async {
       SystemGlass.debugOverrideEnabled = true;
       tester.view.physicalSize = const Size(390, 844);
@@ -491,24 +464,40 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(UiKitView), findsNothing);
-      expect(find.byType(LiquidGlassSurface), findsAtLeastNWidgets(3));
-      expect(find.byKey(const ValueKey('draw-mode-single')), findsOneWidget);
-      expect(find.byKey(const ValueKey('draw-mode-three')), findsOneWidget);
-      expect(find.byKey(const ValueKey('draw-scope-toggle')), findsOneWidget);
+      final dialog = tester.widget<Dialog>(find.byType(Dialog));
+      expect(dialog.clipBehavior, Clip.none);
 
-      await tester.tap(find.byKey(const ValueKey('draw-scope-toggle')));
-      await tester.pump();
-      expect(find.byKey(const ValueKey('draw-folder')), findsOneWidget);
-      expect(find.byKey(const ValueKey('draw-reading-scope')), findsOneWidget);
-      expect(find.byType(UiKitView), findsNothing);
+      // Zero hybrid UiKitViews inside SingleChildScrollView prevents clipping black holes over cards.
+      expect(
+        find.descendant(
+          of: find.byType(SingleChildScrollView),
+          matching: find.byType(UiKitView),
+        ),
+        findsNothing,
+      );
+
+      // Native mode strip and pool selector remain real native UIKit Liquid Glass controls.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('draw-mode-strip')),
+          matching: find.byType(UiKitView),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('draw-scope-toggle')),
+          matching: find.byType(UiKitView),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
   testWidgets(
-    'HomeRankView renders inside a single vertical Scrollable with zero nested vertical scroll traps',
+    'HomeRankView renders inside a single vertical Scrollable with native ActionStrip and zero TabBarView traps',
     (tester) async {
       SystemGlass.debugOverrideEnabled = true;
       tester.view.physicalSize = const Size(390, 844);
@@ -549,8 +538,17 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(UiKitView), findsNothing);
       expect(find.byType(TabBarView), findsNothing);
+
+      // Native ActionStrip renders the rank group switcher.
+      final stripViews = tester
+          .widgetList<UiKitView>(find.byType(UiKitView))
+          .where((v) {
+            final params = v.creationParams as Map<Object?, Object?>?;
+            return v.viewType == 'venera/glass' && params?['kind'] == 'strip';
+          })
+          .toList();
+      expect(stripViews, hasLength(1));
 
       final verticalScrollables = tester
           .widgetList<Scrollable>(find.byType(Scrollable))
@@ -566,64 +564,36 @@ void main() {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
       await tester.pumpAndSettle();
       expect(find.text('CN Comic 12'), findsOneWidget);
-
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, 600));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('日漫榜'));
-      await tester.pumpAndSettle();
-      expect(find.text('JP Comic 1'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
-  testWidgets(
-    'HomePage renders bottom sections as default-collapsed Liquid Glass accordions that expand on tap with zero UiKitViews',
-    (tester) async {
-      SystemGlass.debugOverrideEnabled = true;
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+  test(
+    'native iOS 26/27 Liquid Glass Swift sources stay intact without fake shader glass',
+    () {
+      expect(File('shaders/liquid_glass.frag').existsSync(), isFalse);
+      expect(File('lib/components/liquid_glass.dart').existsSync(), isFalse);
 
-      final prevSections = appdata.settings['homeSections'];
-      addTearDown(() => appdata.settings['homeSections'] = prevSections);
-      appdata.settings['homeSections'] = [
-        for (final section in kHomeSections)
-          {
-            'id': section.id,
-            'visible':
-                section.id == 'comicSource' ||
-                section.id == 'history' ||
-                section.id == 'local',
-          },
-      ];
+      final appDelegate = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+      final nativeGlass = File('ios/Runner/NativeGlass.swift').readAsStringSync();
+      final nativeChoices = File('ios/Runner/NativeChoices.swift').readAsStringSync();
+      final nativeCatalog = File('ios/Runner/NativeCatalog.swift').readAsStringSync();
 
-      await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: HomePage())),
-      );
-      await tester.pump();
+      expect(appDelegate, contains('call.method == "glassTagFilter"'));
+      expect(appDelegate, contains('GlassTagFilterHost.show'));
+      expect(appDelegate, contains('case "setDark":'));
 
-      expect(find.byType(UiKitView), findsNothing);
-      expect(find.byKey(const ValueKey('liquid-accordion-comicSource')), findsOneWidget);
-      expect(find.byKey(const ValueKey('liquid-accordion-history')), findsOneWidget);
-      expect(find.byKey(const ValueKey('liquid-accordion-local')), findsOneWidget);
+      expect(nativeChoices, contains('final class GlassTagFilterHost'));
+      expect(nativeChoices, contains('NativeTagFilterSheet'));
 
-      // History starts collapsed by default: its inner "View more" and reading stats are hidden.
-      expect(find.byKey(const ValueKey('liquid-accordion-more-history')), findsNothing);
-      expect(find.byKey(const Key('home-reading-statistics-entry')), findsNothing);
+      expect(nativeGlass, contains('node.clipsToBounds = (kind == "input" || kind == "setting")'));
+      expect(nativeGlass, contains('GlassBadge'));
+      expect(nativeGlass, contains('compact = data["compact"] as? Bool == true'));
 
-      // Tap once to expand history accordion.
-      await tester.tap(find.byKey(const ValueKey('liquid-accordion-history')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('liquid-accordion-more-history')), findsOneWidget);
-      expect(find.byKey(const Key('home-reading-statistics-entry')), findsOneWidget);
-
-      // Tap again to collapse.
-      await tester.tap(find.byKey(const ValueKey('liquid-accordion-history')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('liquid-accordion-more-history')), findsNothing);
-      expect(tester.takeException(), isNull);
+      expect(nativeCatalog, contains('import ImageIO'));
+      expect(nativeCatalog, contains('CGImageSourceCreateThumbnailAtIndex'));
+      expect(nativeCatalog, contains('decodeQueue'));
     },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 }

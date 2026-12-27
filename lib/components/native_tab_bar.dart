@@ -20,8 +20,15 @@ class _NativeIosTabBar extends StatefulWidget {
 class _NativeIosTabBarState extends State<_NativeIosTabBar> {
   MethodChannel? _channel;
   bool? _usesSystemGlass;
+  bool? _sentDark;
 
   String get _viewType => 'venera/native_tab_bar';
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncDark();
+  }
 
   @override
   void didUpdateWidget(covariant _NativeIosTabBar oldWidget) {
@@ -29,6 +36,14 @@ class _NativeIosTabBarState extends State<_NativeIosTabBar> {
     if (oldWidget.selectedIndex != widget.selectedIndex) {
       _setSelectedIndex(widget.selectedIndex);
     }
+    _syncDark();
+  }
+
+  void _syncDark() {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    if (_channel == null || _sentDark == dark) return;
+    _sentDark = dark;
+    _channel?.invokeMethod<void>('setDark', dark).catchError((_) {});
   }
 
   @override
@@ -39,7 +54,7 @@ class _NativeIosTabBarState extends State<_NativeIosTabBar> {
   }
 
   void _setSelectedIndex(int index) {
-    _channel?.invokeMethod<void>('setSelectedIndex', index);
+    _channel?.invokeMethod<void>('setSelectedIndex', index).catchError((_) {});
   }
 
   void _onPlatformViewCreated(int viewId) {
@@ -55,6 +70,8 @@ class _NativeIosTabBarState extends State<_NativeIosTabBar> {
       widget.onSelected(index);
     });
     _setSelectedIndex(widget.selectedIndex);
+    _sentDark = null;
+    _syncDark();
     // Query the actual UIKit implementation, not a guessed OS version string.
     channel.invokeMethod<String>('getPresentation').then((presentation) {
       if (!mounted || !identical(_channel, channel)) return;

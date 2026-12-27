@@ -30,11 +30,9 @@ Future<FavoriteItem?> showRandomComicDrawDialog(BuildContext context) {
 class RandomComicDrawDialog extends StatefulWidget {
   const RandomComicDrawDialog({super.key, this.loader});
 
-  /// Optional test loader returning `(folders, comics)` without touching SQLite.
   final Future<({List<String> folders, List<FavoriteItem> comics})> Function(
     String? folder,
-  )?
-  loader;
+  )? loader;
 
   @override
   State<RandomComicDrawDialog> createState() => _RandomComicDrawDialogState();
@@ -154,13 +152,15 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
       _resetHand(resetRound: true);
     });
     try {
-      final List<FavoriteItem> comics;
-      if (widget.loader != null) {
-        final loaded = await widget.loader!(_selectedFolder);
+      final customLoader = widget.loader;
+      late final List<FavoriteItem> comics;
+      if (customLoader != null) {
+        final loaded = await customLoader(_selectedFolder);
         _folders = loaded.folders;
         final available = randomComicAvailableFolder(_selectedFolder, _folders);
         if (available != _selectedFolder) {
           _selectedFolder = available;
+          _persistSelection();
         }
         comics = loaded.comics;
       } else {
@@ -390,10 +390,64 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
     return 'In progress'.tl;
   }
 
+  Future<void> _openNativeScopeForm() async {
+    if (_busy) return;
+    final folderLabels = ['All favorites'.tl, ..._folders];
+    final selectedFolderIndex = _selectedFolder == null
+        ? 0
+        : math.max(0, _folders.indexOf(_selectedFolder!) + 1);
+    final scopeLabels = RandomComicReadingScope.values
+        .map(_readingScopeLabel)
+        .toList(growable: false);
+    final selectedScopeIndex = RandomComicReadingScope.values.indexOf(
+      _readingScope,
+    );
+    final result = await SystemGlass.form(
+      context,
+      'Selection scope'.tl,
+      [
+        {
+          'id': 'folder',
+          'title': 'Selection scope'.tl,
+          'options': folderLabels,
+          'selected': selectedFolderIndex,
+        },
+        {
+          'id': 'readingScope',
+          'title': 'Reading progress'.tl,
+          'options': scopeLabels,
+          'selected': selectedScopeIndex,
+        },
+      ],
+    );
+    if (result == null || !mounted) return;
+    final folderIndex = (result['folder'] as num?)?.toInt() ?? 0;
+    final scopeIndex = (result['readingScope'] as num?)?.toInt() ?? 0;
+    final nextFolder = (folderIndex <= 0 || folderIndex - 1 >= _folders.length)
+        ? null
+        : _folders[folderIndex - 1];
+    final nextScope =
+        (scopeIndex >= 0 && scopeIndex < RandomComicReadingScope.values.length)
+        ? RandomComicReadingScope.values[scopeIndex]
+        : RandomComicReadingScope.all;
+    final folderChanged = nextFolder != _selectedFolder;
+    final scopeChanged = nextScope != _readingScope;
+    if (!folderChanged && !scopeChanged) return;
+    _selectedFolder = nextFolder;
+    _readingScope = nextScope;
+    _persistSelection();
+    if (folderChanged) {
+      await _loadSelectionScope();
+    } else {
+      setState(_applyReadingScope);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final media = MediaQuery.of(context);
+    final glass = SystemGlass.forContext(context);
     final dialogHeight = math.min(
       800.0,
       media.size.height -
@@ -401,60 +455,78 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
           media.viewInsets.vertical -
           40,
     );
-    final scrollFooter = media.textScaler.scale(14) >= 21 || dialogHeight < 560;
-    final useGlass = LiquidGlass.active(context);
-    final dialogContent = ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 640),
-      child: SizedBox(
-        width: 640,
-        height: math.max(0, dialogHeight),
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
-                      child: _buildBody(media),
-                    ),
-                    if (scrollFooter) _buildFooter(),
-                  ],
+    final scrollFooter = glass
+        ? (media.textScaler.scale(14) >= 21 || dialogHeight < 500)
+        : (media.textScaler.scale(14) >= 21 || dialogHeight < 560);
+    // Avoid Flutter Clip.antiAlias over hybrid UIKit platform views on iOS 26+:
+    // Dialog paints its rounded shape without clipping child UiKitViews, and all
+    // native glass controls sit outside SingleChildScrollView to eliminate black
+    // rectangular clipping holes over the card stage.
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
+      backgroundColor: colors.surface,
+      clipBehavior: glass ? Clip.none : Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: SizedBox(
+          width: 640,
+          height: math.max(0, dialogHeight),
+          child: Column(
+            children: [
+              _buildHeader(),
+              if (glass) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: _buildModeControls(),
+                ),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: _buildPoolControl(),
+                ),
+                const SizedBox(height: 8),
+              ],
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          18,
+                          glass ? 2 : 4,
+                          18,
+                          12,
+                        ),
+                        child: _buildBody(media, glassControlsPinned: glass),
+                      ),
+                      if (scrollFooter)
+                        glass
+                            ? GlassControlScope(child: _buildFooter())
+                            : _buildFooter(),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (!scrollFooter) _buildFooter(),
-          ],
+              if (!scrollFooter) _buildFooter(),
+            ],
+          ),
         ),
       ),
     );
-    return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
-      backgroundColor: useGlass ? Colors.transparent : colors.surface,
-      elevation: useGlass ? 0 : null,
-      clipBehavior: useGlass ? Clip.none : Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      child: useGlass
-          ? LiquidGlassSurface(
-              borderRadius: BorderRadius.circular(28),
-              variant: LiquidGlassVariant.regular,
-              shadow: true,
-              child: Material(color: Colors.transparent, child: dialogContent),
-            )
-          : dialogContent,
-    );
   }
 
-  Widget _buildBody(MediaQueryData media) {
+  Widget _buildBody(MediaQueryData media, {bool glassControlsPinned = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildModeControls(),
-        const SizedBox(height: 8),
-        _buildPoolControl(),
-        if (_showScope) _buildScopeControls(),
-        const SizedBox(height: 12),
+        if (!glassControlsPinned) ...[
+          _buildModeControls(),
+          const SizedBox(height: 8),
+          _buildPoolControl(),
+          if (_showScope) _buildScopeControls(),
+          const SizedBox(height: 12),
+        ],
         RandomComicDrawStage(
           comics: _hand,
           drawCount: _drawCount,
@@ -477,8 +549,9 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
 
   Widget _buildHeader() {
     final theme = Theme.of(context);
+    final glass = SystemGlass.forContext(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 10, 10),
+      padding: const EdgeInsets.fromLTRB(20, 16, 12, 10),
       child: Row(
         children: [
           Expanded(
@@ -507,6 +580,9 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
           ),
           LiquidIconButton(
             key: const ValueKey('draw-quick-reveal'),
+            constraints: glass
+                ? const BoxConstraints.tightFor(width: 40, height: 40)
+                : null,
             tooltip: 'Quick reveal'.tl,
             isSelected: _quickReveal,
             onPressed: _toggleQuickReveal,
@@ -516,7 +592,11 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
               color: theme.colorScheme.primary,
             ),
           ),
+          if (glass) const SizedBox(width: 6),
           LiquidIconButton(
+            constraints: glass
+                ? const BoxConstraints.tightFor(width: 40, height: 40)
+                : null,
             tooltip: 'Close'.tl,
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.close_rounded),
@@ -527,21 +607,21 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
   }
 
   Widget _buildModeControls() {
-    if (LiquidGlass.active(context)) {
-      return VeneraSegmentedControl(
-        labels: ['Single draw'.tl, 'Choose from three'.tl],
-        symbols: const [
-          'rectangle.on.rectangle.angled',
-          'rectangle.split.3x1',
-        ],
-        itemKeys: const [
-          ValueKey('draw-mode-single'),
-          ValueKey('draw-mode-three'),
-        ],
-        selectedIndex: _drawCount == 3 ? 1 : 0,
-        onChanged: (i) {
-          if (!_loading && !_busy) _changeMode(i == 0 ? 1 : 3);
-        },
+    if (SystemGlass.forContext(context)) {
+      return KeyedSubtree(
+        key: const ValueKey('draw-mode-strip'),
+        child: SystemGlass.strip(
+          ['Single draw'.tl, 'Choose from three'.tl],
+          _drawCount == 3 ? 1 : 0,
+          (i) {
+            if (!_loading && !_busy) _changeMode(i == 0 ? 1 : 3);
+          },
+          symbols: const [
+            'rectangle.on.rectangle.angled',
+            'rectangle.split.3x1',
+          ],
+          stretch: true,
+        ),
       );
     }
     return Wrap(
@@ -570,64 +650,82 @@ class _RandomComicDrawDialogState extends State<RandomComicDrawDialog>
 
   Widget _buildPoolControl() {
     final colors = Theme.of(context).colorScheme;
-    final ink = InkWell(
-      key: const ValueKey('draw-scope-toggle'),
-      borderRadius: BorderRadius.circular(LiquidGlass.active(context) ? 999 : 12),
-      splashColor: LiquidGlass.active(context) ? Colors.transparent : null,
-      highlightColor: LiquidGlass.active(context) ? Colors.transparent : null,
-      onTap: _busy ? null : () => setState(() => _showScope = !_showScope),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        child: Row(
-          children: [
-            Icon(Icons.tune_rounded, size: 18, color: colors.onSurfaceVariant),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                '${_selectedFolder ?? 'All favorites'.tl} · ${_readingScopeLabel(_readingScope)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ),
-            const SizedBox(width: 8),
-            if (_loading)
-              const SizedBox.square(
-                dimension: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            else
-              Text(
-                '${_candidates.length}',
-                style: TextStyle(
-                  color: colors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            const SizedBox(width: 4),
-            Icon(_showScope ? Icons.expand_less : Icons.expand_more, size: 20),
-          ],
+    if (SystemGlass.forContext(context)) {
+      return KeyedSubtree(
+        key: const ValueKey('draw-scope-toggle'),
+        child: SystemGlass.button(
+          context,
+          '${_selectedFolder ?? 'All favorites'.tl} · ${_readingScopeLabel(_readingScope)} · ${_candidates.length}',
+          _busy ? null : _openNativeScopeForm,
+          symbol: 'slider.horizontal.3',
+          width: double.infinity,
         ),
-      ),
-    );
-    if (LiquidGlass.active(context)) {
-      return LiquidGlassInteractive(
-        capsule: true,
-        variant: LiquidGlassVariant.regular,
-        shadow: false,
-        enabled: !_busy,
-        child: Material(color: Colors.transparent, child: ink),
       );
     }
     return Material(
       color: colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(12),
-      child: ink,
+      child: InkWell(
+        key: const ValueKey('draw-scope-toggle'),
+        borderRadius: BorderRadius.circular(12),
+        onTap: _busy ? null : () => setState(() => _showScope = !_showScope),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+          child: Row(
+            children: [
+              Icon(
+                Icons.tune_rounded,
+                size: 18,
+                color: colors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${_selectedFolder ?? 'All favorites'.tl} · ${_readingScopeLabel(_readingScope)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (_loading)
+                const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else
+                Text(
+                  '${_candidates.length}',
+                  style: TextStyle(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              const SizedBox(width: 4),
+              Icon(
+                _showScope ? Icons.expand_less : Icons.expand_more,
+                size: 20,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
   Widget _buildScopeControls() {
     final disabled = _loading || _busy;
+    if(SystemGlass.enabled)return Padding(padding:const EdgeInsets.only(top:10),child:Column(
+      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      SystemGlass.button(context,_selectedFolder??'All favorites'.tl,null,width:double.infinity,symbol:'folder',
+        labels:['All favorites'.tl,..._folders],index:_selectedFolder==null?0:_folders.indexOf(_selectedFolder!)+1,
+        pick:disabled?null:(i){final folder=i==0?null:_folders[i-1];if(folder==_selectedFolder)return;
+          _selectedFolder=folder;_persistSelection();_loadSelectionScope();}),
+      const SizedBox(height:6),
+      SystemGlass.button(context,_readingScopeLabel(_readingScope),null,width:double.infinity,symbol:'book',
+        labels:RandomComicReadingScope.values.map(_readingScopeLabel).toList(),index:RandomComicReadingScope.values.indexOf(_readingScope),
+        pick:disabled?null:(i){setState((){_readingScope=RandomComicReadingScope.values[i];_applyReadingScope();});_persistSelection();}),
+    ]));
     final folderField = DropdownButtonFormField<String?>(
       key: const ValueKey('draw-folder'),
       initialValue: randomComicAvailableFolder(_selectedFolder, _folders),
