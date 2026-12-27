@@ -1316,7 +1316,6 @@ class _LiquidSegmentedStripState extends State<_LiquidSegmentedStrip> {
   Widget build(BuildContext context) {
     final tokens = VeneraDesignTokens.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final selected = widget.selected.clamp(0, widget.labels.length - 1).toInt();
 
@@ -1416,8 +1415,7 @@ class _LiquidSegmentedStripState extends State<_LiquidSegmentedStrip> {
                         curve: Curves.easeOutCubic,
                         child: LiquidGlassSurface(
                           capsule: true,
-                          variant: LiquidGlassVariant.clear,
-                          tint: dark ? Colors.white : null,
+                          variant: LiquidGlassVariant.prominent,
                           shadow: false,
                           press: _pressed ? 0.85 : 0.0,
                           touchGlobal: _touch,
@@ -1491,10 +1489,13 @@ class _LiquidSegmentedStripState extends State<_LiquidSegmentedStrip> {
     ColorScheme scheme,
   ) {
     final active = i == selected;
+    final useGlass = LiquidGlass.active(context);
     final icon = (widget.symbols != null && i < widget.symbols!.length)
         ? _glassIcon(widget.symbols![i])
         : null;
-    final color = active ? scheme.primary : tokens.mutedText;
+    final color = active
+        ? (useGlass ? scheme.onPrimary : scheme.primary)
+        : (useGlass ? scheme.onSurface : tokens.mutedText);
     return Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,

@@ -4,10 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:venera/components/components.dart';
 import 'package:venera/foundation/app.dart';
+import 'package:venera/foundation/appdata.dart';
 import 'package:venera/foundation/comic_source/comic_source.dart';
 import 'package:venera/foundation/comic_type.dart';
 import 'package:venera/foundation/favorites.dart';
+import 'package:venera/foundation/home_layout.dart';
 import 'package:venera/foundation/log.dart';
+import 'package:venera/pages/home_page.dart';
 import 'package:venera/pages/random_comic_draw_dialog.dart';
 import 'package:venera/pages/rank_updates_page.dart';
 import 'package:venera/utils/translations.dart';
@@ -569,6 +572,56 @@ void main() {
       await tester.tap(find.text('日漫榜'));
       await tester.pumpAndSettle();
       expect(find.text('JP Comic 1'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'HomePage renders bottom sections as default-collapsed Liquid Glass accordions that expand on tap with zero UiKitViews',
+    (tester) async {
+      SystemGlass.debugOverrideEnabled = true;
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final prevSections = appdata.settings['homeSections'];
+      addTearDown(() => appdata.settings['homeSections'] = prevSections);
+      appdata.settings['homeSections'] = [
+        for (final section in kHomeSections)
+          {
+            'id': section.id,
+            'visible':
+                section.id == 'comicSource' ||
+                section.id == 'history' ||
+                section.id == 'local',
+          },
+      ];
+
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: HomePage())),
+      );
+      await tester.pump();
+
+      expect(find.byType(UiKitView), findsNothing);
+      expect(find.byKey(const ValueKey('liquid-accordion-comicSource')), findsOneWidget);
+      expect(find.byKey(const ValueKey('liquid-accordion-history')), findsOneWidget);
+      expect(find.byKey(const ValueKey('liquid-accordion-local')), findsOneWidget);
+
+      // History starts collapsed by default: its inner "View more" and reading stats are hidden.
+      expect(find.byKey(const ValueKey('liquid-accordion-more-history')), findsNothing);
+      expect(find.byKey(const Key('home-reading-statistics-entry')), findsNothing);
+
+      // Tap once to expand history accordion.
+      await tester.tap(find.byKey(const ValueKey('liquid-accordion-history')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('liquid-accordion-more-history')), findsOneWidget);
+      expect(find.byKey(const Key('home-reading-statistics-entry')), findsOneWidget);
+
+      // Tap again to collapse.
+      await tester.tap(find.byKey(const ValueKey('liquid-accordion-history')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('liquid-accordion-more-history')), findsNothing);
       expect(tester.takeException(), isNull);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),

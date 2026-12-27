@@ -292,42 +292,51 @@ class NaviPaneState extends State<NaviPane>
                 widget.paneItems[currentPage].label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -.2,
-                ),
+                style:
+                    (useGlass
+                            ? Theme.of(context).textTheme.headlineLarge
+                            : Theme.of(context).textTheme.titleLarge)
+                        ?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -.2,
+                        ),
               ),
             ),
             if (useGlass && actions.isNotEmpty)
               BackdropGroup(
-                child: LiquidGlassSurface(
-                  capsule: true,
-                  variant: LiquidGlassVariant.regular,
-                  shadow: true,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var action in actions)
-                        Tooltip(
-                          message: action.label,
-                          child: IconButton(
-                            icon: Icon(action.icon, size: 21),
-                            color: Theme.of(context).colorScheme.onSurface,
-                            constraints: const BoxConstraints.tightFor(
-                              width: 40,
-                              height: 40,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < actions.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 6),
+                      Tooltip(
+                        message: actions[i].label,
+                        child: SizedBox.square(
+                          dimension: 42,
+                          child: LiquidGlassInteractive(
+                            capsule: true,
+                            variant: LiquidGlassVariant.regular,
+                            shadow: false,
+                            grouped: true,
+                            child: IconButton(
+                              icon: Icon(actions[i].icon, size: 21),
+                              color: Theme.of(context).colorScheme.onSurface,
+                              constraints: const BoxConstraints.tightFor(
+                                width: 42,
+                                height: 42,
+                              ),
+                              padding: EdgeInsets.zero,
+                              style: IconButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                overlayColor: Colors.transparent,
+                              ),
+                              onPressed: actions[i].onTap,
                             ),
-                            padding: EdgeInsets.zero,
-                            style: IconButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              overlayColor: Colors.transparent,
-                            ),
-                            onPressed: action.onTap,
                           ),
                         ),
+                      ),
                     ],
-                  ),
+                  ],
                 ),
               )
             else

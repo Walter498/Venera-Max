@@ -224,7 +224,18 @@ class _HomePageState extends State<HomePage> {
 
   /// Maps a section id to its real widget. Each gets a [ValueKey] so reordering
   /// preserves the per-section [State] (these widgets hold data and listeners).
-  Widget _sectionWidget(String id) {
+  Widget _sectionWidget(String id, {bool liquidAccordion = false}) {
+    if (liquidAccordion && id != 'sourceHome') {
+      final meta = homeSectionMetaById(id);
+      if (meta != null) {
+        return _HomeLiquidAccordionSection(
+          key: ValueKey('liquid-section-$id'),
+          sectionId: id,
+          title: meta.titleKey.tl,
+          fallbackSliverBuilder: () => _sectionWidget(id),
+        );
+      }
+    }
     return switch (id) {
       'sourceHome' => const HomeSourceFeed(key: ValueKey('sourceHome')),
       'history' => const _History(key: ValueKey('history')),
@@ -353,11 +364,14 @@ class _HomePageState extends State<HomePage> {
       );
     } else {
       var visible = layout.where((e) => e.visible).toList();
+      final useLiquidAccordion = LiquidGlass.active(context);
       if (visible.isEmpty) {
         slivers.add(_AllHiddenHint(onEdit: _enterEditMode));
       } else {
         for (var config in visible) {
-          slivers.add(_sectionWidget(config.id));
+          slivers.add(
+            _sectionWidget(config.id, liquidAccordion: useLiquidAccordion),
+          );
         }
       }
     }
@@ -2213,5 +2227,234 @@ class __ChartLineState extends State<_ChartLine>
         ).fixWidth(context.width > 600 ? 60 : 30),
       ],
     ).fixHeight(28);
+  }
+}
+
+/// Compact Liquid Glass capsule accordion row for home sections below the main
+/// source feed (matching iOS 26 style: collapsed by default, tap to expand
+/// 4-column Flutter covers + "View more", or direct-launch `>` when launcher-only).
+class _HomeLiquidAccordionSection extends StatefulWidget {
+  const _HomeLiquidAccordionSection({
+    super.key,
+    required this.sectionId,
+    required this.title,
+    required this.fallbackSliverBuilder,
+  });
+
+  final String sectionId;
+  final String title;
+  final Widget Function() fallbackSliverBuilder;
+
+  @override
+  State<_HomeLiquidAccordionSection> createState() =>
+      _HomeLiquidAccordionSectionState();
+}
+
+class _HomeLiquidAccordionSectionState
+    extends State<_HomeLiquidAccordionSection> {
+  bool _expanded = false;
+
+  List<Listenable> get _owners => switch (widget.sectionId) {
+    'history' => [HistoryManager(), DataSync()],
+    'readLater' => [ReadLaterManager(), DataSync()],
+    'local' => [LocalManager()],
+    'collections' => [ComicCollectionStore.changes],
+    'translatedComics' => [TranslationStore(), ImageTranslationService.instance],
+    _ => const [],
+  };
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    for (final owner in _owners) {
+      owner.addListener(_changed);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final owner in _owners) {
+      owner.removeListener(_changed);
+    }
+    super.dispose();
+  }
+
+  List<Comic> _previewComics() {
+    try {
+      return switch (widget.sectionId) {
+        'history' =>
+          HistoryManager().isInitialized
+              ? HistoryManager().getRecent().take(8).toList()
+              : const <Comic>[],
+        'readLater' =>
+          ReadLaterManager().isInitialized
+              ? ReadLaterManager().getRecent().take(8).toList()
+              : const <Comic>[],
+        'local' => LocalManager().getRecent().take(8).toList(),
+        'collections' =>
+          ComicCollectionStore.all()
+              .take(8)
+              .map(_collectionAsComic)
+              .toList(),
+        'translatedComics' =>
+          TranslationStore().isInitialized
+              ? ImageTranslationService.translatedComics
+                    .take(8)
+                    .map(
+                      (x) => Comic(
+                        x.title,
+                        x.cover,
+                        x.comicId,
+                        null,
+                        const [],
+                        '',
+                        x.sourceKey,
+                        null,
+                        null,
+                      ),
+                    )
+                    .toList()
+              : const <Comic>[],
+        _ => const <Comic>[],
+      };
+    } catch (_) {
+      return const <Comic>[];
+    }
+  }
+
+  void _openFullPage(BuildContext context) {
+    switch (widget.sectionId) {
+      case 'history':
+        context.to(() => const HistoryPage());
+      case 'readLater':
+        context.to(() => const ReadLaterPage());
+      case 'local':
+        context.to(() => const LocalComicsPage());
+      case 'translatedComics':
+        context.to(() => const TranslatedComicsPage());
+      case 'collections':
+        context.to(() => const ComicCollectionsPage());
+      case 'comicSource':
+        context.to(() => const ComicSourcePage());
+      case 'followUpdates':
+        context.to(() => const FollowUpdatesPage());
+      case 'imageFavorites':
+        context.to(() => const ImageFavoritesPage());
+      case 'webdavLibrary':
+        context.to(
+          () => Scaffold(
+            appBar: Appbar(title: Text('WebDAV Library'.tl)),
+            body: SmoothCustomScrollView(
+              slivers: [widget.fallbackSliverBuilder()],
+            ),
+          ),
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final comics = _previewComics();
+    final expandable = comics.isNotEmpty || widget.sectionId == 'history';
+    final scheme = Theme.of(context).colorScheme;
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 5, 12, 5),
+      child: LiquidGlassInteractive(
+        capsule: true,
+        variant: LiquidGlassVariant.regular,
+        shadow: false,
+        swellScale: 1.015,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: ValueKey('liquid-accordion-${widget.sectionId}'),
+            borderRadius: BorderRadius.circular(999),
+            splashColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+            onTap: () {
+              if (!expandable) {
+                _openFullPage(context);
+              } else {
+                setState(() => _expanded = !_expanded);
+              }
+            },
+            child: SizedBox(
+              height: 50,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      !expandable
+                          ? Icons.chevron_right_rounded
+                          : _expanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (!_expanded || !expandable) {
+      return SliverToBoxAdapter(child: header);
+    }
+
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(child: header),
+        if (comics.isNotEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.only(top: 4),
+            sliver: SliverGridComics(
+              comics: comics,
+              forceBriefMode: true,
+              forceColumns: 4,
+            ),
+          ),
+        if (widget.sectionId == 'history')
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+              child: LiquidOutlinedButton.icon(
+                key: const Key('home-reading-statistics-entry'),
+                onPressed: () => context.to(() => const ReadingStatisticsPage()),
+                icon: const Icon(Icons.bar_chart_rounded, size: 18),
+                label: Text('Reading Statistics'.tl),
+              ),
+            ),
+          ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+            child: LiquidOutlinedButton.icon(
+              key: ValueKey('liquid-accordion-more-${widget.sectionId}'),
+              onPressed: () => _openFullPage(context),
+              icon: const Icon(Icons.chevron_right_rounded, size: 18),
+              label: Text('View more'.tl),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

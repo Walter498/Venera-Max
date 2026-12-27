@@ -520,6 +520,9 @@ class VeneraChip extends StatelessWidget {
                           child: leading!,
                         ),
                         const SizedBox(width: VeneraDesignTokens.space6),
+                      ] else if (selected) ...[
+                        Icon(Icons.check_rounded, size: 15, color: fg),
+                        const SizedBox(width: 4),
                       ],
                       Text(
                         label,
